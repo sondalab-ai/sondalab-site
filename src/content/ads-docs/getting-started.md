@@ -41,7 +41,7 @@ sources:
   - internal/hooks/guard.go
   - internal/agentenv/agentenv.go
   - internal/sandbox/sandbox.go
-syncedFrom: 83aee47261df5837b4ed27f6397df9e99464dbd3
+syncedFrom: 759a6266eda99ec25f6690e66d249b21c239d50c
 verified: 2026-11-28
 ---
 
@@ -84,7 +84,8 @@ Run `ads init` in the repository you work on, in a terminal. Before each step it
 - to set your signing key, which needs a passphrase (it can create one), and to create the team key;
 - to add both keys as signing keys on GitHub, so the commits they sign show as verified;
 - to make the first signed commit of `.ads/` on the trunk (the main branch, for example `main`), or a join request when `.ads/` already exists;
-- to set the GitHub rulesets of the trunk, the git hooks, and the Claude Code hooks that make approvals in the session work.
+- to set the GitHub rulesets of the trunk, the git hooks, and the Claude Code hooks that make approvals in the session work;
+- to create the GitHub labels that ADS uses, `ads` and `ads-learning`, when they are missing. It never changes a label that exists. Creating a label needs write access, so run `ads init` once as a maintainer. `ads doctor` names each missing label.
 
 The Claude Code hooks are the `PreToolUse`, `PostToolUse`, `UserPromptSubmit` and `SessionStart` entries of the untracked `.claude/settings.local.json`. `SessionStart` shows you, at the start of every session, a one-line reminder of what to say, with "what is ads?" for a short tour. It also tells a new session, in count lines with no note text, when learned notes wait for your ok, when team notes changed in MxM, and when a reviewer flagged team notes. A repository set up before this entry existed needs `ads init` once more.
 
@@ -110,6 +111,7 @@ $ ads init
   ✓ Signing key on GitHub       …
   ✓ Team key on GitHub          …
   ✓ Rulesets                    …
+  ✓ GitHub labels               …
   ✓ Server check                …
 
 Summary  12 ok · 0 fixed · 1 warn · 0 failed
