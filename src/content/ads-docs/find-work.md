@@ -30,7 +30,7 @@ sources:
   - cmd/ads/testdata/script/sweep_schedule_exec.txtar
   - internal/agent/kinds/kinds.go
   - internal/onboard/launchdhome.go
-syncedFrom: 83aee47261df5837b4ed27f6397df9e99464dbd3
+syncedFrom: 759a6266eda99ec25f6690e66d249b21c239d50c
 verified: 2026-11-28
 ---
 
