@@ -35,8 +35,8 @@ sources:
   - internal/onboard/stack.go
   - internal/stage/tests.go
   - internal/agent/prompts/assessor.md
-syncedFrom: 759a6266eda99ec25f6690e66d249b21c239d50c
-verified: 2026-11-28
+syncedFrom: 1afde88879eb1f2eb83e894dcd641caabf34f22d
+verified: 2026-11-29
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
