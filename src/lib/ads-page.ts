@@ -181,7 +181,7 @@ export const ADS_BENEFITS: readonly AdsBenefit[] = [
       '`pause #12` stops the team after its current step and keeps everything: the pull request, the branch, the tests and the budget used. It needs no approval, and the current step can still land the change.',
       '`stop #12` ends the work and closes the pull request, after your approval. Only a stop keeps a change from landing.',
       '`undo #12` reverts a landed change with a signed commit, after your approval.',
-      'An approval is your `ok <code>` in the session, within 10 minutes. A plain “ok” with no code approves nothing.',
+      'An approval is your `ok <code>` in the session, within 60 minutes. A plain “ok” with no code approves nothing.',
     ],
   },
   {

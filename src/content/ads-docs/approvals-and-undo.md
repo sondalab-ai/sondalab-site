@@ -33,8 +33,8 @@ sources:
   - internal/flow/memoryforget.go
   - internal/flow/memoryreset.go
   - internal/hooks/guard.go
-syncedFrom: 83aee47261df5837b4ed27f6397df9e99464dbd3
-verified: 2026-11-28
+syncedFrom: 1afde88879eb1f2eb83e894dcd641caabf34f22d
+verified: 2026-11-29
 ---
 
 This page answers: what needs my approval, how do I give it, and what is the difference between undo, pause and stop? These actions wait for you: a sign-off, an undo, a stop, one more budget, a change of the team rules or of the team notes, a learned note that the team holds for you, forgetting or resetting learned notes, and work on an issue that an account without write access opened. A pause does not, because it loses nothing. Neither does dropping a waiting note or dismissing a reviewer flag on your computer ([Team notes](/ads/docs/team-notes/)).
@@ -72,7 +72,7 @@ To change the code instead of signing it off, say "change X". The team runs one 
 
 ## How to answer
 
-- Reply `ok <code>` within 10 minutes. After that the question expires: ask again.
+- Reply `ok <code>` within 60 minutes. After that the question expires: ask again.
 - A plain "ok" with no code approves nothing. A reply with anything besides `ok` and the code approves nothing either.
 - The fifth wrong code drops the question: ask again.
 - If the change moved after you approved, the action does not happen, and Claude Code says so.
@@ -282,7 +282,7 @@ ads needs your approval: work on acme/ledger#21 "Refunds keep the fee"
 To approve, reply:   ok 7b2e
 ```
 
-**What happens.** Claude Code runs `ads work 21`, which refuses: `#21 was opened by "eve", an account without write access, so it waits for ads ask outsider 21`. Claude Code then runs `ads ask outsider 21`, and you see the block. The question shows the first 3 non-blank lines of the body, each clipped at 60 characters. A clipped line ends with the count of characters it hides. Read the whole text in the `.shown.txt` file: its control characters are escaped. The `.txt` file holds the exact bytes, only for `shasum -a 256`, which prints the digest the question shows. Both files sit in your user config directory, under `ads/outsider/`, next to the approval key. A later run of ads removes them once they are older than 10 minutes.
+**What happens.** Claude Code runs `ads work 21`, which refuses: `#21 was opened by "eve", an account without write access, so it waits for ads ask outsider 21`. Claude Code then runs `ads ask outsider 21`, and you see the block. The question shows the first 3 non-blank lines of the body, each clipped at 60 characters. A clipped line ends with the count of characters it hides. Read the whole text in the `.shown.txt` file: its control characters are escaped. The `.txt` file holds the exact bytes, only for `shasum -a 256`, which prints the digest the question shows. Both files sit in your user config directory, under `ads/outsider/`, next to the approval key. A later run of ads removes them once they are older than 60 minutes.
 
 After your `ok <code>`, Claude Code runs `ads work 21` again, and the team works on it. The approved run reads the text again from GitHub, never from the files. The text stays untrusted, and the fix files no follow-up issues. It lands by the same risk rules as any other change.
 

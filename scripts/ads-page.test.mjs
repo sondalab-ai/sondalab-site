@@ -66,7 +66,7 @@ test('every recipe link is a docs path with the trailing slash', () => {
 const VERIFIED = new Set([
   '1', // internal/config/config.go:524 trivial 1M tokens, and low 1.5M (the regex stops at the dot)
   '3', // internal/config/config.go:517 Rounds: 3
-  '10', // internal/approve/approve.go:31 TTL = 10 * time.Minute
+  '60', // internal/approve/approve.go:31 TTL = 60 * time.Minute
   '12', // example: issue #12, as in the ADS README table
   '13', // example: issue #13, as in internal/report/view_test.go
   '20', // internal/config/config.go:587 trivial 20 lines
