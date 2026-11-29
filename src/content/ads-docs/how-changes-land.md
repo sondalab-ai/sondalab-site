@@ -35,7 +35,7 @@ sources:
   - internal/onboard/stack.go
   - internal/stage/tests.go
   - internal/agent/prompts/assessor.md
-syncedFrom: 1afde88879eb1f2eb83e894dcd641caabf34f22d
+syncedFrom: bf5c08adf345d14694c66dcaa4bfe106501b3bda
 verified: 2026-11-29
 ---
 
@@ -120,7 +120,7 @@ Fix the environment, then answer `fix the environment, then retry`: ADS runs the
 
 The test author writes new test files that carry the change tag in their name, for example `split_cdr0007_test.go`, or `split.cdr0007.test.ts` in the usual JavaScript and TypeScript form.
 
-A test file must load in the test runner. A file with a syntax error, or one that imports a module that does not exist, proves nothing about the code. With a plain `vitest run` test runner, ADS adds the Vitest JSON report to the frozen run to see this. It refuses such a file before it freezes the tests and asks you, with the file and the error in the question. A test of a `feature` change may import a new module of the change. Set `checks.oracle: exit` to judge the run by its exit code only. Go tests get the same rule from the compiler.
+A test file must load in the test runner. A file with a syntax error, or one that imports a module that does not exist, proves nothing about the code. With a plain `vitest run` test runner, ADS adds the Vitest JSON report to the frozen run to see this. It refuses such a file before it freezes the tests and asks you, with the file and the error in the question. A test of a `feature` change may import a new module of the change. Set `checks.oracle: exit` to judge the run by its exit code only. Go tests get the same rule from the compiler. A test of a `feature` change may call new names of the change, but any other compile error refuses the tests, and the question names the first compiler errors, for example `frozen tests do not compile on base: undefined: x (+2 more)`.
 
 When a frozen test file cannot load later, ADS runs it again on the frozen tests without the change. If it loads there, the change broke it, and the implementer gets another round. If it fails there too, no round can fix it, and ADS asks after the first round:
 
