@@ -35,8 +35,8 @@ sources:
   - internal/onboard/stack.go
   - internal/stage/tests.go
   - internal/agent/prompts/assessor.md
-syncedFrom: bf5c08adf345d14694c66dcaa4bfe106501b3bda
-verified: 2026-11-29
+syncedFrom: d1325c8918dfd98dfa92444bf4a82493741aba11
+verified: 2026-11-30
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
@@ -145,6 +145,8 @@ Answer       say what to do, for example "rewrite the tests"
 ```
 
 Answer with how the tests must change. ADS ends this try and starts a fresh one: a new test author gets your answer, the refused test files and the output of the checks that failed.
+
+When ADS refuses the tests before it freezes them, it asks how to write them, and your answer goes to the test author of the same try. If the trunk moved after that try started, for example with a fix that lets the tests compile, ADS ends the try and starts a fresh one on the new trunk instead. Its test author gets the question and your answer.
 
 A change that an older ADS left stuck, with its last try failed and no try open, no longer stops every run. `ads work` on it names the cause, and an answer starts a fresh try whose test author gets your answer.
 
