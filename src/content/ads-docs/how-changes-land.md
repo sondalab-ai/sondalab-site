@@ -35,7 +35,7 @@ sources:
   - internal/onboard/stack.go
   - internal/stage/tests.go
   - internal/agent/prompts/assessor.md
-syncedFrom: d1325c8918dfd98dfa92444bf4a82493741aba11
+syncedFrom: 100d03e5ec878cd1e916539205fe56b5e79abc3f
 verified: 2026-11-30
 ---
 
@@ -263,7 +263,11 @@ Each change has a budget, so a stuck run stops and asks you before it spends mor
 
 </div>
 
-Tokens count every kind, cache reads included. The seconds count only the time while a stage runs: the time between two runs, a wait for your answer and a pause between runs are not counted. Ctrl-C on `ads work` ends the running stage cleanly, and a run that was killed counts up to the last thing it recorded, at most about 5 minutes back. A change has no dollar limit by default. The assessor has a dollar limit of $1.00 per call. A `claude` agent gets the dollar limit of its call as `--max-budget-usd`, together with the adapter's `max_budget_usd`: the smaller one applies. A call that reaches it fails, and its cost still counts. When a change uses up its budget, it stops with a question that shows what the attempt spent against each limit, for example `The attempt used its token budget for low risk. Spent on this attempt: 1.5M of 1.5M tokens, 2 of 3 rounds, 1250 of 3600 seconds. Spend one more budget?` ADS recommends `spend one more budget` only the first time. It recommends `stop` once a budget was granted, or when the last two rounds made no progress (see below). One more budget needs your approval. To set your own budgets, change the team rules, for example "raise the budget for medium changes".
+Tokens count every kind, cache reads included. The seconds count only the time while a stage runs: the time between two runs, a wait for your answer and a pause between runs are not counted. Ctrl-C on `ads work` ends the running stage cleanly, and a run that was killed counts up to the last thing it recorded, at most about 5 minutes back. A change has no dollar limit by default. The assessor has a dollar limit of $1.00 per call. A `claude` agent gets the dollar limit of its call as `--max-budget-usd`, together with the adapter's `max_budget_usd`: the smaller one applies. A call that reaches it fails, and its cost still counts. When a change uses up its budget, it stops with a question that shows what the attempt spent against each limit, for example `The attempt used its token budget for low risk. Spent on this attempt: 1.5M of 1.5M tokens, 2 of 3 rounds, 1250 of 3600 seconds. Spend one more budget?` ADS recommends `stop` once a granted budget let work run, or when the last two rounds made no progress (see below). Otherwise it recommends `spend one more budget`. One more budget needs your approval. It sets the limit to what the attempt has spent so far plus one budget, so one grant always lets work go on. A later grant counts the spend only up to the limit of the grant before it.
+
+Before the checks compute the risk of a change, its attempt gets the budget of its declared risk, or of the risk that its scope gets from the team rules when that is higher, not the default budget. A risk with no budget of its own falls back to the default.
+
+The team rule `budget_auto_grants`, a whole number from 0 to 3 and 0 by default, lets ADS grant that many budgets to an attempt by itself, with no question. ADS prints one line for each such grant, for example `ads granted one more budget by itself (automatic grant 1 of 2, budget_auto_grants): the attempt used its token budget.`, and records it in the signed log apart from a grant of yours. An undo never gets an automatic grant. To set your own budgets, change the team rules, for example "raise the budget for medium changes".
 
 When the last two failed rounds made the same change and the checks gave the same results, the change makes no progress. ADS then stops before another round, asks one question and offers no extra budget:
 
