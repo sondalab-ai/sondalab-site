@@ -41,8 +41,8 @@ sources:
   - internal/hooks/guard.go
   - internal/agentenv/agentenv.go
   - internal/sandbox/sandbox.go
-syncedFrom: 1afde88879eb1f2eb83e894dcd641caabf34f22d
-verified: 2026-11-29
+syncedFrom: 100d03e5ec878cd1e916539205fe56b5e79abc3f
+verified: 2026-11-30
 ---
 
 This page answers: what do I need, how do I install `ads`, what does the setup ask, and what does my first change look like? You run the install and the setup once, in a terminal. After that you work by talking to Claude Code.

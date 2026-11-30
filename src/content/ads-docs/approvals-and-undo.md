@@ -33,8 +33,8 @@ sources:
   - internal/flow/memoryforget.go
   - internal/flow/memoryreset.go
   - internal/hooks/guard.go
-syncedFrom: 1afde88879eb1f2eb83e894dcd641caabf34f22d
-verified: 2026-11-29
+syncedFrom: 100d03e5ec878cd1e916539205fe56b5e79abc3f
+verified: 2026-11-30
 ---
 
 This page answers: what needs my approval, how do I give it, and what is the difference between undo, pause and stop? These actions wait for you: a sign-off, an undo, a stop, one more budget, a change of the team rules or of the team notes, a learned note that the team holds for you, forgetting or resetting learned notes, and work on an issue that an account without write access opened. A pause does not, because it loses nothing. Neither does dropping a waiting note or dismissing a reviewer flag on your computer ([Team notes](/ads/docs/team-notes/)).
@@ -187,7 +187,7 @@ ads needs your approval: spend one more budget on #12 "ApplyFee truncates instea
 To approve, reply:   ok 5a03
 ```
 
-`Spent on this change so far` counts every attempt of the change. After your `ok <code>`, the team goes on with one more budget of the same size. [How a change lands](/ads/docs/how-changes-land/) lists the budgets.
+`Spent on this change so far` counts every attempt of the change. After your `ok <code>`, the limit becomes what the attempt has spent plus one budget of the same size, so the team can go on. With the team rule `budget_auto_grants` set, ADS grants up to that many budgets by itself before it asks you. [How a change lands](/ads/docs/how-changes-land/) lists the budgets.
 
 ## Stop or budget for a change without an issue
 
