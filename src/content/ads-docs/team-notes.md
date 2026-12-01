@@ -38,8 +38,8 @@ sources:
   - internal/flow/memoryheld_test.go
   - internal/flow/memoryflags_test.go
   - internal/flow/ask.go
-syncedFrom: 100d03e5ec878cd1e916539205fe56b5e79abc3f
-verified: 2026-11-30
+syncedFrom: 9abd8e9b267e7cd2c42ffb04ebc05b332b52f678
+verified: 2026-12-01
 ---
 
 This page answers: how do the agents learn from past work in the repository, and what do I approve on the way? The notes are short lines on the trunk. A person approves every team note. The team adds learned notes when a fix lands, and the ones that touch a guard wait for your `ok <code>`. Memory is on by default: with no `memory` block in `.ads/config.yaml`, the assessor and the reviewers read the notes and the team learns from its fixes. `memory: {roles: []}` turns it off.
@@ -211,6 +211,39 @@ A reviewer flagged a team note (1 flag). Newest: the correctness review of fix #
 ```
 
 **What happens.** Claude Code runs `ads memory flags` and shows its output as it is. A flag closes by itself when its fix is undone, its note leaves the file, or its evidence line is gone from the trunk. "dismiss the flag …" runs `ads memory dismiss <flag id>`: it needs no approval and hides the flag on this clone only.
+
+## Land notes without a review
+
+Some notes are plain `.md` files in the repository, for example in `docs/memory/`. A team can let the agents land them on the trunk without a pull request and without your `ok <code>`. This is off by default. The team turns it on with a team-rule change that sets `agent_notes.paths` in `.ads/config.yaml`:
+
+```text
+agent_notes:
+  paths: [docs/memory/]
+```
+
+Each entry is a folder of the repository and ends in `/`. The list is empty by default, so `ads note land` refuses until a team sets it. An entry is refused when it is empty, absolute, has no trailing `/`, has a glob character or a `.` or `..` part, has a character that is not ASCII, or is, or holds, a trust path. A folder under `.ads/`, `.github/` or `.git/` is refused in any letter case.
+
+Then the session runs `ads note land <file>...`. It needs no approval, and the agents may run it:
+
+```text
+landed the notes on the trunk: 4f1c9a2
+```
+
+**What happens.** ADS reads each named file from your working tree, as it is now. It makes one commit on the trunk with those files, signs it with the team key, pushes it, and prints the short commit id. It lands on the trunk whatever branch is checked out. A note that is already on the trunk gets the new text. The team key signs only once `ads init` has set up the team key and listed it as trusted on the trunk. Before that, the command stops and tells you to run `ads init`.
+
+A file is refused when it:
+
+- is not a `.md` file, or is bigger than 64 KiB;
+- is not under a folder of `agent_notes.paths`, with the exact letter case;
+- is a link or a hard link, is not a regular file, or is executable;
+- is under `.ads/`, `.github/` or `.git/`, in any letter case, or is a trust path;
+- has a character that is not ASCII in its path, or a `.` or `..` part.
+
+ADS never deletes or renames a file this way. When one file is refused, none lands. If the trunk moves during the run, ADS tries again, up to 3 times.
+
+`ads audit verify` accepts such a commit from the team key, and accepts no other commit that the team key signs outside a landed change. A note commit has one parent and only adds or changes `.md` files of the note folders. A commit that does more fails the audit with `signed by the team key, but it is not a valid note commit`.
+
+A note commit does not count as a hand commit, and it does not reset the count that `ads status` shows ([Everyday use](/ads/docs/everyday-use/)).
 
 ## Repair the learned notes
 
