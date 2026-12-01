@@ -33,7 +33,10 @@ sources:
   - internal/flow/memoryforget.go
   - internal/flow/memoryreset.go
   - internal/hooks/guard.go
-syncedFrom: 9abd8e9b267e7cd2c42ffb04ebc05b332b52f678
+  - internal/hooks/refusallog.go
+  - internal/cli/guard.go
+  - internal/cli/hooks.go
+syncedFrom: c2ff02e8d6f164d6151a0ca85eb89fcd8cef5efe
 verified: 2026-12-01
 ---
 
@@ -85,6 +88,14 @@ The limits:
 
 - Claude Code's transcript of the session holds the code in plain text.
 - The guard that keeps the session away from the store, the key and the transcript is a text filter that runs as your own user. It stops mistakes and casual prompt injection. It does not stop a model that sets out to get around it. A real boundary needs an OS sandbox, which `ads` does not ship yet.
+
+## What the guard refused
+
+The guard hook of Claude Code writes one line to a log each time it refuses a tool call, fails with an internal error, or panics. The log is `guard-refusals.jsonl` in the `ads` folder of your user config folder, for example `~/Library/Application Support/ads/` on macOS. The file has mode 0600. Each line is JSON with the fields `time`, `kind` (`refusal`, `error` or `panic`), `tool`, `reason`, `repo` and `input`.
+
+The log hides secrets. `input` is the command, path or pattern of the call. ADS masks it first, then clips it to 300 characters. It masks the code after an approval word, and the value of an option or variable whose name holds `token`, `secret`, `password` or `key`. Past 1 MiB the file moves to `guard-refusals.1.jsonl`, and ADS keeps that one old file. A log write that fails never changes what the guard decides.
+
+`ads guard refusals` reads both files. It groups the reasons by the text before the first colon, most frequent first. Each group shows its count and the input of its first entry. With no log it prints `no refusals logged`. You and the agents can run it, so use it to see which refusals come up most.
 
 ## Undo, pause and stop
 
