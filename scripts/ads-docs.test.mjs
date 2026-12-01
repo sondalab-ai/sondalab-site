@@ -163,6 +163,8 @@ const VERIFIED = new Set([
   '300', // internal/cli/doctorchecks.go:27 doctorCheckTimeout = 300 (ads doctor trunk checks)
   '1250', // example: seconds spent in the budget question (internal/flow/budget.go:226 "%.0f of %d seconds")
   '0002', // example: refs/ads/attempts/CDR-0002/A1 of the Branch line (internal/report/view_test.go:233)
+  // Guard refusal log, checked against ADS c2ff02e.
+  '0600', // internal/hooks/refusallog.go openLog: the log file mode is 0o600
 ]);
 
 test('the pages state no number that was not verified', () => {
