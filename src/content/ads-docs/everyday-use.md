@@ -34,7 +34,7 @@ sources:
   - internal/cli/github_test.go
   - cmd/ads/testdata/script/github_flow.txtar
   - internal/flow/handcommits.go
-syncedFrom: 76193b3f1c80819a566b3dc5ae2023d1be3ec8a9
+syncedFrom: 3ee5842133066386c43553cedae4303a76ec18ed
 verified: 2026-12-02
 ---
 

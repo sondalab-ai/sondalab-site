@@ -37,7 +37,7 @@ sources:
   - internal/cli/guard.go
   - internal/cli/hooks.go
   - internal/flow/pending.go
-syncedFrom: 76193b3f1c80819a566b3dc5ae2023d1be3ec8a9
+syncedFrom: 3ee5842133066386c43553cedae4303a76ec18ed
 verified: 2026-12-02
 ---
 
