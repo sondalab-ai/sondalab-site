@@ -35,8 +35,9 @@ sources:
   - internal/onboard/stack.go
   - internal/stage/tests.go
   - internal/agent/prompts/assessor.md
-syncedFrom: 9abd8e9b267e7cd2c42ffb04ebc05b332b52f678
-verified: 2026-12-01
+  - internal/flow/pending.go
+syncedFrom: 76193b3f1c80819a566b3dc5ae2023d1be3ec8a9
+verified: 2026-12-02
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
@@ -209,6 +210,20 @@ Answer       say what to do, for example "chore"
 Only these answers count. Any other answer asks again, and the question then names the accepted answers.
 
 If the diff of a docs change changes any other file, its risk becomes at least `high`, so it waits for your sign-off, and its Proof line no longer says `docs only`. The report's `Risk` line names the file and the rule, for example `Risk         high: scripts/build.sh is not a docs file, and a docs change may only change docs, declared low`.
+
+## A question before work starts
+
+The assessor reads the request before any work starts. When the request is not clear, for example when the work belongs to another repository, it asks one question with two or three options:
+
+```text
+Waiting for you: #298 Move the docs pages
+Blocked      The work belongs to the site repository. What now?
+Options      1. Drop it: no change in this repository  2. Make a change here anyway
+Recommended  Drop it: no change in this repository
+Answer       say what to do, for example "Drop it: no change in this repository"
+```
+
+The assessor can mark one option as the one that drops the request. An answer that is exactly that option, in any letter case, ends the request at once: no change exists yet, so nothing is lost and no approval is needed. The issue then stays out of the queue until you change its title or body, or answer the question again. Any other answer goes back to the assessor. When the options do not fit on one line, each option starts on its own line, so no option is cut short.
 
 ## The final look
 

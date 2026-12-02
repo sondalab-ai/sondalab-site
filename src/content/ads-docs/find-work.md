@@ -30,8 +30,8 @@ sources:
   - cmd/ads/testdata/script/sweep_schedule_exec.txtar
   - internal/agent/kinds/kinds.go
   - internal/onboard/launchdhome.go
-syncedFrom: c2ff02e8d6f164d6151a0ca85eb89fcd8cef5efe
-verified: 2026-12-01
+syncedFrom: 76193b3f1c80819a566b3dc5ae2023d1be3ec8a9
+verified: 2026-12-02
 ---
 
 This page answers: how does ADS find work on its own, what does it file, and how do I run it on a schedule? A sweep reads part of the trunk with read-only agents. It files what they find as GitHub issues labeled `ads`. It never fixes anything by itself. You start the fixes when you say "work the queue".
@@ -58,7 +58,7 @@ line  calc/calc.go:40
 Filed #1 https://github.com/o/r/issues/1
 ```
 
-**What happens.** Claude Code runs `ads sweep` in the background and shows its output as it is. One sweeper agent runs per category. ADS checks each finding, drops duplicates, and files the rest. Each issue carries the labels `ads` and `ads-sweep`. Then "work the queue" fixes them like any other `ads` issue.
+**What happens.** Claude Code runs `ads sweep` in the background and shows its output as it is. One sweeper agent runs per category. ADS checks each finding, drops duplicates, and files the rest. Each issue carries the labels `ads` and `ads-sweep`. Then "work the queue" fixes them like any other `ads` issue. An issue that Claude Code opens for you in a repository that uses ADS also gets the `ads` label, because the queue reads only issues with that label. When the repository has no `ads` label yet, Claude Code creates it first.
 
 ## Look first: the dry run
 

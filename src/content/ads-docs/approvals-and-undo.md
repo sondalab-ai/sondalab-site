@@ -36,8 +36,9 @@ sources:
   - internal/hooks/refusallog.go
   - internal/cli/guard.go
   - internal/cli/hooks.go
-syncedFrom: c2ff02e8d6f164d6151a0ca85eb89fcd8cef5efe
-verified: 2026-12-01
+  - internal/flow/pending.go
+syncedFrom: 76193b3f1c80819a566b3dc5ae2023d1be3ec8a9
+verified: 2026-12-02
 ---
 
 This page answers: what needs my approval, how do I give it, and what is the difference between undo, pause and stop? These actions wait for you: a sign-off, an undo, a stop, one more budget, a change of the team rules or of the team notes, a learned note that the team holds for you, forgetting or resetting learned notes, and work on an issue that an account without write access opened. A pause does not, because it loses nothing. Neither does dropping a waiting note or dismissing a reviewer flag on your computer ([Team notes](/ads/docs/team-notes/)).
@@ -181,7 +182,10 @@ Stopped: #14 Prevent duplicates
 
 **What happens.** After your `ok <code>`, the team stops, its pull request is closed and the branch of the change is deleted. The signed history of the change stays in git.
 
-One stop needs no approval: the answer `stop` to the question that a request typed `docs` asks before any work starts ([How a change lands](/ads/docs/how-changes-land/#docs-changes)). No change exists yet, so nothing is lost.
+Two stops need no approval, because no change exists yet and nothing is lost:
+
+- the answer `stop` to the question that a request typed `docs` asks before any work starts ([How a change lands](/ads/docs/how-changes-land/#docs-changes));
+- the answer that picks the option of an assessor question that drops the request, for example `Drop it: no change in this repository` ([How a change lands](/ads/docs/how-changes-land/#a-question-before-work-starts)).
 
 ## Fix it by hand after a stop
 
