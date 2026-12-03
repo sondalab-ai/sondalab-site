@@ -34,8 +34,8 @@ sources:
   - internal/cli/github_test.go
   - cmd/ads/testdata/script/github_flow.txtar
   - internal/flow/handcommits.go
-syncedFrom: 3ee5842133066386c43553cedae4303a76ec18ed
-verified: 2026-12-02
+syncedFrom: f8a047b2f5e5d66ef34313fbfee3ab7b49c634d2
+verified: 2026-12-03
 ---
 
 This page answers: what do I say to Claude Code for the common jobs, and what comes back? After setup you never type an `ads` command yourself. Claude Code runs `ads` for you and shows its output as it is. Each recipe below starts with what it gets you.

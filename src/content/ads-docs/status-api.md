@@ -17,8 +17,8 @@ sources:
   - internal/flow/memorywaiting.go
   - internal/flow/memorydrift.go
   - internal/flow/memoryflags.go
-syncedFrom: 3ee5842133066386c43553cedae4303a76ec18ed
-verified: 2026-12-02
+syncedFrom: f8a047b2f5e5d66ef34313fbfee3ab7b49c634d2
+verified: 2026-12-03
 ---
 
 This page answers: how can a script, a dashboard or another agent read what ADS does, and how do I change how its output looks? The status API is the same view that `ads status` prints, as JSON, from the command line. There is no server, no port and no new credential.
