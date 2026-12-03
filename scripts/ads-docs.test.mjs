@@ -165,6 +165,7 @@ const VERIFIED = new Set([
   '0002', // example: refs/ads/attempts/CDR-0002/A1 of the Branch line (internal/report/view_test.go:233)
   // Guard refusal log, checked against ADS c2ff02e.
   '0600', // internal/hooks/refusallog.go openLog: the log file mode is 0o600
+  '298', // example: the issue number in the assessor question (how-changes-land, "A question before work starts")
 ]);
 
 test('the pages state no number that was not verified', () => {
