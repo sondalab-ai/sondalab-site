@@ -17,7 +17,7 @@ sources:
   - internal/flow/memorywaiting.go
   - internal/flow/memorydrift.go
   - internal/flow/memoryflags.go
-syncedFrom: f8a047b2f5e5d66ef34313fbfee3ab7b49c634d2
+syncedFrom: 5a47e65af859a2d9724d311e8b96cd13e8df6b3b
 verified: 2026-12-03
 ---
 
