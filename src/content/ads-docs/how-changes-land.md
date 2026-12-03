@@ -36,7 +36,7 @@ sources:
   - internal/stage/tests.go
   - internal/agent/prompts/assessor.md
   - internal/flow/pending.go
-syncedFrom: f8a047b2f5e5d66ef34313fbfee3ab7b49c634d2
+syncedFrom: 5a47e65af859a2d9724d311e8b96cd13e8df6b3b
 verified: 2026-12-03
 ---
 
@@ -120,6 +120,8 @@ Fix the environment, then answer `fix the environment, then retry`: ADS runs the
 ## Tests of a change
 
 The test author writes new test files that carry the change tag in their name, for example `split_cdr0007_test.go`, or `split.cdr0007.test.ts` in the usual JavaScript and TypeScript form.
+
+The test author can also write the files that `checks.test_support_paths` names, for example Go `testdata/` snapshot files that a test compares against. These files are frozen with the tests, so the implementer cannot change them, and they need no change tag. They are not given to the test runner, and they count toward the scope and size limits like any other new file. A `bug` or `feature` change still needs at least one test file: support files alone fail with `test author wrote no tests`. A new support file that can change how the existing tests run makes the change at least `high`, so it waits for your sign-off. That covers `conftest.py`, a `__mocks__` file, a Jest or Vitest config or setup file, any Python or JavaScript file, and any support file outside a `testdata` folder.
 
 A test file must load in the test runner. A file with a syntax error, or one that imports a module that does not exist, proves nothing about the code. With a plain `vitest run` test runner, ADS adds the Vitest JSON report to the frozen run to see this. It refuses such a file before it freezes the tests and asks you, with the file and the error in the question. A test of a `feature` change may import a new module of the change. Set `checks.oracle: exit` to judge the run by its exit code only. Go tests get the same rule from the compiler. A test of a `feature` change may call new names of the change, but any other compile error refuses the tests, and the question names the first compiler errors, for example `frozen tests do not compile on base: undefined: x (+2 more)`.
 
