@@ -42,8 +42,8 @@ sources:
   - internal/agentenv/agentenv.go
   - internal/sandbox/sandbox.go
   - internal/flow/plangate.go
-syncedFrom: 02f0e2eeaa6a1febb67903088586c834cd7a0d3e
-verified: 2026-12-04
+syncedFrom: 7640af4ae74baeb4bf7719c914f8151ec4022b62
+verified: 2026-12-05
 ---
 
 This page answers: what do I need, how do I install `ads`, what does the setup ask, and what does my first change look like? You run the install and the setup once, in a terminal. After that you work by talking to Claude Code.

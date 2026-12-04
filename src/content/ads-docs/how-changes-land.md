@@ -43,8 +43,8 @@ sources:
   - internal/agent/prompts/test_repair.md
   - internal/flow/signoff.go
   - internal/store/attempt.go
-syncedFrom: 0ae7621616a10af49e9d3d78aae496f15d89390d
-verified: 2026-12-04
+syncedFrom: 7640af4ae74baeb4bf7719c914f8151ec4022b62
+verified: 2026-12-05
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
@@ -150,7 +150,7 @@ Answer with how the tests must be written. ADS ends this try and starts a fresh 
 
 The implementer may not change test files. The test author therefore adds new items to an old test that lists every item of a kind, for example every setup step, when the change adds one.
 
-When a fix still needs a test file changed, ADS refuses the commit and calls the test author back in the same try. The test author gets the test files that the implementer asked to change, its reason and the checks that failed. It works on the base code plus the frozen tests, and never sees the code of the implementer. It may change, add or delete only the requested files, and it may not delete a file of the base. Then it does one of two things:
+When a fix still needs a test file changed, or changes or deletes a frozen test, ADS refuses the commit and calls the test author back in the same try. The test author gets the test files that the implementer asked to change, its reason and the checks that failed. It works on the base code plus the frozen tests, and never sees the code of the implementer. It may change, add or delete only the requested files, and it may not delete a file of the base. Then it does one of two things:
 
 - It changes the tests. ADS checks them with the same rules as the first tests, freezes them again, and the implementer goes on with the new tests.
 - It keeps the tests, with a reason. The implementer reads the reason in its next round and must change the code instead. When the new tests break a rule, ADS keeps the old tests too, and the implementer reads why.
@@ -166,6 +166,8 @@ Answer       say what to do, for example "stop"
 ```
 
 To try again, answer `say how to fix it` with what the implementer must do differently.
+
+A try gets at most 3 test author calls for such repairs. A request that ADS answers with the same reason does not count. A request after the third call stops the run with the same kind of question, for example `The implementer asked again to change the tests "internal/onboard/setup_test.go" after 3 test repairs in this try. Another round will not help.`
 
 A `docs` change and an undo (a revert change) have no test author, so they keep the older question. ADS asks it at once:
 

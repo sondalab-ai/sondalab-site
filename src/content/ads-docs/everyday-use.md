@@ -36,8 +36,8 @@ sources:
   - internal/flow/handcommits.go
   - internal/flow/plangate.go
   - internal/config/config.go
-syncedFrom: 02f0e2eeaa6a1febb67903088586c834cd7a0d3e
-verified: 2026-12-04
+syncedFrom: 7640af4ae74baeb4bf7719c914f8151ec4022b62
+verified: 2026-12-05
 ---
 
 This page answers: what do I say to Claude Code for the common jobs, and what comes back? After setup you never type an `ads` command yourself. Claude Code runs `ads` for you and shows its output as it is. Each recipe below starts with what it gets you.
