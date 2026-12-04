@@ -37,8 +37,10 @@ sources:
   - internal/cli/guard.go
   - internal/cli/hooks.go
   - internal/flow/pending.go
-syncedFrom: 5a47e65af859a2d9724d311e8b96cd13e8df6b3b
-verified: 2026-12-03
+  - internal/flow/plangate.go
+  - internal/flow/report.go
+syncedFrom: 40fef6ab1acceebeeeadbd4e5b4e600cc641c806
+verified: 2026-12-04
 ---
 
 This page answers: what needs my approval, how do I give it, and what is the difference between undo, pause and stop? These actions wait for you: a sign-off, an undo, a stop, one more budget, a change of the team rules or of the team notes, a learned note that the team holds for you, forgetting or resetting learned notes, and work on an issue that an account without write access opened. A pause does not, because it loses nothing. Neither does dropping a waiting note or dismissing a reviewer flag on your computer ([Team notes](/ads/docs/team-notes/)).
@@ -71,6 +73,8 @@ To approve, reply:   ok 4f2a
 ```
 
 **What happens.** Reply with that line alone: `ok 4f2a`. Then the change is signed with your key and lands. The code is 4 random hex characters, new for each question, and appears only on the last line. The `Tests` line says `checks pass` only when the checks pass at the risk of the change. When they fail only where the trunk fails too, it says `checks fail on base too`.
+
+In a feature change, the test author can change an old test, one that the trunk already had. When such a test passes on the trunk before the change too, the question lists it after the `Tests` line, under `Changed old tests that pass on the base too (check they were not weakened):`. Each test has its own line, for example `  - calc/calc_test.go: TestAdd`. Read those tests before you approve, to check that the change did not make them weaker.
 
 To change the code instead of signing it off, say "change X". The team runs one more round, and then you get a new report and a new sign-off question. Until that round has run, the sign-off waits: `a change request waits: run ads work first, then sign off the new code`.
 
@@ -182,10 +186,13 @@ Stopped: #14 Prevent duplicates
 
 **What happens.** After your `ok <code>`, the team stops, its pull request is closed and the branch of the change is deleted. The signed history of the change stays in git.
 
-Two stops need no approval, because no change exists yet and nothing is lost:
+Three stops need no approval, because no change exists yet and nothing is lost:
 
 - the answer `stop` to the question that a request typed `docs` asks before any work starts ([How a change lands](/ads/docs/how-changes-land/#docs-changes));
+- the answer `stop` to the plan question of a feature change ([Everyday use](/ads/docs/everyday-use/#approve-a-feature-plan));
 - the answer that picks the option of an assessor question that drops the request, for example `Drop it: no change in this repository` ([How a change lands](/ads/docs/how-changes-land/#a-question-before-work-starts)).
+
+The plan question of a feature change is not an approval block either. You approve a plan with the plain answer `approve`, with no code.
 
 ## Fix it by hand after a stop
 

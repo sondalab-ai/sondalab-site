@@ -36,8 +36,15 @@ sources:
   - internal/stage/tests.go
   - internal/agent/prompts/assessor.md
   - internal/flow/pending.go
-syncedFrom: 5a47e65af859a2d9724d311e8b96cd13e8df6b3b
-verified: 2026-12-03
+  - internal/flow/plangate.go
+  - internal/flow/work.go
+  - internal/flow/repair.go
+  - internal/stage/repair.go
+  - internal/agent/prompts/test_repair.md
+  - internal/flow/signoff.go
+  - internal/store/attempt.go
+syncedFrom: 40fef6ab1acceebeeeadbd4e5b4e600cc641c806
+verified: 2026-12-04
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
@@ -123,7 +130,11 @@ The test author writes new test files that carry the change tag in their name, f
 
 The test author can also write the files that `checks.test_support_paths` names, for example Go `testdata/` snapshot files that a test compares against. These files are frozen with the tests, so the implementer cannot change them, and they need no change tag. They are not given to the test runner, and they count toward the scope and size limits like any other new file. A `bug` or `feature` change still needs at least one test file: support files alone fail with `test author wrote no tests`. A new support file that can change how the existing tests run makes the change at least `high`, so it waits for your sign-off. That covers `conftest.py`, a `__mocks__` file, a Jest or Vitest config or setup file, any Python or JavaScript file, and any support file outside a `testdata` folder.
 
+A golden snapshot is the exception: a file below a `testdata/golden/` folder. The implementer may regenerate one, a frozen one or one that already exists on the trunk, for example after it changes a prompt that a snapshot records. Adding, deleting or linking a snapshot is still refused. A change that changes a snapshot is at least `high`, so it waits for your sign-off. The risk reason names the file, for example `snapshot update: internal/stage/testdata/golden/implementer.prompt.md`.
+
 A test file must load in the test runner. A file with a syntax error, or one that imports a module that does not exist, proves nothing about the code. With a plain `vitest run` test runner, ADS adds the Vitest JSON report to the frozen run to see this. It refuses such a file before it freezes the tests and asks you, with the file and the error in the question. A test of a `feature` change may import a new module of the change. Set `checks.oracle: exit` to judge the run by its exit code only. Go tests get the same rule from the compiler. A test of a `feature` change may call new names of the change, but any other compile error refuses the tests, and the question names the first compiler errors, for example `frozen tests do not compile on base: undefined: x (+2 more)`.
+
+Before it freezes the tests of a `bug` or `feature` change, ADS runs them on the base, without the change, and they must fail there. For a `feature` change in Go, ADS looks at each test function: a new test may not pass on the base, and at least one new or changed test must fail. An old test may pass, also when the test author changed it, for example to add a new item to a test that lists every item. The sign-off question then lists each changed old test that passed, under `Changed old tests that pass on the base too (check they were not weakened):`, so you can check that the change did not make it weaker.
 
 When a frozen test file cannot load later, ADS runs it again on the frozen tests without the change. If it loads there, the change broke it, and the implementer gets another round. If it fails there too, no round can fix it, and ADS asks after the first round:
 
@@ -137,10 +148,29 @@ Answer       say what to do, for example "rewrite the tests"
 
 Answer with how the tests must be written. ADS ends this try and starts a fresh one: a new test author gets your answer and the error, and its tests are frozen again. A frozen test is never edited.
 
-The implementer may not change test files. When a fix needs one changed anyway, for example an old test that lists every setup step and must list a new one, no round can pass. ADS asks at once:
+The implementer may not change test files. The test author therefore adds new items to an old test that lists every item of a kind, for example every setup step, when the change adds one.
+
+When a fix still needs a test file changed, ADS refuses the commit and calls the test author back in the same try. The test author gets the test files that the implementer asked to change, its reason and the checks that failed. It works on the base code plus the frozen tests, and never sees the code of the implementer. It may change, add or delete only the requested files, and it may not delete a file of the base. Then it does one of two things:
+
+- It changes the tests. ADS checks them with the same rules as the first tests, freezes them again, and the implementer goes on with the new tests.
+- It keeps the tests, with a reason. The implementer reads the reason in its next round and must change the code instead. When the new tests break a rule, ADS keeps the old tests too, and the implementer reads why.
+
+The run goes on with no question. The call of the test author counts against the budget of the change. When the implementer asks again for tests that the test author kept, ADS gives it the same reason without a new call. When it asks a third time with nothing new in between, ADS stops and asks:
 
 ```text
 Waiting for you: #12 ads init creates missing labels
+Blocked      The implementer asked again to change the tests "internal/onboard/wizard_test.go" that the test author kept: "…". Another round will not help.
+Options      1. say how to fix it  2. stop
+Recommended  stop
+Answer       say what to do, for example "stop"
+```
+
+To try again, answer `say how to fix it` with what the implementer must do differently.
+
+A `docs` change and an undo (a revert change) have no test author, so they keep the older question. ADS asks it at once:
+
+```text
+Waiting for you: #16 Document the label setup
 Blocked      The test path check refused the commit: the fix changed test files, but the tests are frozen: "internal/onboard/wizard_test.go"…
 Options      1. rewrite the tests  2. stop
 Recommended  rewrite the tests
@@ -227,6 +257,30 @@ Answer       say what to do, for example "Drop it: no change in this repository"
 
 The assessor can mark one option as the one that drops the request. An answer that is exactly that option, in any letter case, ends the request at once: no change exists yet, so nothing is lost and no approval is needed. The issue then stays out of the queue until you change its title or body, or answer the question again. Any other answer goes back to the assessor. When the options do not fit on one line, each option starts on its own line, so no option is cut short.
 
+## The plan of a feature change
+
+For a change of type `feature`, the assessor also writes a plan: how the change will be built, each design choice with the options it rejected and why, the files it will add or edit, and the tests. Before any work starts, ADS shows the plan and asks:
+
+```text
+Waiting for you: #20 Export a report as CSV
+Blocked      Approve this feature plan, or answer with what to change.
+Options      1. approve  2. stop
+Recommended  approve
+Answer       say what to do, for example "approve"
+Plan
+  Approach   Add a CSV writer next to the PDF export and a button that calls it.
+  Choice     Where the writer lives: src/export/
+  Rejected   src/report/: the report code must not know about file formats
+  File       src/export/csv.ts
+  Test       src/export/csv.cdr0012.test.ts
+```
+
+- `approve`, the whole word in any letter case: the change starts with this plan, with no new assessor call.
+- `stop`: no change exists yet, so nothing is lost and no approval is needed, as for a drop option above.
+- Any other answer goes back to the assessor with your words. When it still writes a feature change, you see its new plan.
+
+The team rule `plan_gate` is on when the config leaves it out. To start feature changes with no plan question, change the team rules, for example "turn off the plan gate".
+
 ## The final look
 
 Before a change lands by itself, one more reviewer sees only the request and the final diff. A problem it confirms sends the change back for one more round. If it finds a problem again, the team asks you, with three options:
@@ -296,7 +350,7 @@ Recommended  stop
 Answer       say what to do, for example "stop"
 ```
 
-When ADS knows the cause, the question names it, for example a check that fails on the base too at a risk that does not accept that. To try again, answer `say how to fix it` with what the implementer must do differently. A change in the diff or in any check result never triggers this question.
+When ADS knows the cause, the question names it, for example a check that fails on the base too at a risk that does not accept that. To try again, answer `say how to fix it` with what the implementer must do differently. A change in the diff or in any check result never triggers this question, and the count starts again after your answer or a test repair.
 
 A budget can count only what the agents report. An `exec` agent must report each amount that the budget of its call limits, or ADS refuses its answer:
 
