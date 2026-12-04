@@ -17,8 +17,8 @@ sources:
   - internal/flow/memorywaiting.go
   - internal/flow/memorydrift.go
   - internal/flow/memoryflags.go
-syncedFrom: 5a47e65af859a2d9724d311e8b96cd13e8df6b3b
-verified: 2026-12-03
+syncedFrom: 02f0e2eeaa6a1febb67903088586c834cd7a0d3e
+verified: 2026-12-04
 ---
 
 This page answers: how can a script, a dashboard or another agent read what ADS does, and how do I change how its output looks? The status API is the same view that `ads status` prints, as JSON, from the command line. There is no server, no port and no new credential.
@@ -110,6 +110,8 @@ The lines it reads (shortened):
 A `change` on a follower line is the view at the time of the poll that found the event, so it can already hold later steps. An `end` line with a `note` says that the follower stopped following the change for that reason, not that the change ended.
 
 A `checks` step has `effective_risk`: the risk at which the checks of that round were judged. A check that fails the same way on the base (outcome `preexisting`) lets the change go on only up to `medium`, so this field tells you whether that failure blocked the round. Other steps leave the field out, and so does a log with no risk computed before the checks. It is a new field, so `schema_version` stays `1`.
+
+Every change has `proposal`: the plan of a feature change ([How a change lands](/ads/docs/how-changes-land/#the-plan-of-a-feature-change)). It holds `approach`, `choices` (each with `title`, `chosen`, `why` and `rejected`, a list of `option` and `why`), `files` (each with `path` and `why`) and `tests` (each with `name` and `covers`). Every value is agent text. A change with no plan has an empty `approach` and `null` lists. It is a new field, so `schema_version` stays `1`.
 
 ## Notes that wait or changed
 
