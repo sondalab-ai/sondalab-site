@@ -42,7 +42,7 @@ sources:
   - internal/agentenv/agentenv.go
   - internal/sandbox/sandbox.go
   - internal/flow/plangate.go
-syncedFrom: 40fef6ab1acceebeeeadbd4e5b4e600cc641c806
+syncedFrom: 02f0e2eeaa6a1febb67903088586c834cd7a0d3e
 verified: 2026-12-04
 ---
 
