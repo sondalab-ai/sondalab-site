@@ -43,7 +43,7 @@ sources:
   - internal/agent/prompts/test_repair.md
   - internal/flow/signoff.go
   - internal/store/attempt.go
-syncedFrom: 02f0e2eeaa6a1febb67903088586c834cd7a0d3e
+syncedFrom: 0b2d6d34e17b97d5dc67cd7f976525b57cfc81a0
 verified: 2026-12-04
 ---
 
@@ -350,7 +350,7 @@ Recommended  stop
 Answer       say what to do, for example "stop"
 ```
 
-When ADS knows the cause, the question names it, for example a check that fails on the base too at a risk that does not accept that. To try again, answer `say how to fix it` with what the implementer must do differently. A change in the diff or in any check result never triggers this question, and the count starts again after your answer or a test repair.
+When ADS knows the cause, the question names it, for example a check that fails on the base too at a risk that does not accept that. To try again, answer `say how to fix it` with what the implementer must do differently. A change in the diff or in any check result never triggers this question, and the count starts again after your answer or a test repair. An automatic budget grant does not start the count again, so two equal rounds stop the change also when ADS granted a budget between them.
 
 A budget can count only what the agents report. An `exec` agent must report each amount that the budget of its call limits, or ADS refuses its answer:
 
