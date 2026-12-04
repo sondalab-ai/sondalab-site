@@ -43,7 +43,7 @@ sources:
   - internal/agent/prompts/test_repair.md
   - internal/flow/signoff.go
   - internal/store/attempt.go
-syncedFrom: 0b2d6d34e17b97d5dc67cd7f976525b57cfc81a0
+syncedFrom: 0ae7621616a10af49e9d3d78aae496f15d89390d
 verified: 2026-12-04
 ---
 
