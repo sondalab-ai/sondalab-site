@@ -46,7 +46,7 @@ sources:
   - internal/flow/sendback.go
   - internal/flow/planlog.go
   - internal/agent/prompts/implementer.md
-syncedFrom: 06895285b5441fb06045a5f9369034fc3ab303fb
+syncedFrom: c1b88d5dd07bcb3e5127c37345a16568e8305ee7
 verified: 2026-12-05
 ---
 
@@ -210,7 +210,7 @@ When ADS refuses the tests before it freezes them, it asks how to write them, an
 
 A change that an older ADS left stuck, with its last try failed and no try open, no longer stops every run. `ads work` on it names the cause, and an answer starts a fresh try whose test author gets your answer.
 
-For a change of type `refactor`, `chore` or `docs`, each acceptance criterion names what stays the same, for example "MONOREPO_ROOT still resolves to the same path", and the new text goes in the intent. So a comment-only change in a code file is a `chore`, and its tests check that the code still behaves the same, never the text of the comment. A repository that keeps its own `.ads/prompts/assessor.md` or `.ads/prompts/test_author.md` does not get these rules.
+For a change of type `refactor`, `chore` or `docs`, each acceptance criterion names what stays the same, for example "MONOREPO_ROOT still resolves to the same path", and the new text goes in the intent. So a comment-only change in a code file is a `chore`, and its tests check that the code still behaves the same, never the text of the comment. The intent also names the files and the functions that hold the code to change, so the implementer starts at the right place. A repository that keeps its own `.ads/prompts/assessor.md` or `.ads/prompts/test_author.md` does not get these rules.
 
 ## Review layers
 
