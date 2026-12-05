@@ -38,7 +38,7 @@ sources:
   - internal/flow/memoryheld_test.go
   - internal/flow/memoryflags_test.go
   - internal/flow/ask.go
-syncedFrom: 8d6ab7403fcda147fc2d7778194d97a43c12e9df
+syncedFrom: c1b88d5dd07bcb3e5127c37345a16568e8305ee7
 verified: 2026-12-05
 ---
 
