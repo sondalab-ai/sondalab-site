@@ -139,11 +139,11 @@ A test file must load in the test runner. A file with a syntax error, or one tha
 
 Before it freezes the tests of a `bug` or `feature` change, ADS runs them on the base, without the change, and they must fail there. For a `feature` change in Go, ADS looks at each test function: a new test may not pass on the base, and at least one new or changed test must fail. An old test may pass, also when the test author changed it, for example to add a new item to a test that lists every item. The sign-off question then lists each changed old test that passed, under `Changed old tests that pass on the base too (check they were not weakened):`, so you can check that the change did not make it weaker.
 
-When a new test of a `feature` change passes on the current code, ADS first sends the tests back to the test author, once, in the same try, with no question. The test author gets the name of each such test and the rule: every test must fail on the current code, so a check of current behaviour goes inside a test that fails on the base, or the test is dropped. This second run of the test author counts against the budget of the change. Only when the new tests have the same problem again does ADS ask you, and a `Sent back` line under the question says that it already sent them back:
+When a new Go test of a `feature` change passes on the current code, ADS first sends the tests back to the test author, once, in the same try, with no question. The test author gets the name of each such test and the rule: every test must fail on the current code, so a check of current behaviour goes inside a test that fails on the base, or the test is dropped. This second run of the test author counts against the budget of the change. Only when the new tests have the same problem again does ADS ask you, and a `Sent back` line under the question says that it already sent them back:
 
 ```text
-Waiting for you: #20 Export a report as CSV
-Blocked      The tests were refused: "frozen test passes on base: TestExportHeader".
+Waiting for you: #20 Add a half-up mode to ApplyFee
+Blocked      The tests were refused: "frozen test passes on base: TestApplyFeeHalfEven".
 Sent back    ads sent the tests back to the test author once before this question
 Options      1. say how to write the tests  2. stop
 Recommended  say how to write the tests
@@ -324,7 +324,7 @@ Answer       say what to do, for example "say how to fix it"
 
 ## Raised risk
 
-A reviewer can raise the risk. The change then follows the rules of the higher risk, and the report says so on its `Risk` line, for example `Risk         high: security review raised it, declared low`. A change you expected to land by itself can then wait for your sign-off. A test repair that ADS started after two same rounds, and that changed or deleted a frozen test, raises the risk to `high` the same way.
+A reviewer can raise the risk. The change then follows the rules of the higher risk, and the report says so on its `Risk` line, for example `Risk         high: security review raised it, declared low`. A change you expected to land by itself can then wait for your sign-off. A test repair that ADS started after two same rounds, and that changed or deleted a frozen test, raises the risk to at least `high` the same way.
 
 ## Sweep issues
 
@@ -379,7 +379,7 @@ Recommended  stop
 Answer       say what to do, for example "stop"
 ```
 
-When the frozen tests are among the checks that still fail, ADS first calls the test author for a test repair, with no question ([Tests of a change](#tests-of-a-change)). It asks only when the test author kept the same tests before, or when the try has used its 3 test repairs. When ADS knows the cause, the question names it, for example a check that fails on the base too at a risk that does not accept that. To try again, answer `say how to fix it` with what the implementer must do differently. A change in the diff or in any check result never triggers this question, and the count starts again after your answer or a test repair. An automatic budget grant does not start the count again, so two equal rounds stop the change also when ADS granted a budget between them.
+When the frozen tests are among the checks that still fail, ADS first calls the test author for a test repair, with no question ([Tests of a change](#tests-of-a-change)). It asks only for a `docs` change or an undo, when the test author kept the same tests before, or when the try has used its 3 test repairs. When ADS knows the cause, the question names it, for example a check that fails on the base too at a risk that does not accept that. To try again, answer `say how to fix it` with what the implementer must do differently. A change in the diff or in any check result never triggers this question, and the count starts again after your answer or a test repair. An automatic budget grant does not start the count again, so two equal rounds stop the change also when ADS granted a budget between them.
 
 A budget can count only what the agents report. An `exec` agent must report each amount that the budget of its call limits, or ADS refuses its answer:
 
