@@ -42,8 +42,8 @@ sources:
   - internal/agentenv/agentenv.go
   - internal/sandbox/sandbox.go
   - internal/flow/plangate.go
-syncedFrom: 02f0e2eeaa6a1febb67903088586c834cd7a0d3e
-verified: 2026-12-04
+syncedFrom: 17d2f56223bec53ccccf4f8626ca633168a7d3a3
+verified: 2026-12-05
 ---
 
 This page answers: what do I need, how do I install `ads`, what does the setup ask, and what does my first change look like? You run the install and the setup once, in a terminal. After that you work by talking to Claude Code.
@@ -207,7 +207,7 @@ Review       correctness ✓
 Undo         say "undo #12"
 ```
 
-**What happens.** Claude Code runs `ads work 12` in the background, follows it with `ads status --follow`, and relays only the risk lines and the `End` line. A test author writes tests that fail on the current code, and they are frozen. An implementer changes the code until those tests and the checks pass. A reviewer checks the change. A change of trivial, low or medium risk that stays within its size limit and passes every check can land by itself, signed in git. The report is the last thing you see: `Landed`, `Ready for sign-off` when it waits for you, or `Waiting for you` with one question. A feature change, unlike this bug fix, first stops at its plan: answer `approve`, or say what to change. The team rule `plan_gate: false` turns that stop off ([Everyday use](/ads/docs/everyday-use/#approve-a-feature-plan)). If you press Ctrl-C while it runs, the running stage ends cleanly, the steps after it still run, and the command exits with 130 (143 for SIGTERM); a second signal kills it at once. [Everyday use](/ads/docs/everyday-use/) has more recipes, and [How a change lands](/ads/docs/how-changes-land/) has the rules.
+**What happens.** Claude Code runs `ads work 12` in the background, follows it with `ads status --follow`, and relays only the risk lines and the `End` line. A test author writes tests that fail on the current code, and they are frozen. An implementer changes the code until those tests and the checks pass. A reviewer checks the change. A change of trivial, low or medium risk that stays within its size limit and passes every check can land by itself, signed in git. The report is the last thing you see: `Landed`, `Ready for sign-off` when it waits for you, or `Waiting for you` with one question. A feature change, unlike this bug fix, first stops at its plan: approve it in your own words, for example "yes", or say what to change. The team rule `plan_gate: false` turns that stop off ([Everyday use](/ads/docs/everyday-use/#approve-a-feature-plan)). If you press Ctrl-C while it runs, the running stage ends cleanly, the steps after it still run, and the command exits with 130 (143 for SIGTERM); a second signal kills it at once. [Everyday use](/ads/docs/everyday-use/) has more recipes, and [How a change lands](/ads/docs/how-changes-land/) has the rules.
 
 ## Update
 

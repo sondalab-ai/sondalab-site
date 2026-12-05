@@ -36,8 +36,8 @@ sources:
   - internal/flow/handcommits.go
   - internal/flow/plangate.go
   - internal/config/config.go
-syncedFrom: 02f0e2eeaa6a1febb67903088586c834cd7a0d3e
-verified: 2026-12-04
+syncedFrom: 17d2f56223bec53ccccf4f8626ca633168a7d3a3
+verified: 2026-12-05
 ---
 
 This page answers: what do I say to Claude Code for the common jobs, and what comes back? After setup you never type an `ads` command yourself. Claude Code runs `ads` for you and shows its output as it is. Each recipe below starts with what it gets you.
@@ -118,7 +118,7 @@ Plan
   Test       make cover writes cover.out
 ```
 
-**What happens.** A feature change stops at its plan before the test author starts. The plan shows the approach, each choice with the option taken and the options rejected with their reasons, the files and the tests. Answer `approve` to let the team go on with this plan: the assessor does not run again, so the approval costs nothing. Only the word `approve` counts as an approval. Any other answer, for example "put the profile in build/", goes back to the assessor with your words, and you get a new plan. `stop` drops the request with no approval, because no change exists yet. Other change types, such as a bug fix, do not stop at a plan. The team rule `plan_gate: false` turns the stop off. Without the key it is on.
+**What happens.** A feature change stops at its plan before the test author starts. The plan shows the approach, each choice with the option taken and the options rejected with their reasons, the files and the tests. Approve it in your own words, for example "yes", "ok" or "go": Claude Code runs `ads work 13 --answer approve`, and the team goes on with this plan. The assessor does not run again, so the approval costs nothing. ADS itself takes only the whole word `approve` as an approval, so a plain "yes" typed in a terminal asks for a new plan. To change the plan, say what to change, for example "put the profile in build/": Claude Code passes your words to the assessor, and you get a new plan. The signed change log records the plan and your approval when the work starts. `stop` drops the request with no approval, because no change exists yet. Other change types, such as a bug fix, do not stop at a plan. The team rule `plan_gate: false` turns the stop off. Without the key it is on.
 
 ## Work the queue
 

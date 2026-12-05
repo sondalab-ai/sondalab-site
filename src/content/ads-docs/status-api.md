@@ -17,8 +17,10 @@ sources:
   - internal/flow/memorywaiting.go
   - internal/flow/memorydrift.go
   - internal/flow/memoryflags.go
-syncedFrom: 02f0e2eeaa6a1febb67903088586c834cd7a0d3e
-verified: 2026-12-04
+  - internal/flow/planlog.go
+  - internal/flow/view.go
+syncedFrom: 17d2f56223bec53ccccf4f8626ca633168a7d3a3
+verified: 2026-12-05
 ---
 
 This page answers: how can a script, a dashboard or another agent read what ADS does, and how do I change how its output looks? The status API is the same view that `ads status` prints, as JSON, from the command line. There is no server, no port and no new credential.
@@ -112,6 +114,10 @@ A `change` on a follower line is the view at the time of the poll that found the
 A `checks` step has `effective_risk`: the risk at which the checks of that round were judged. A check that fails the same way on the base (outcome `preexisting`) lets the change go on only up to `medium`, so this field tells you whether that failure blocked the round. Other steps leave the field out, and so does a log with no risk computed before the checks. It is a new field, so `schema_version` stays `1`.
 
 Every change has `proposal`: the plan of a feature change ([How a change lands](/ads/docs/how-changes-land/#the-plan-of-a-feature-change)). It holds `approach`, `choices` (each with `title`, `chosen`, `why` and `rejected`, a list of `option` and `why`), `files` (each with `path` and `why`) and `tests` (each with `name` and `covers`). Every value is agent text. A change with no plan has an empty `approach` and `null` lists. It is a new field, so `schema_version` stays `1`.
+
+ADS reads `proposal` from the signed change log, where the first try of the change records the approved plan, so a running or finished change shows it too. `approved` is `true` once the log holds the approval of the plan, and is left out before. The log keeps no reason for a choice, a file or a test, so `why` and `covers` are empty there. A plan too large for one log entry is cut: a text longer than 2000 bytes ends with ` [cut]`, and when whole items are left out, `approach` ends with how many, for example ` [3 plan items cut to fit the log]`.
+
+A test repair ([How a change lands](/ads/docs/how-changes-land/#tests-of-a-change)) adds two step kinds. A `repair_started` step marks the start of a repair: its `repair` has the `trigger` (`test_edit`, `test_request`, `no_progress` or `frozen_load`) and the requested test `paths`. A `repaired` step marks its end: `repair.decision` is `changed` or `kept`. A changed repair lists the frozen test files it `added`, `changed` and `deleted`, and a kept one lists the requested `paths`. `reason` is the reason of the test author, `refused` the reason ADS refused its new tests, and `repeat` marks a request that ADS answered with an earlier reason and no new call. Every path and reason is agent text. Other steps leave `repair` out. While a repair runs, `current` is `test author repairing the tests`. The step kinds and the field are new, so `schema_version` stays `1`.
 
 ## Notes that wait or changed
 
