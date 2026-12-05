@@ -19,7 +19,7 @@ sources:
   - internal/flow/memoryflags.go
   - internal/flow/planlog.go
   - internal/flow/view.go
-syncedFrom: 17d2f56223bec53ccccf4f8626ca633168a7d3a3
+syncedFrom: 06895285b5441fb06045a5f9369034fc3ab303fb
 verified: 2026-12-05
 ---
 
