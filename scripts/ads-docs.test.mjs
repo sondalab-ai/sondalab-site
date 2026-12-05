@@ -166,6 +166,8 @@ const VERIFIED = new Set([
   // Guard refusal log, checked against ADS c2ff02e.
   '0600', // internal/hooks/refusallog.go openLog: the log file mode is 0o600
   '298', // example: the issue number in the assessor question (how-changes-land, "A question before work starts")
+  // Plan record and test repairs, checked against ADS 17d2f56.
+  '2000', // internal/flow/planlog.go:23 maxPlanField = 2000 (a longer plan string is cut)
 ]);
 
 test('the pages state no number that was not verified', () => {

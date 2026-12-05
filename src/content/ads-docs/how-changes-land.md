@@ -43,8 +43,11 @@ sources:
   - internal/agent/prompts/test_repair.md
   - internal/flow/signoff.go
   - internal/store/attempt.go
-syncedFrom: 0ae7621616a10af49e9d3d78aae496f15d89390d
-verified: 2026-12-04
+  - internal/flow/sendback.go
+  - internal/flow/planlog.go
+  - internal/agent/prompts/implementer.md
+syncedFrom: 06895285b5441fb06045a5f9369034fc3ab303fb
+verified: 2026-12-05
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
@@ -136,7 +139,18 @@ A test file must load in the test runner. A file with a syntax error, or one tha
 
 Before it freezes the tests of a `bug` or `feature` change, ADS runs them on the base, without the change, and they must fail there. For a `feature` change in Go, ADS looks at each test function: a new test may not pass on the base, and at least one new or changed test must fail. An old test may pass, also when the test author changed it, for example to add a new item to a test that lists every item. The sign-off question then lists each changed old test that passed, under `Changed old tests that pass on the base too (check they were not weakened):`, so you can check that the change did not make it weaker.
 
-When a frozen test file cannot load later, ADS runs it again on the frozen tests without the change. If it loads there, the change broke it, and the implementer gets another round. If it fails there too, no round can fix it, and ADS asks after the first round:
+When a new Go test of a `feature` change passes on the current code, ADS first sends the tests back to the test author, once, in the same try, with no question. The test author gets the name of each such test and the rule: every test must fail on the current code, so a check of current behaviour goes inside a test that fails on the base, or the test is dropped. This second run of the test author counts against the budget of the change. Only when the new tests have the same problem again does ADS ask you, and a `Sent back` line under the question says that it already sent them back:
+
+```text
+Waiting for you: #20 Add a half-up mode to ApplyFee
+Blocked      The tests were refused: "frozen test passes on base: TestApplyFeeHalfEven".
+Sent back    ads sent the tests back to the test author once before this question
+Options      1. say how to write the tests  2. stop
+Recommended  say how to write the tests
+Answer       say what to do, for example "say how to write the tests"
+```
+
+When a frozen test file cannot load later, ADS runs it again on the frozen tests without the change. If it loads there, the change broke it, and the implementer gets another round. If it fails there too, no round of the implementer can fix it. ADS then calls the test author back in the same try to fix the file so that it loads, with the same tests (see below). There is no question. ADS asks only for a `docs` change or an undo, which have no test author, when the test author kept the file and it still cannot load, or when the try has used all its test repairs:
 
 ```text
 Waiting for you: #11 Share link escapes HTML
@@ -150,12 +164,23 @@ Answer with how the tests must be written. ADS ends this try and starts a fresh 
 
 The implementer may not change test files. The test author therefore adds new items to an old test that lists every item of a kind, for example every setup step, when the change adds one.
 
-When a fix still needs a test file changed, ADS refuses the commit and calls the test author back in the same try. The test author gets the test files that the implementer asked to change, its reason and the checks that failed. It works on the base code plus the frozen tests, and never sees the code of the implementer. It may change, add or delete only the requested files, and it may not delete a file of the base. Then it does one of two things:
+Once the tests are frozen, ADS calls the test author back in the same try, for a test repair, in four cases:
+
+- The fix changes or deletes a frozen test, or changes another test file. ADS refuses that commit.
+- The implementer asks for a test change instead of editing a test: it names 1 to 20 test files and says why. ADS does not commit that round, and drops its summary and disputes.
+- A frozen test file cannot load, as above.
+- The last two rounds made the same change, and the frozen tests are among the checks that still fail. Then the implementer asked for nothing: ADS asks the test author whether a frozen test blocks a correct fix, and gives it every frozen test of the change.
+
+The test author gets the test files to judge, the reason of the implementer when it gave one, and the checks that failed. It works on the base code plus the frozen tests, and never sees the code of the implementer. It may change, add or delete only those files, and it may not delete a file of the base. It must keep what each test checks. Then it does one of two things:
 
 - It changes the tests. ADS checks them with the same rules as the first tests, freezes them again, and the implementer goes on with the new tests.
 - It keeps the tests, with a reason. The implementer reads the reason in its next round and must change the code instead. When the new tests break a rule, ADS keeps the old tests too, and the implementer reads why.
 
-The run goes on with no question. The call of the test author counts against the budget of the change. When the implementer asks again for tests that the test author kept, ADS gives it the same reason without a new call. When it asks a third time with nothing new in between, ADS stops and asks:
+The run goes on with no question. The call of the test author counts against the budget of the change. When a repair after two same rounds changes or deletes a frozen test, the change becomes at least `high` risk, so you sign it off: ADS, not the implementer, asked for that test change. The `Risk` line then gives the reason `a no_progress test repair changed frozen tests:` with the test files.
+
+The report shows one `Tests` line for each repair, for example `Tests        changed after the lock: p/n_test.go (new), p/c_test.go (changed) · reason: …`, or `kept after a request: p/k_test.go · reason: …` when the test author kept the tests that the implementer asked for. A repair that ADS started itself and that kept the tests says `kept:`. The report shows at most 2 repairs, then `+N more`. The sign-off question lists every test file changed after the lock ([Approvals, undo, pause and stop](/ads/docs/approvals-and-undo/#the-approval-block)).
+
+When the implementer asks again for tests that the test author kept, ADS gives it the same reason without a new call. When it asks a third time with nothing new in between, ADS stops and asks:
 
 ```text
 Waiting for you: #12 ads init creates missing labels
@@ -166,6 +191,8 @@ Answer       say what to do, for example "stop"
 ```
 
 To try again, answer `say how to fix it` with what the implementer must do differently.
+
+A try gets at most 3 test repairs. A request that ADS answers with an earlier reason, with no new call, does not count. When the implementer asks for a fourth repair, ADS asks the same kind of question, for example `The implementer asked again to change the tests "internal/onboard/setup_test.go" after 3 test repairs in this try. Another round will not help.` After 3 repairs, a frozen test that cannot load and two same rounds get their own question again, with no repair.
 
 A `docs` change and an undo (a revert change) have no test author, so they keep the older question. ADS asks it at once:
 
@@ -275,9 +302,11 @@ Plan
   Test       src/export/csv.cdr0012.test.ts
 ```
 
-- `approve`, the whole word in any letter case: the change starts with this plan, with no new assessor call.
+- `approve`, the whole word in any letter case: the change starts with this plan, with no new assessor call. In a Claude Code session you can approve in your own words, for example "yes" or "go": Claude Code then answers `approve` for you.
 - `stop`: no change exists yet, so nothing is lost and no approval is needed, as for a drop option above.
-- Any other answer goes back to the assessor with your words. When it still writes a feature change, you see its new plan.
+- Any other answer goes back to the assessor with your words, a plain "yes" typed in a terminal too. When it still writes a feature change, you see its new plan.
+
+After the approval, the first try of the change records the plan and its approval in the signed change log (`plan.proposed` and `plan.approved`), so `ads audit verify` covers them. An approval from a terminal is signed with your key. An approval from a Claude Code session is recorded by ADS and marked as a session answer: it needs no `ok <code>`. A plan too large for one log entry is cut, with a visible mark, instead of failing. The report, the history in the pull request and `ads status --json` show the plan of a running or finished feature change.
 
 The team rule `plan_gate` is on when the config leaves it out. To start feature changes with no plan question, change the team rules, for example "turn off the plan gate".
 
@@ -295,7 +324,7 @@ Answer       say what to do, for example "say how to fix it"
 
 ## Raised risk
 
-A reviewer can raise the risk. The change then follows the rules of the higher risk, and the report says so on its `Risk` line, for example `Risk         high: security review raised it, declared low`. A change you expected to land by itself can then wait for your sign-off.
+A reviewer can raise the risk. The change then follows the rules of the higher risk, and the report says so on its `Risk` line, for example `Risk         high: security review raised it, declared low`. A change you expected to land by itself can then wait for your sign-off. A test repair that ADS started after two same rounds, and that changed or deleted a frozen test, raises the risk to at least `high` the same way.
 
 ## Sweep issues
 
@@ -350,7 +379,7 @@ Recommended  stop
 Answer       say what to do, for example "stop"
 ```
 
-When ADS knows the cause, the question names it, for example a check that fails on the base too at a risk that does not accept that. To try again, answer `say how to fix it` with what the implementer must do differently. A change in the diff or in any check result never triggers this question, and the count starts again after your answer or a test repair. An automatic budget grant does not start the count again, so two equal rounds stop the change also when ADS granted a budget between them.
+When the frozen tests are among the checks that still fail, ADS first calls the test author for a test repair, with no question ([Tests of a change](#tests-of-a-change)). It asks only for a `docs` change or an undo, when the test author kept the same tests before, or when the try has used its 3 test repairs. When ADS knows the cause, the question names it, for example a check that fails on the base too at a risk that does not accept that. To try again, answer `say how to fix it` with what the implementer must do differently. A change in the diff or in any check result never triggers this question, and the count starts again after your answer or a test repair. An automatic budget grant does not start the count again, so two equal rounds stop the change also when ADS granted a budget between them.
 
 A budget can count only what the agents report. An `exec` agent must report each amount that the budget of its call limits, or ADS refuses its answer:
 

@@ -39,8 +39,9 @@ sources:
   - internal/flow/pending.go
   - internal/flow/plangate.go
   - internal/flow/report.go
-syncedFrom: 02f0e2eeaa6a1febb67903088586c834cd7a0d3e
-verified: 2026-12-04
+  - internal/flow/planlog.go
+syncedFrom: 06895285b5441fb06045a5f9369034fc3ab303fb
+verified: 2026-12-05
 ---
 
 This page answers: what needs my approval, how do I give it, and what is the difference between undo, pause and stop? These actions wait for you: a sign-off, an undo, a stop, one more budget, a change of the team rules or of the team notes, a learned note that the team holds for you, forgetting or resetting learned notes, and work on an issue that an account without write access opened. A pause does not, because it loses nothing. Neither does dropping a waiting note or dismissing a reviewer flag on your computer ([Team notes](/ads/docs/team-notes/)).
@@ -75,6 +76,18 @@ To approve, reply:   ok 4f2a
 **What happens.** Reply with that line alone: `ok 4f2a`. Then the change is signed with your key and lands. The code is 4 random hex characters, new for each question, and appears only on the last line. The `Tests` line says `checks pass` only when the checks pass at the risk of the change. When they fail only where the trunk fails too, it says `checks fail on base too`.
 
 In a feature change, the test author can change an old test, one that the trunk already had. When such a test passes on the trunk before the change too, the question lists it after the `Tests` line, under `Changed old tests that pass on the base too (check they were not weakened):`. Each test has its own line, for example `  - calc/calc_test.go: TestAdd`. Read those tests before you approve, to check that the change did not make them weaker.
+
+When the test author changed or kept tests after they were frozen ([How a change lands](/ads/docs/how-changes-land/#tests-of-a-change)), the question lists every such test file under `Tests changed after the lock:`, never cut:
+
+```text
+  Tests changed after the lock:
+    - calc/round_cdr0013_test.go (changed)
+      reason: the old test expects half even, but the request asks for half up
+    - kept: calc/fee_test.go
+      reason: the test is right, change the code
+```
+
+Each file says `(new)`, `(changed)` or `(deleted)`, or starts with `kept:`. The reason of the test author follows, and `refused:` when ADS refused its new tests. A long reason goes on over more lines. A test file path too long for one line refuses the question: `a test path changed after the lock is too long to show in full in the question: rename the test file in a new change`.
 
 To change the code instead of signing it off, say "change X". The team runs one more round, and then you get a new report and a new sign-off question. Until that round has run, the sign-off waits: `a change request waits: run ads work first, then sign off the new code`.
 
@@ -192,7 +205,7 @@ Three stops need no approval, because no change exists yet and nothing is lost:
 - the answer `stop` to the plan question of a feature change ([Everyday use](/ads/docs/everyday-use/#approve-a-feature-plan));
 - the answer that picks the option of an assessor question that drops the request, for example `Drop it: no change in this repository` ([How a change lands](/ads/docs/how-changes-land/#a-question-before-work-starts)).
 
-The plan question of a feature change is not an approval block either. You approve a plan with the plain answer `approve`, with no code.
+The plan question of a feature change is not an approval block either. You approve a plan with a plain answer, with no code: in a Claude Code session in your own words, for example "yes", and Claude Code answers `approve` for you. The signed change log still records the approval, marked as a session answer, or signed with your key when you answered `approve` in a terminal.
 
 ## Fix it by hand after a stop
 
