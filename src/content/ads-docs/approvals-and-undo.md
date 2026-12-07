@@ -77,6 +77,13 @@ To approve, reply:   ok 4f2a
 
 In a feature change, the test author can change an old test, one that the trunk already had. When such a test passes on the trunk before the change too, the question lists it after the `Tests` line, under `Changed old tests that pass on the base too (check they were not weakened):`. Each test has its own line, for example `  - calc/calc_test.go: TestAdd`. Read those tests before you approve, to check that the change did not make them weaker.
 
+When the test author deleted old tests, the question lists each one, never cut:
+
+```text
+  Deleted tests (check that nothing still needs them):
+    - calc/legacy_test.go
+```
+
 When the test author changed or kept tests after they were frozen ([How a change lands](/ads/docs/how-changes-land/#tests-of-a-change)), the question lists every such test file under `Tests changed after the lock:`, never cut:
 
 ```text

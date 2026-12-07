@@ -99,7 +99,7 @@ A change to `.claude/**`, `.mcp.json`, `CLAUDE.md`, `**/CLAUDE.md`, `AGENTS.md`,
 
 ## Size limits
 
-Even within its risk, a change lands by itself only when it is small. The limit counts added plus deleted lines, without the frozen tests:
+Even within its risk, a change lands by itself only when it is small. The limit counts added plus deleted lines, without the frozen tests and the tests that the test author deletes:
 
 - `trivial`: at most 20 changed lines;
 - `low`: at most 200;
@@ -164,6 +164,8 @@ Answer with how the tests must be written. ADS ends this try and starts a fresh 
 
 The implementer may not change test files. The test author therefore adds new items to an old test that lists every item of a kind, for example every setup step, when the change adds one.
 
+The team can delete files, for example in a cleanup. The implementer deletes files that are not tests. The test author deletes old tests of behavior that the change removes. A change that deletes old tests is at least `high`, so it waits for your sign-off, and the sign-off question names each deleted test ([Approvals, undo, pause and stop](/ads/docs/approvals-and-undo/#the-approval-block)). ADS never deletes a file outside the checkout, in `.git` or in `.ads` this way.
+
 Once the tests are frozen, ADS calls the test author back in the same try, for a test repair, in four cases:
 
 - The fix changes or deletes a frozen test, or changes another test file. ADS refuses that commit.
@@ -171,7 +173,7 @@ Once the tests are frozen, ADS calls the test author back in the same try, for a
 - A frozen test file cannot load, as above.
 - The last two rounds made the same change, and the frozen tests are among the checks that still fail. Then the implementer asked for nothing: ADS asks the test author whether a frozen test blocks a correct fix, and gives it every frozen test of the change.
 
-The test author gets the test files to judge, the reason of the implementer when it gave one, and the checks that failed. It works on the base code plus the frozen tests, and never sees the code of the implementer. It may change, add or delete only those files, and it may not delete a file of the base. It must keep what each test checks. Then it does one of two things:
+The test author gets the test files to judge, the reason of the implementer when it gave one, and the checks that failed. It works on the base code plus the frozen tests, and never sees the code of the implementer. It may change, add or delete only those files. Deleting a test file of the base makes the change at least `high` risk. It must keep what each test checks. Then it does one of two things:
 
 - It changes the tests. ADS checks them with the same rules as the first tests, freezes them again, and the implementer goes on with the new tests.
 - It keeps the tests, with a reason. The implementer reads the reason in its next round and must change the code instead. When the new tests break a rule, ADS keeps the old tests too, and the implementer reads why.
