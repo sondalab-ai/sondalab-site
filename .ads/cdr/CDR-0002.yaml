@@ -1,0 +1,44 @@
+id: CDR-0002
+type: feature
+title: The menu, switches and copy message use the kit's dither dissolve
+intent: |-
+  Use the helpers of `@sondalab/ui-kit/motion.js` (kit 0.46.0, already installed) in four places.
+
+  1. Phone Menu, `setMenu` and its listeners in the `is:inline` script of `src/components/SiteHeader.astro`: open with `openDisclosure(button)`, close with `closeDisclosure(button)`. Decide open or closed from the button's `aria-expanded`, not `panel.hidden`. At 48rem or wider, hide the panel at once, with no dissolve.
+  2. Light/Dark switch, same file: on click, set and store the theme as today, then call `selectSegment(item)` instead of `sync()`. The initial `sync()` stays in the inline script; the click handlers, and the Menu code that needs the import, move to a bundled `<script>`.
+  3. Language switch, `apply` and the click listeners in `src/pages/daos.astro`: on click, `selectSegment(item)` sets the pressed state, not `apply`. The load-time pass sets it directly, with no motion. The stored language logic does not change.
+  4. Copy message, `say` in `src/pages/design-system.astro`: show with `dissolveIn(toast, 'toast')`, hide with `dissolveOut(toast, 'toast')`.
+rationale: Today the menu toggles `panel.hidden`, both switches write `aria-pressed` directly and the toast toggles `is-on`, so none of them dissolves. Only the design-system page imports `motion.js`, and only for specimens.
+scope:
+  - src/components/SiteHeader.astro
+  - src/pages/daos.astro
+  - src/pages/design-system.astro
+  - scripts/*.test.mjs
+constraints:
+  - 'Keep the Menu behaviour: focus moves to the first link on open; Escape closes and returns focus to the button; a click on a link or outside the header closes.'
+  - In a switch click, do not write `aria-pressed` on the items; `selectSegment` does it.
+  - 'Do not use `openToast` or `closeToast`: the toast is a `role="status"` region and must not get `hidden`.'
+  - Do not add `prefers-reduced-motion` rules in `src/`; the kit helpers read the setting themselves.
+  - No page-load animation, no hover that lifts or tilts an element, no new art or illustrations.
+acceptance_criteria:
+  - Pressing the Menu button while `aria-expanded` is "false" calls `openDisclosure(button)` and focuses the first panel link; pressing it while "true" calls `closeDisclosure(button)`.
+  - 'The Menu decision reads `aria-expanded`: with `aria-expanded="false"` and the panel not yet hidden (dissolving out), a second press opens it again.'
+  - With the Menu open, Escape calls `closeDisclosure(button)` and focuses the button; a click on a panel link or outside `.site-header` calls `closeDisclosure(button)` without moving focus to the button. With the Menu closed, Escape and outside clicks do nothing.
+  - 'When the `(min-width: 48rem)` query starts to match, the panel is `hidden` and the button has `aria-expanded="false"` at once, without a call to `closeDisclosure`.'
+  - A click on a theme item sets `data-sl-theme` on the root, stores `sl-theme` and calls `selectSegment(item)`, and the site's own code writes no `aria-pressed` in that click.
+  - On page load the theme item matching the current theme has `aria-pressed="true"` and the other "false", with no call to `selectSegment`.
+  - A click on a DAOS language item translates the page, stores the language and calls `selectSegment(item)`, and the site's own code writes no `aria-pressed` in that click.
+  - On loading the DAOS page, the pressed language item matches the resolved language with no call to `selectSegment`, and nothing is stored.
+  - A copy shows its message in `[data-ds-toast]` with `is-on` and calls `dissolveIn(toast, 'toast')`; the hide calls `dissolveOut(toast, 'toast')`, and the element never gets `hidden`.
+  - After the hide, the toast text is cleared and `is-on` removed only when `dissolveOut` resolves `true`; when it resolves `false`, both stay.
+  - '`npm test`, `npx astro check`, `npm run motion-gate`, `npm run audit` and `npm run build` pass.'
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/sondalab-site#105
+side_effects:
+  - none
+rollback_plan: Revert the commit. The menu, switches and copy message go back to changing state without a dissolve; no data or dependency changes.
+author: assessor
+created_at: "2026-12-07T13:32:43.766Z"

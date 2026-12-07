@@ -393,6 +393,7 @@ const SOURCES: { by: string; title: string; where: string; href: string }[] = [
 </Base>
 
 <script>
+  import { selectSegment } from '@sondalab/ui-kit/motion.js';
   import {
     DAOS_I18N,
     DAOS_LANG_KEY,
@@ -406,7 +407,7 @@ const SOURCES: { by: string; title: string; where: string; href: string }[] = [
   const runs = document.querySelectorAll<HTMLElement>('[data-i18n]');
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-daos-lang]');
 
-  /** Swaps every translatable run to `lang` and marks the switch; text only, no layout of its own. */
+  /** Swaps every translatable run to `lang`; text only, no layout of its own. */
   function apply(lang: DaosLang) {
     const dict = DAOS_I18N[lang];
     for (const run of runs) {
@@ -414,7 +415,6 @@ const SOURCES: { by: string; title: string; where: string; href: string }[] = [
       if (html !== undefined && run.innerHTML !== html) run.innerHTML = html;
     }
     document.documentElement.lang = lang;
-    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.daosLang === lang));
   }
 
   let stored: string | null = null;
@@ -426,7 +426,11 @@ const SOURCES: { by: string; title: string; where: string; href: string }[] = [
   const preferred = navigator.languages?.length ? navigator.languages : [navigator.language];
   const initial = resolveDaosLang(stored, preferred);
   // The server already rendered English; only another language needs a pass.
-  if (initial !== 'en') apply(initial);
+  // The switch is marked directly: only a click moves it.
+  if (initial !== 'en') {
+    apply(initial);
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.daosLang === initial));
+  }
 
   // Only an explicit pick is remembered, so a visitor who never chooses keeps
   // following the browser.
@@ -435,6 +439,7 @@ const SOURCES: { by: string; title: string; where: string; href: string }[] = [
       const lang = asDaosLang(b.dataset.daosLang);
       if (!lang) return;
       apply(lang);
+      selectSegment(b);
       try {
         localStorage.setItem(DAOS_LANG_KEY, lang);
       } catch {
