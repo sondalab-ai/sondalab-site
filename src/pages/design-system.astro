@@ -233,24 +233,31 @@ const tokenCount = groups.reduce((n, g) => n + g.tokens.length, 0);
   // Specimens are not a site: placeholder links stay put, and a glitch fires
   // on a real event, as the kit asks (CSS alone renders nothing).
   import { burst } from '@sondalab/ui-kit/effects.js';
-  import { loadMosaic, mountLevel, mountThinking, revealBlocks } from '@sondalab/ui-kit/motion.js';
+  import { dissolveIn, dissolveOut, loadMosaic, mountLevel, mountThinking, revealBlocks } from '@sondalab/ui-kit/motion.js';
   import mosaicSrc from '@sondalab/ui-kit/assets/avatar-ink.png?url';
 
   const $$ = <T extends Element>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
   const toast = document.querySelector<HTMLElement>('[data-ds-toast]')!;
   let toastTimer = 0;
+  const clearToast = () => {
+    toast.classList.remove('is-on');
+    toast.textContent = '';
+  };
+  // Not the kit's openToast/closeToast: they set `hidden`, and a status region
+  // has to stay in the accessibility tree to be announced.
+  const hideToast = async () => {
+    // false: a newer message took over the toast while this one dissolved.
+    if (await dissolveOut(toast, 'toast')) clearToast();
+  };
   const say = (msg: string) => {
     clearTimeout(toastTimer);
-    toast.textContent = '';
-    toast.classList.remove('is-on');
-    window.setTimeout(() => {
+    clearToast();
+    toastTimer = window.setTimeout(() => {
       toast.textContent = msg;
       toast.classList.add('is-on');
+      dissolveIn(toast, 'toast');
+      toastTimer = window.setTimeout(hideToast, 2170);
     }, 30);
-    toastTimer = window.setTimeout(() => {
-      toast.classList.remove('is-on');
-      toast.textContent = '';
-    }, 2200);
   };
   const copy = async (text: string, what: string) => {
     try {

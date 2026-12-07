@@ -36,42 +36,62 @@ const nav: { label: string; href: string }[] = [
 </header>
 
 <script is:inline>
+  // Inline, so the pressed theme is right at first paint. Clicks are wired in
+  // the bundled script below.
   (function () {
-    var root = document.documentElement;
-    var items = document.querySelectorAll('[data-theme-choice]');
-    function sync() {
-      var current = root.getAttribute('data-sl-theme') || 'dark';
-      items.forEach(function (b) {
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-choice') === current));
-      });
-    }
-    sync();
-
-    var button = document.querySelector('[data-menu-button]');
-    var panel = document.querySelector('[data-menu-panel]');
-    function setMenu(open, refocus) {
-      button.setAttribute('aria-expanded', String(open));
-      panel.hidden = !open;
-      if (open) { var first = panel.querySelector('a'); if (first) first.focus(); }
-      else if (refocus) button.focus();
-    }
-    button.addEventListener('click', function () { setMenu(panel.hidden, false); });
-    panel.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false, false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) setMenu(false, true); });
-    document.addEventListener('click', function (e) {
-      if (!panel.hidden && !e.target.closest('.site-header')) setMenu(false, false);
-    });
-    window.matchMedia('(min-width: 48rem)').addEventListener('change', function (m) { if (m.matches) setMenu(false, false); });
-
-    items.forEach(function (b) {
-      b.addEventListener('click', function () {
-        var next = b.getAttribute('data-theme-choice');
-        root.setAttribute('data-sl-theme', next);
-        try { localStorage.setItem('sl-theme', next); } catch (e) {}
-        sync();
-      });
+    var current = document.documentElement.getAttribute('data-sl-theme') || 'dark';
+    document.querySelectorAll('[data-theme-choice]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-choice') === current));
     });
   })();
+</script>
+
+<script>
+  import { closeDisclosure, openDisclosure, selectSegment } from '@sondalab/ui-kit/motion.js';
+
+  const button = document.querySelector<HTMLButtonElement>('[data-menu-button]')!;
+  const panel = document.querySelector<HTMLElement>('[data-menu-panel]')!;
+  // Not panel.hidden: a closing panel still shows while it dissolves out.
+  const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+
+  button.addEventListener('click', () => {
+    if (isOpen()) {
+      closeDisclosure(button);
+      return;
+    }
+    openDisclosure(button);
+    panel.querySelector('a')?.focus();
+  });
+  panel.addEventListener('click', (e) => {
+    if (isOpen() && (e.target as Element).closest('a')) closeDisclosure(button);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !isOpen()) return;
+    closeDisclosure(button);
+    button.focus();
+  });
+  document.addEventListener('click', (e) => {
+    if (isOpen() && !(e.target as Element).closest('.site-header')) closeDisclosure(button);
+  });
+  // The wide layout has no panel to dissolve: it goes at once.
+  window.matchMedia('(min-width: 48rem)').addEventListener('change', (m) => {
+    if (!m.matches) return;
+    button.setAttribute('aria-expanded', 'false');
+    panel.hidden = true;
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]').forEach((item) => {
+    item.addEventListener('click', () => {
+      const next = item.dataset.themeChoice!;
+      document.documentElement.setAttribute('data-sl-theme', next);
+      try {
+        localStorage.setItem('sl-theme', next);
+      } catch {
+        // Not remembered; the choice still holds for this page view.
+      }
+      selectSegment(item);
+    });
+  });
 </script>
 
 <style>
