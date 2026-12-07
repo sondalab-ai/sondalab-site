@@ -51,7 +51,8 @@ const wmShards = Array.from({ length: WM_BANDS }, (_, i) => i);
     width: 0.28em;
     height: 0.28em;
     border-radius: var(--sl-radius-pill);
-    background: var(--sl-accent-default);
+    /* The accent, capped in lightness where the theme sets a cap (light), so the dot reads on the page. */
+    background: oklch(from var(--sl-accent-default) min(l, var(--slc-edge-accent-lmax, 1)) c h);
     margin-left: 0.12em;
     align-self: flex-end;
     margin-bottom: 0.06em;

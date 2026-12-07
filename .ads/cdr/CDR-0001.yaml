@@ -1,0 +1,44 @@
+id: CDR-0001
+type: feature
+title: Move to @sondalab/ui-kit 0.46.0 and repair the design-system page
+intent: |-
+  Move the site from `@sondalab/ui-kit` ^0.45.0 to ^0.46.0 (`package.json`, and `package-lock.json` through `npm install`) and keep the design-system page building.
+
+  - `specimen()` in `src/lib/kit-catalog.ts`: the 0.46.0 catalog snippets can end with a `<script type="module">…</script>` block, which the `UNSAFE` check rejects. Remove each such block from the live specimen before that check. Keep refusing every other script. The "Markup" code in `src/pages/design-system.astro` renders the raw snippet and must still show the script.
+  - The client `<script>` in `src/pages/design-system.astro`: using helpers from `@sondalab/ui-kit/motion.js`, for specimens inside `.ds-spec`, call `mountThinking(el)` on each `.sl-thinking` and `mountLevel(el).set(0.4)` on each `.sl-level`. Call `revealBlocks(container, blocks)` on the specimen that holds `.sl-skeleton` and hidden `p` elements, then set its `aria-busy` to "false". Call `loadMosaic(canvas, src)` on the specimen canvas `#preview` with an image the page already ships (for example the `halftoneSrc` asset), never `/preview.png`.
+  - `.wordmark__dot` in `src/components/Wordmark.astro`: change the background from `var(--sl-accent-default)` to `oklch(from var(--sl-accent-default) min(l, var(--slc-edge-accent-lmax, 1)) c h)`.
+rationale: With 0.46.0 installed, `npm test` and `npm run build` fail with `catalog snippet still has "<script" after sanitising`, because specimen() refuses every script. The snippets' scripts do not run in specimens, so the page has to run the kit helpers itself. The wordmark dot paints the bare accent, about 1.65:1 on the light page. The dark theme sets no cap, so its dot does not change.
+scope:
+  - package.json
+  - package-lock.json
+  - src/lib/kit-catalog.ts
+  - src/pages/design-system.astro
+  - src/components/Wordmark.astro
+  - scripts/kit-catalog.test.mjs
+constraints:
+  - Only `<script type="module">` blocks are removed. Every other `<script` still makes specimen() throw.
+  - The "Markup" code on the design-system page still shows the snippet's script.
+  - Do not add motion to the site header or other pages.
+  - Do not add new art or illustrations.
+  - Do not use `sl-header__mark`.
+  - Leave advisory motion durations that `npm run audit` lists.
+acceptance_criteria:
+  - specimen() given a snippet with a `<script type="module">…</script>` block returns the markup without that block and does not throw.
+  - specimen() given a snippet with several module script blocks removes each one and keeps the markup between them.
+  - specimen() given any other `<script` (no type, or another type) still throws.
+  - '`package.json` depends on `@sondalab/ui-kit` `^0.46.0` and `package-lock.json` resolves it to 0.46.x.'
+  - The client script of `src/pages/design-system.astro` imports from `@sondalab/ui-kit/motion.js` and runs mountThinking on each `.ds-spec .sl-thinking` and mountLevel(...).set(0.4) on each `.ds-spec .sl-level`.
+  - The same script runs revealBlocks on the skeleton specimen and then sets its `aria-busy` to "false".
+  - The same script runs loadMosaic on the specimen canvas `#preview` with an image the page ships, and never requests `/preview.png`.
+  - '`.wordmark__dot` in `src/components/Wordmark.astro` has the background `oklch(from var(--sl-accent-default) min(l, var(--slc-edge-accent-lmax, 1)) c h)`.'
+  - '`npm test`, `npx astro check`, `npm run kit-names`, `npm run audit` and `npm run build` pass.'
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/sondalab-site#104
+side_effects:
+  - config
+rollback_plan: Revert the commit, which restores `@sondalab/ui-kit` ^0.45.0 in package.json and package-lock.json, then run `npm install`.
+author: assessor
+created_at: "2026-12-07T12:55:21.619Z"

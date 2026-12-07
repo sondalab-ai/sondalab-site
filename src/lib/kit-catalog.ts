@@ -122,6 +122,9 @@ const UNSAFE = new RegExp(
 
 export function specimen(html: string, assets: SpecimenAssets): string {
   const base = html
+    // Since ui-kit 0.46 a snippet may show its wiring in a module script. The
+    // page runs those helpers itself; any other script is refused below.
+    .replace(/<script type="module">[\s\S]*?<\/script>/g, '')
     .replace(/<(\/?)(?:main|aside|h[1-6])\b/g, '<$1div')
     .replace(/(\shref=)(["'])(?!#)[^"']*\2/g, '$1"#"')
     .replace(/(<img\b[^>]*?\ssrc=)(["'])(?!data:)[^"']*\2/g, `$1"${assets.image}"`)

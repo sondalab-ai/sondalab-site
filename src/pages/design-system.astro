@@ -233,6 +233,8 @@ const tokenCount = groups.reduce((n, g) => n + g.tokens.length, 0);
   // Specimens are not a site: placeholder links stay put, and a glitch fires
   // on a real event, as the kit asks (CSS alone renders nothing).
   import { burst } from '@sondalab/ui-kit/effects.js';
+  import { loadMosaic, mountLevel, mountThinking, revealBlocks } from '@sondalab/ui-kit/motion.js';
+  import mosaicSrc from '@sondalab/ui-kit/assets/avatar-ink.png?url';
 
   const $$ = <T extends Element>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
   const toast = document.querySelector<HTMLElement>('[data-ds-toast]')!;
@@ -281,6 +283,20 @@ const tokenCount = groups.reduce((n, g) => n + g.tokens.length, 0);
     const el = e.target as HTMLInputElement;
     if (el.matches?.('.ds-spec .sl-slider')) fill(el);
   });
+
+  // Nor do specimens run their snippets' module scripts: the page calls the
+  // kit's motion helpers for them.
+  $$<HTMLElement>('.ds-spec .sl-thinking').forEach((el) => mountThinking(el));
+  $$<HTMLElement>('.ds-spec .sl-level').forEach((el) => mountLevel(el).set(0.4));
+  for (const spec of $$<HTMLElement>('.ds-spec')) {
+    const block = spec.querySelector<HTMLElement>('p[hidden]');
+    if (!block || !spec.querySelector('.sl-skeleton')) continue;
+    const container = block.closest<HTMLElement>('[aria-busy]') ?? block.parentElement!;
+    revealBlocks(container, $$<HTMLElement>('p[hidden]', container));
+    container.setAttribute('aria-busy', 'false');
+  }
+  const mosaic = document.querySelector<HTMLCanvasElement>('.ds-spec canvas#preview');
+  if (mosaic) loadMosaic(mosaic, mosaicSrc);
 
   // Token values, resolved by the browser per theme: a probe element carrying
   // the theme paints the token as its colour, and the computed colour is read
