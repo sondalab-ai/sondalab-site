@@ -40,7 +40,7 @@ sources:
   - internal/flow/plangate.go
   - internal/flow/report.go
   - internal/flow/planlog.go
-syncedFrom: 48b73a846d008ff92f492279323913f79b8b617e
+syncedFrom: f34742ed26152ded1370cfa8e9e93a39714e9f7e
 verified: 2026-12-08
 ---
 
@@ -54,7 +54,7 @@ When an action needs you, Claude Code shows one block. Every block ends with the
 
 **Situation.** #13 adds a target to the `Makefile`, which a path rule makes high risk. The report says `Ready for sign-off`.
 
-**You say** nothing. Claude Code shows the report, runs `ads diff 13` to show the changed files and open the code in a new window, then asks for your sign-off at once (`ads ask signoff 13`) in the same turn. Saying "sign off #13" still works.
+**You say** nothing. Claude Code shows the report, runs `ads diff 13` to show the changed files and open the code in a new window, then asks for your sign-off at once (`ads ask signoff 13`) in the same turn. Saying "sign off #13" still works. In a terminal, `ads inbox` signs off with a key instead ([Everyday use](/ads/docs/everyday-use/#use-the-inbox-in-a-terminal)).
 
 **You see**
 

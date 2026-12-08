@@ -9,6 +9,10 @@ sources:
   - internal/cli/diffwindow.go
   - internal/diffview/model.go
   - internal/cli/status.go
+  - internal/cli/inbox.go
+  - internal/inbox/model.go
+  - internal/flow/inbox.go
+  - internal/flow/session.go
   - internal/cli/work.go
   - internal/cli/trust.go
   - internal/flow/status.go
@@ -36,7 +40,7 @@ sources:
   - internal/flow/handcommits.go
   - internal/flow/plangate.go
   - internal/config/config.go
-syncedFrom: 48b73a846d008ff92f492279323913f79b8b617e
+syncedFrom: f34742ed26152ded1370cfa8e9e93a39714e9f7e
 verified: 2026-12-08
 ---
 
@@ -198,6 +202,55 @@ Recent:
 ```
 
 **What happens.** Claude Code runs `ads status`. A change waits for a sign-off, an answer to a question, one more budget, or because you paused it. The decision that has waited longest comes first, in full, as `ads work` prints it: the question with its options, the sign-off report, or the paused report. A budget question also shows the size of one more budget on an `Extra` line. Every other decision follows on one line. Claude Code takes them with you one at a time, oldest first. Before a second budget question for the same change, Claude Code reads the report of the change and tells you why the rounds did not finish. When nothing waits, the first line is `Nothing is waiting for you.` When learned notes wait for your ok, the first line is `2 learned notes wait for your ok. Say "show waiting notes".` instead. After the list, a line counts the commits on the trunk that ADS did not make since its last change, for example `2 hand commits on main since the last ads change.` Commits merged on GitHub count too. A note commit from `ads note land` does not count, and it does not reset the count ([Team notes](/ads/docs/team-notes/#land-notes-without-a-review)). A line can also say that team notes changed in MxM or that a reviewer flagged a team note ([Team notes](/ads/docs/team-notes/)). Ask "what happened on #12?" for the report of one change (`ads status 12`). When the Claude Code hook that records approvals is missing, the output says `approvals do not work here: run ads init in a terminal`.
+
+## Use the inbox in a terminal
+
+You decide on every waiting change from one full-screen list, with one key for each action.
+
+**Situation.** Several changes wait for you, and you want to handle them outside Claude Code.
+
+**You run**, in a terminal in the repository:
+
+```text
+ads inbox
+```
+
+**You see**
+
+```text
+ ads inbox  3 need you
+  #13    Add a cover target to the Makefile  sign-off
+         waits for your sign-off
+  #14    Split loses the remainder  budget
+         needs one more budget (1.5M tokens)
+  #12    ApplyFee truncates instead of rounding  stale
+         running, but quiet for 14 hours
+
+enter read  s sign off  d diff  p pause  x stop  j/k move  tab sessions
+R reload  q quit
+```
+
+**What happens.** The list shows what waits for you, oldest first. After that come the `stale` changes: they run, but had no new step for 12 hours or more. Select a change with `j` and `k`, or the arrow keys. The keys at the bottom depend on the selected change:
+
+<div class="table-wrap">
+
+| Key | What it does |
+|---|---|
+| `enter` | shows the full report or question |
+| `s` | signs off and lands the change |
+| `a` | answers a question or a budget question |
+| `r` | resumes a paused or stale change |
+| `p` | pauses the change |
+| `x` | stops the change |
+| `d` | shows the code of the change |
+
+</div>
+
+A sign-off or a stop first shows the full report. Scroll to its end, then press `y` to confirm or `n` to cancel. You type no `ok <code>`. The inbox does not run in a Claude Code session.
+
+`tab` shows what each session did: each Claude Code session, each inbox and each terminal run, with the changes it worked on and where they are now. ADS keeps this history in a local file of your clone. It starts with the first `ads work`, `ads signoff` or `ads revert` after you update ADS.
+
+A change that you started from a plain description can show only `s` and `d`, when ADS no longer knows the description.
 
 ## One more round
 
