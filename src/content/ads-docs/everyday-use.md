@@ -36,8 +36,8 @@ sources:
   - internal/flow/handcommits.go
   - internal/flow/plangate.go
   - internal/config/config.go
-syncedFrom: c1b88d5dd07bcb3e5127c37345a16568e8305ee7
-verified: 2026-12-05
+syncedFrom: 48b73a846d008ff92f492279323913f79b8b617e
+verified: 2026-12-08
 ---
 
 This page answers: what do I say to Claude Code for the common jobs, and what comes back? After setup you never type an `ads` command yourself. Claude Code runs `ads` for you and shows its output as it is. Each recipe below starts with what it gets you.
@@ -84,7 +84,7 @@ Recommended  half up
 Answer       say what to do, for example "half up"
 ```
 
-**What happens.** Claude Code runs `ads work 12` in the background. When the request is clear, the team writes the tests (none for a docs change), makes the change and reviews it, and you get a report that starts with `Landed`, `Ready for sign-off` or `Waiting for you`. A feature change first stops at its plan ([Approve a feature plan](/ads/docs/everyday-use/#approve-a-feature-plan)). Here it asks first. Answer in your own words, for example "half up": the team goes on from where it stopped. A plain description works as well as an issue number, for example "add a cover target to the Makefile".
+**What happens.** Claude Code runs `ads work 12` in the background. When the request is clear, the team writes the tests (none for a docs change), makes the change and reviews it, and you get a report that starts with `Landed`, `Ready for sign-off` or `Waiting for you`. A feature change, or another change with open design choices, first stops at its plan ([Approve a feature plan](/ads/docs/everyday-use/#approve-a-feature-plan)). Here it asks first. Answer in your own words, for example "half up": the team goes on from where it stopped. A plain description works as well as an issue number, for example "add a cover target to the Makefile".
 
 `ads work` exits 0 when the change landed, when it stopped or paused as you asked, and when it skipped an issue. It exits 2 when the change waits for you: a question, a sign-off, or a stop or pause that a plain run found. Exit 2 is not a failure, even when the session marks the background command as failed. Only exit 1 is an error. A warning such as `GitHub: …` or `no sandbox: …` shows once: a GitHub warning once per change and text in one run, and `no sandbox` once per change across runs. A new change of the same issue, such as a new try after a stop, shows it again.
 
@@ -118,7 +118,7 @@ Plan
   Test       make cover writes cover.out
 ```
 
-**What happens.** A feature change stops at its plan before the test author starts. The plan shows the approach, each choice with the option taken and the options rejected with their reasons, the files and the tests. Approve it in your own words, for example "yes", "ok" or "go": Claude Code runs `ads work 13 --answer approve`, and the team goes on with this plan. The assessor does not run again, so the approval costs nothing. ADS itself takes only the whole word `approve` as an approval, so a plain "yes" typed in a terminal asks for a new plan. To change the plan, say what to change, for example "put the profile in build/": Claude Code passes your words to the assessor, and you get a new plan. The signed change log records the plan and your approval when the work starts. `stop` drops the request with no approval, because no change exists yet. Other change types, such as a bug fix, do not stop at a plan. The team rule `plan_gate: false` turns the stop off. Without the key it is on.
+**What happens.** A feature change stops at its plan before the test author starts. The plan shows the approach, each choice with the option taken and the options rejected with their reasons, the files and the tests. Approve it in your own words, for example "yes", "ok" or "go": Claude Code runs `ads work 13 --answer approve`, and the team goes on with this plan. The assessor does not run again, so the approval costs nothing. ADS itself takes only the whole word `approve` as an approval, so a plain "yes" typed in a terminal asks for a new plan. To change the plan, say what to change, for example "put the profile in build/": Claude Code passes your words to the assessor, and you get a new plan. The signed change log records the plan and your approval when the work starts. `stop` drops the request with no approval, because no change exists yet. A bug fix, chore or refactor stops at a plan only when the assessor finds open design choices. A docs change never does. The team rule `plan_gate: false` turns the stop off. Without the key it is on.
 
 ## Work the queue
 

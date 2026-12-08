@@ -42,8 +42,8 @@ sources:
   - internal/agentenv/agentenv.go
   - internal/sandbox/sandbox.go
   - internal/flow/plangate.go
-syncedFrom: c1b88d5dd07bcb3e5127c37345a16568e8305ee7
-verified: 2026-12-05
+syncedFrom: 48b73a846d008ff92f492279323913f79b8b617e
+verified: 2026-12-08
 ---
 
 This page answers: what do I need, how do I install `ads`, what does the setup ask, and what does my first change look like? You run the install and the setup once, in a terminal. After that you work by talking to Claude Code.
@@ -88,7 +88,7 @@ Run `ads init` in the repository you work on, in a terminal. Before each step it
 - to set the GitHub rulesets of the trunk, the git hooks, and the Claude Code hooks that make approvals in the session work;
 - to create the GitHub labels that ADS uses, `ads` and `ads-learning`, when they are missing. It never changes a label that exists. Creating a label needs write access, so run `ads init` once as a maintainer. `ads doctor` names each missing label.
 
-The Claude Code hooks are the `PreToolUse`, `PostToolUse`, `UserPromptSubmit` and `SessionStart` entries of the untracked `.claude/settings.local.json`. `SessionStart` shows you, at the start of every session, a one-line reminder of what to say, with "what is ads?" for a short tour. It also tells a new session, in count lines with no note text, when learned notes wait for your ok, when team notes changed in MxM, and when a reviewer flagged team notes. A repository set up before this entry existed needs `ads init` once more.
+The Claude Code hooks are the `PreToolUse`, `PostToolUse`, `UserPromptSubmit` and `SessionStart` entries of the untracked `.claude/settings.local.json`. `SessionStart` shows you, at the start of every session, a one-line reminder of what to say, with "what is ads?" for a short tour. It also tells a new session, in count lines with no note text, when learned notes wait for your ok, when team notes changed in MxM, and when a reviewer flagged team notes. A repository set up before this entry existed needs `ads init` once more. Claude Code reads these hooks when a session starts, so start a new session after `ads init`.
 
 The git hooks are `pre-commit`, `pre-push` and `reference-transaction` in `.git/hooks`. They refuse a commit, a move or a push of the trunk from Claude Code and from the agents, tests and checks that ADS runs, unless ADS itself lands it. You can commit, merge and push on the trunk with plain git from your own terminal. The hooks refuse a commit of yours only when it changes a trust file ([A hand-made commit to a trust file](/ads/docs/approvals-and-undo/#a-hand-made-commit-to-a-trust-file)). `ads status` counts the commits on the trunk that ADS did not make. Hooks that were there keep running before the ADS checks: ADS moves each one to `.git/hooks/<name>.d/`. If your project keeps its hooks in a tracked folder set by `core.hooksPath` (a `setup` script often does this), ADS links those hooks from `.git/hooks` and removes `core.hooksPath`. An edit of a tracked hook then applies at once. Agents cannot change such a hook: the guard refuses it, so ask a person to make that edit. The setup also warns about a line in `package.json`, `.husky/`, `lefthook.yml` or a `Makefile` that sets `core.hooksPath` again. Remove that command, because it turns the ADS hooks off when it runs.
 
@@ -207,7 +207,7 @@ Review       correctness ✓
 Undo         say "undo #12"
 ```
 
-**What happens.** Claude Code runs `ads work 12` in the background, follows it with `ads status --follow`, and relays only the risk lines and the `End` line. A test author writes tests that fail on the current code, and they are frozen. An implementer changes the code until those tests and the checks pass. A reviewer checks the change. A change of trivial, low or medium risk that stays within its size limit and passes every check can land by itself, signed in git. The report is the last thing you see: `Landed`, `Ready for sign-off` when it waits for you, or `Waiting for you` with one question. A feature change, unlike this bug fix, first stops at its plan: approve it in your own words, for example "yes", or say what to change. The team rule `plan_gate: false` turns that stop off ([Everyday use](/ads/docs/everyday-use/#approve-a-feature-plan)). If you press Ctrl-C while it runs, the running stage ends cleanly, the steps after it still run, and the command exits with 130 (143 for SIGTERM); a second signal kills it at once. [Everyday use](/ads/docs/everyday-use/) has more recipes, and [How a change lands](/ads/docs/how-changes-land/) has the rules.
+**What happens.** Claude Code runs `ads work 12` in the background, follows it with `ads status --follow`, and relays only the risk lines and the `End` line. A test author writes tests that fail on the current code, and they are frozen. An implementer changes the code until those tests and the checks pass. A reviewer checks the change. A change of trivial, low or medium risk that stays within its size limit and passes every check can land by itself, signed in git. The report is the last thing you see: `Landed`, `Ready for sign-off` when it waits for you, or `Waiting for you` with one question. A feature change, or another change with open design choices, first stops at its plan: approve it in your own words, for example "yes", or say what to change. The team rule `plan_gate: false` turns that stop off ([Everyday use](/ads/docs/everyday-use/#approve-a-feature-plan)). If you press Ctrl-C while it runs, the running stage ends cleanly, the steps after it still run, and the command exits with 130 (143 for SIGTERM); a second signal kills it at once. [Everyday use](/ads/docs/everyday-use/) has more recipes, and [How a change lands](/ads/docs/how-changes-land/) has the rules.
 
 ## Update
 
