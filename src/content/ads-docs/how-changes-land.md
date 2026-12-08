@@ -46,8 +46,8 @@ sources:
   - internal/flow/sendback.go
   - internal/flow/planlog.go
   - internal/agent/prompts/implementer.md
-syncedFrom: c1b88d5dd07bcb3e5127c37345a16568e8305ee7
-verified: 2026-12-05
+syncedFrom: 48b73a846d008ff92f492279323913f79b8b617e
+verified: 2026-12-08
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
@@ -91,6 +91,7 @@ When the code of a change stays on your machine until your sign-off (high risk, 
 A change to one of these files is `high` risk:
 
 - dependency manifests and lock files, such as `package.json`, `go.mod` or `Cargo.lock`;
+- package manager settings and test runner configuration, such as `.npmrc`, `pnpm-workspace.yaml`, `vitest.config.*` or `jest.config.*`. A repository set up before this default existed keeps the list in its own `.ads/config.yaml`;
 - CI configuration and build files, such as `.github/**` or a `Makefile`;
 - `**/auth/**`, `**/crypto/**` and `**/migrations/**`;
 - the files that steer agents: `.claude/**`, `CLAUDE.md`, `AGENTS.md`, `.mcp.json`, and others.
@@ -135,7 +136,7 @@ The test author can also write the files that `checks.test_support_paths` names,
 
 A golden snapshot is the exception: a file below a `testdata/golden/` folder. The implementer may regenerate one, a frozen one or one that already exists on the trunk, for example after it changes a prompt that a snapshot records. Adding, deleting or linking a snapshot is still refused. A change that changes a snapshot is at least `high`, so it waits for your sign-off. The risk reason names the file, for example `snapshot update: internal/stage/testdata/golden/implementer.prompt.md`.
 
-A test file must load in the test runner. A file with a syntax error, or one that imports a module that does not exist, proves nothing about the code. With a plain `vitest run` test runner, ADS adds the Vitest JSON report to the frozen run to see this. It refuses such a file before it freezes the tests and asks you, with the file and the error in the question. A test of a `feature` change may import a new module of the change. Set `checks.oracle: exit` to judge the run by its exit code only. Go tests get the same rule from the compiler. A test of a `feature` change may call new names of the change, but any other compile error refuses the tests, and the question names the first compiler errors, for example `frozen tests do not compile on base: undefined: x (+2 more)`.
+A test file must load in the test runner. A file with a syntax error, or one that imports a module that does not exist, proves nothing about the code. With a plain `vitest run` or `jest` test runner, ADS adds the JSON report of the runner to the frozen run to see this. It refuses such a file before it freezes the tests and asks you, with the file and the error in the question. A test of a `feature` change may import a new module of the change. Set `checks.oracle: exit` to judge the run by its exit code only. Go tests get the same rule from the compiler. A test of a `feature` change may call new names of the change, but any other compile error refuses the tests, and the question names the first compiler errors, for example `frozen tests do not compile on base: undefined: x (+2 more)`.
 
 Before it freezes the tests of a `bug` or `feature` change, ADS runs them on the base, without the change, and they must fail there. For a `feature` change in Go, ADS looks at each test function: a new test may not pass on the base, and at least one new or changed test must fail. An old test may pass, also when the test author changed it, for example to add a new item to a test that lists every item. The sign-off question then lists each changed old test that passed, under `Changed old tests that pass on the base too (check they were not weakened):`, so you can check that the change did not make it weaker.
 
@@ -288,7 +289,7 @@ The assessor can mark one option as the one that drops the request. An answer th
 
 ## The plan of a feature change
 
-For a change of type `feature`, the assessor also writes a plan: how the change will be built, each design choice with the options it rejected and why, the files it will add or edit, and the tests. Before any work starts, ADS shows the plan and asks:
+For a change of type `feature`, and for a `bug`, `chore` or `refactor` change with open design choices, the assessor also writes a plan: how the change will be built, each design choice with the options it rejected and why, the files it will add or edit, and the tests. Before any work starts, ADS shows the plan and asks:
 
 ```text
 Waiting for you: #20 Export a report as CSV
@@ -304,13 +305,15 @@ Plan
   Test       src/export/csv.cdr0012.test.ts
 ```
 
+For a change that is not a feature, the question is `This change has open design choices. Approve its plan, or answer with what to change.`
+
 - `approve`, the whole word in any letter case: the change starts with this plan, with no new assessor call. In a Claude Code session you can approve in your own words, for example "yes" or "go": Claude Code then answers `approve` for you.
 - `stop`: no change exists yet, so nothing is lost and no approval is needed, as for a drop option above.
-- Any other answer goes back to the assessor with your words, a plain "yes" typed in a terminal too. When it still writes a feature change, you see its new plan.
+- Any other answer goes back to the assessor with your words, a plain "yes" typed in a terminal too. When the new change still needs a plan, you see it.
 
-After the approval, the first try of the change records the plan and its approval in the signed change log (`plan.proposed` and `plan.approved`), so `ads audit verify` covers them. An approval from a terminal is signed with your key. An approval from a Claude Code session is recorded by ADS and marked as a session answer: it needs no `ok <code>`. A plan too large for one log entry is cut, with a visible mark, instead of failing. The report, the history in the pull request and `ads status --json` show the plan of a running or finished feature change.
+After the approval, the first try of the change records the plan and its approval in the signed change log (`plan.proposed` and `plan.approved`), so `ads audit verify` covers them. An approval from a terminal is signed with your key. An approval from a Claude Code session is recorded by ADS and marked as a session answer: it needs no `ok <code>`. A plan too large for one log entry is cut, with a visible mark, instead of failing. The report, the history in the pull request and `ads status --json` show the approved plan of a running or finished change.
 
-The team rule `plan_gate` is on when the config leaves it out. To start feature changes with no plan question, change the team rules, for example "turn off the plan gate".
+The team rule `plan_gate` is on when the config leaves it out. To start changes with no plan question, change the team rules, for example "turn off the plan gate". By default the assessor decides whether a `bug`, `chore` or `refactor` change needs a plan. The team rule `needs_design_adapter` names another adapter that decides it, in one more agent call.
 
 ## The final look
 

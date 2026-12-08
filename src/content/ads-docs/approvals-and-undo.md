@@ -40,8 +40,8 @@ sources:
   - internal/flow/plangate.go
   - internal/flow/report.go
   - internal/flow/planlog.go
-syncedFrom: c1b88d5dd07bcb3e5127c37345a16568e8305ee7
-verified: 2026-12-05
+syncedFrom: 48b73a846d008ff92f492279323913f79b8b617e
+verified: 2026-12-08
 ---
 
 This page answers: what needs my approval, how do I give it, and what is the difference between undo, pause and stop? These actions wait for you: a sign-off, an undo, a stop, one more budget, a change of the team rules or of the team notes, a learned note that the team holds for you, forgetting or resetting learned notes, and work on an issue that an account without write access opened. A pause does not, because it loses nothing. Neither does dropping a waiting note or dismissing a reviewer flag on your computer ([Team notes](/ads/docs/team-notes/)).
@@ -206,13 +206,23 @@ Stopped: #14 Prevent duplicates
 
 **What happens.** After your `ok <code>`, the team stops, its pull request is closed and the branch of the change is deleted. The signed history of the change stays in git.
 
-Three stops need no approval, because no change exists yet and nothing is lost:
+Four stops need no approval, because no change exists yet and nothing is lost:
 
 - the answer `stop` to the question that a request typed `docs` asks before any work starts ([How a change lands](/ads/docs/how-changes-land/#docs-changes));
-- the answer `stop` to the plan question of a feature change ([Everyday use](/ads/docs/everyday-use/#approve-a-feature-plan));
+- `ads work 14 --stop` while the request only waits on a question before any work starts;
+- the answer `stop` to the plan question of a change ([Everyday use](/ads/docs/everyday-use/#approve-a-feature-plan));
 - the answer that picks the option of an assessor question that drops the request, for example `Drop it: no change in this repository` ([How a change lands](/ads/docs/how-changes-land/#a-question-before-work-starts)).
 
-The plan question of a feature change is not an approval block either. You approve a plan with a plain answer, with no code: in a Claude Code session in your own words, for example "yes", and Claude Code answers `approve` for you. The signed change log still records the approval, marked as a session answer, or signed with your key when you answered `approve` in a terminal.
+The plan question of a change is not an approval block either. You approve a plan with a plain answer, with no code: in a Claude Code session in your own words, for example "yes", and Claude Code answers `approve` for you. The signed change log still records the approval, marked as a session answer, or signed with your key when you answered `approve` in a terminal.
+
+## Try again after a stop
+
+Tell Claude Code what must change. It runs `ads work 14 --answer "<what to change>"`, and the team assesses the request again. A plain `ads work 14` on a stopped change starts nothing. It only says how to try again:
+
+```text
+Stopped: #14 Prevent duplicates
+To try again, run ads work #14 --answer "<what to change>".
+```
 
 ## Fix it by hand after a stop
 
@@ -233,7 +243,7 @@ To approve, reply:   ok 5a03
 
 ## Stop or budget for a change without an issue
 
-A change that you started from a plain description has no issue number. For its stop and budget questions, Claude Code asks with the change id, for example `ads ask stop CDR-0042` or `ads ask budget CDR-0042`. It finds the id with `ads cdr list`, and asks you when it cannot tell which change is yours. Claude Code shows a question only when the `ads ask` command holds none of `| ; & < > $ ( )`, a backtick or a line break, and a description often holds one. The approval holds for that change only. After your `ok <code>`, Claude Code runs the stop or the budget answer with the description, as before.
+A change that you started from a plain description has no issue number. For its stop and budget questions, Claude Code asks with the change id, for example `ads ask stop CDR-0042` or `ads ask budget CDR-0042`. It finds the id with `ads cdr list`, and asks you when it cannot tell which change is yours. Claude Code shows a question only when the `ads ask` command holds none of `| ; & < > $ ( )`, a backtick or a line break outside quotes, and no `$` or backtick inside double quotes. A description often holds one, and is safe in single quotes. The approval holds for that change only. After your `ok <code>`, Claude Code runs the stop or the budget answer with the description, as before.
 
 ## A change of the team rules
 
