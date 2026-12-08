@@ -221,7 +221,7 @@ Tell Claude Code what must change. It runs `ads work 14 --answer "<what to chang
 
 ```text
 Stopped: #14 Prevent duplicates
-To try again, run ads work #14 --answer "<what to change>".
+To try again, run ads work 14 --answer "<what to change>".
 ```
 
 ## Fix it by hand after a stop
