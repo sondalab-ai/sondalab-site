@@ -172,6 +172,8 @@ const VERIFIED = new Set([
   '15', // example: issue #15 of the QUESTIONS group in the ads status example (everyday-use)
   '268', // example: issue #268 of internal/inbox/testdata/golden/inbox-unicode.txt
   '284', // example: issue #284 of internal/inbox/testdata/golden/inbox-unicode.txt
+  // ADS f34742e..9d5c089, checked against ADS 93f6f02.
+  '10080', // internal/approve/approve.go MaxTTLMinutes = 7 * 24 * 60; config.schema.json approval_ttl_minutes maximum
 ]);
 
 test('the pages state no number that was not verified', () => {

@@ -42,6 +42,10 @@ sources:
   - internal/agentenv/agentenv.go
   - internal/sandbox/sandbox.go
   - internal/flow/plangate.go
+  - internal/onboard/commitkey.go
+  - internal/sign/commitkey.go
+  - internal/cli/sessionsign.go
+  - scripts/build-approve.sh
 syncedFrom: 93f6f02d6c7e64862648daa7a73b1e389ce994d1
 verified: 2026-12-10
 ---
@@ -66,7 +70,7 @@ git clone https://github.com/sondalab-ai/agentic-dev-system.git && cd agentic-de
 make install
 ```
 
-If the Go bin directory is not on your `PATH`, the installer asks before it adds it to your shell file. Then check the install.
+If the Go bin directory is not on your `PATH`, the installer asks before it adds it to your shell file. On macOS and Linux it also tries to build the approval window, `ads-approve`, next to `ads`, so you can approve with a button ([Approvals, undo, pause and stop](/ads/docs/approvals-and-undo/#approve-with-a-button)). It needs a C compiler. When the build fails, you approve by typing `ok <code>`, and `make approve-window` shows why. Then check the install.
 
 **You see**
 
@@ -84,6 +88,7 @@ Run `ads init` in the repository you work on, in a terminal. Before each step it
 - on a new repository, to use the claude agents for every role, when it finds the `claude` CLI;
 - to set your signing key, which needs a passphrase (it can create one), and to create the team key;
 - to add both keys as signing keys on GitHub, so the commits they sign show as verified;
+- optionally, to create a commit key, `~/.ssh/ads_commit_ed25519`, with no passphrase, and, after you confirm, to add it to your GitHub account as a signing key. New Claude Code sessions sign their commits with it, so GitHub accepts their pull requests when the rules ask for signed commits. It approves nothing in ADS. A session does not use it when your git config already sets `commit.gpgsign=true`. `ads doctor` warns when the key is missing or not on GitHub;
 - to make the first signed commit of `.ads/` on the trunk (the main branch, for example `main`), or a join request when `.ads/` already exists;
 - to set the GitHub rulesets of the trunk, the git hooks, and the Claude Code hooks that make approvals in the session work;
 - to create the GitHub labels that ADS uses, `ads` and `ads-learning`, when they are missing. It never changes a label that exists. Creating a label needs write access, so run `ads init` once as a maintainer. `ads doctor` names each missing label.
@@ -224,6 +229,6 @@ make uninstall                      # this machine
 make uninstall ARGS="--repo <dir>"  # this machine and one repository
 ```
 
-The script lists what it removes and asks once. On this machine it removes the `ads` binary and its `PATH` line, the skill, the `ads.*` settings of your global git config, the ADS entries of the Claude Code hooks, every sweep schedule on macOS, and the team key on GitHub. On Linux, `ads sweep schedule` wrote no file: remove the line that runs `sweep --scheduled` from your crontab yourself. With `--repo`, it also removes the ADS git hooks and settings of that repository, and puts back the hooks that ADS kept in `<name>.d/` or saved as `<name>.pre-ads`. Clean each repository where you ran `ads init`: without the `ads` binary, its hooks block commits and pushes. On macOS, when `HOME` is not the home of your account, the script still removes the files under that `HOME` but stops no launchd job, and says why.
+The script lists what it removes and asks once. On this machine it removes the `ads` binary and its `PATH` line, the approval window `ads-approve` and its queue of waiting requests, the skill, the `ads.*` settings of your global git config, the ADS entries of the Claude Code hooks, every sweep schedule on macOS, and the team key on GitHub. On Linux, `ads sweep schedule` wrote no file: remove the line that runs `sweep --scheduled` from your crontab yourself. With `--repo`, it also removes the ADS git hooks and settings of that repository, and puts back the hooks that ADS kept in `<name>.d/` or saved as `<name>.pre-ads`. Clean each repository where you ran `ads init`: without the `ads` binary, its hooks block commits and pushes. On macOS, when `HOME` is not the home of your account, the script still removes the files under that `HOME` but stops no launchd job, and says why.
 
 It never removes `.ads/` on the trunk, the GitHub rulesets, your own signing key on GitHub, or your SSH keys. It prints the commands for those.

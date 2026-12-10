@@ -41,6 +41,13 @@ sources:
   - internal/flow/report.go
   - internal/flow/planlog.go
   - internal/flow/triage.go
+  - internal/approvewin/system.go
+  - cmd/ads-approve/main.go
+  - internal/cli/wait.go
+  - internal/store/attempt.go
+  - internal/cli/work.go
+  - internal/cli/signoff.go
+  - internal/cli/status.go
 syncedFrom: 93f6f02d6c7e64862648daa7a73b1e389ce994d1
 verified: 2026-12-10
 ---
@@ -101,10 +108,24 @@ To change the code instead of signing it off, say "change X". The team runs one 
 
 ## How to answer
 
-- Reply `ok <code>` within 60 minutes. After that the question expires: ask again.
+- Reply `ok <code>` within 60 minutes. After that the question expires: ask again. The approved action must also run within 60 minutes of your approval. The team rule `approval_ttl_minutes` changes the limit for a repository, as a whole number of minutes from 1 to 10080 (7 days). ADS reads it from the team rules on the trunk, never from a file in your working tree.
 - A plain "ok" with no code approves nothing. A reply with anything besides `ok` and the code approves nothing either.
 - The fifth wrong code drops the question: ask again.
 - If the change moved after you approved, the action does not happen, and Claude Code says so.
+
+## Approve with a button
+
+On macOS and on Linux, you can also approve with a click. When an action needs your approval, ADS shows a system notification and one desktop window. The window queues the waiting requests of all your projects, oldest first, each with its project, a short summary and the full question. `Approve` approves exactly the request shown, and no key does. `Dismiss` only hides a request in the window: `ok <code>` still approves it in its session. The session goes on by itself: after `ads ask`, Claude Code runs `ads wait <id>` in the background, which ends when the request is approved, in the session or in the window. Typing `ok <code>` still works everywhere.
+
+`make install` builds the window, `ads-approve`, next to `ads` when it can. It needs a C compiler, and on Linux the C headers of Gio. When the build fails, the install says `install: note: the approval window was not built, so approve by typing ok <code>. 'make approve-window' shows why.`, and nothing else changes. To turn the window and the notification off, delete `ads-approve`.
+
+The window opens only where ADS finds no program that could click in it for you. Every check fails closed, and then only `ok <code>` approves. No window opens:
+
+- over SSH;
+- on macOS, when the app that runs Claude Code may post input events or has Accessibility permission. ADS checks only that app: another app with that permission, such as a computer-use tool, can still click;
+- on Linux, outside a Wayland session (so not on X11), on a desktop other than GNOME or KDE, when the desktop offers a virtual pointer, virtual keyboard or fake input protocol, or when `/dev/uinput` is writable.
+
+Agents cannot run `ads-approve`: the guard refuses it with `the approval window is for the human: agents cannot run ads-approve`.
 
 ## What the approval protects, and what it does not
 
@@ -207,6 +228,8 @@ Stopped: #14 Prevent duplicates
 
 **What happens.** After your `ok <code>`, the team stops, its pull request is closed and the branch of the change is deleted. The signed history of the change stays in git.
 
+A stop also ends a stuck change: one that is still in progress while its last try failed and no try is open. After your `ok <code>`, the stop ends with `To try again, run ads resolve <change id> --retry.`
+
 Four stops need no approval, because no change exists yet and nothing is lost:
 
 - the answer `stop` to the question that a request typed `docs` asks before any work starts ([How a change lands](/ads/docs/how-changes-land/#docs-changes));
@@ -245,6 +268,8 @@ To approve, reply:   ok 5a03
 ## Stop or budget for a change without an issue
 
 A change that you started from a plain description has no issue number. For its stop and budget questions, Claude Code asks with the change id, for example `ads ask stop CDR-0042` or `ads ask budget CDR-0042`. It finds the id with `ads cdr list`, and asks you when it cannot tell which change is yours. Claude Code shows a question only when the `ads ask` command holds none of `| ; & < > $ ( )`, a backtick or a line break outside quotes, and no `$` or backtick inside double quotes. A description often holds one, and is safe in single quotes. The approval holds for that change only. After your `ok <code>`, Claude Code runs the stop or the budget answer with the description, as before.
+
+In a terminal, `ads work` and `ads status` take the change id too, so you need not repeat the description: for example `ads status CDR-0042`, `ads work CDR-0042 --stop` or `ads work CDR-0042 --answer "<your words>"`. A change id stands alone: `a change id takes no other issue or change id`. An id that matches no change is refused with `no change has the id CDR-0042`. When a change moved during a sign-off, `ads signoff` names the next commands by the change id: `Next: ads status CDR-0042, then ads work CDR-0042`.
 
 ## A change of the team rules
 
@@ -335,7 +360,7 @@ ads needs your approval: work on acme/ledger#21 "Refunds keep the fee"
 To approve, reply:   ok 7b2e
 ```
 
-**What happens.** Claude Code runs `ads work 21`, which refuses: `#21 was opened by "eve", an account without write access, so it waits for ads ask outsider 21`. Claude Code then runs `ads ask outsider 21`, and you see the block. The question shows the first 3 non-blank lines of the body, each clipped at 60 characters. A clipped line ends with the count of characters it hides. Read the whole text in the `.shown.txt` file: its control characters are escaped. The `.txt` file holds the exact bytes, only for `shasum -a 256`, which prints the digest the question shows. Both files sit in your user config directory, under `ads/outsider/`, next to the approval key. A later run of ads removes them once they are older than 60 minutes.
+**What happens.** Claude Code runs `ads work 21`, which refuses: `#21 was opened by "eve", an account without write access, so it waits for ads ask outsider 21`. Claude Code then runs `ads ask outsider 21`, and you see the block. The question shows the first 3 non-blank lines of the body, each clipped at 60 characters. A clipped line ends with the count of characters it hides. Read the whole text in the `.shown.txt` file: its control characters are escaped. The `.txt` file holds the exact bytes, only for `shasum -a 256`, which prints the digest the question shows. Both files sit in your user config directory, under `ads/outsider/`, next to the approval key. A later run of ads removes them once they are older than the approval time limit, 60 minutes by default.
 
 After your `ok <code>`, Claude Code runs `ads work 21` again, and the team works on it. The approved run reads the text again from GitHub, never from the files. The text stays untrusted, and the fix files no follow-up issues. It lands by the same risk rules as any other change.
 
