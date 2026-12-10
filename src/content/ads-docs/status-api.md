@@ -35,7 +35,7 @@ This page answers: how can a script, a dashboard or another agent read what ADS 
 | Command | Prints |
 |---|---|
 | `ads status --json` | One JSON document of kind `status`: the changes that wait for you, the recent changes, and every running change. |
-| `ads status 12 --json` | One JSON document of kind `change`: that change, or the question of a request with no change yet. `--text "<description>"` works in place of the number. |
+| `ads status 12 --json` | One JSON document of kind `change`: that change, or the question of a request with no change yet. `--text "<description>"` or a change id, such as `CDR-0042`, works in place of the number. |
 | `ads status --follow --json` | One JSON object per line, of kind `plan`, `step`, `end` or `note`, as the changes run. It takes the same filters as the text follower, such as `--risk high`. It prints a line for every event: the text follower hides the steps that are not risk steps unless `--verbose` is set, and `--verbose` does not change the JSON. |
 | `ads status --schema` | The JSON Schema of all of the above. |
 
