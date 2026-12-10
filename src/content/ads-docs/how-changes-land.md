@@ -46,8 +46,11 @@ sources:
   - internal/flow/sendback.go
   - internal/flow/planlog.go
   - internal/agent/prompts/implementer.md
-syncedFrom: f34742ed26152ded1370cfa8e9e93a39714e9f7e
-verified: 2026-12-08
+  - internal/stage/evidence.go
+  - internal/flow/closed.go
+  - internal/flow/triage.go
+syncedFrom: f85f3d533a484b3208db86fdab46566cd0a79ae1
+verified: 2026-12-10
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
@@ -287,6 +290,40 @@ Answer       say what to do, for example "Drop it: no change in this repository"
 
 The assessor can mark one option as the one that drops the request. An answer that is exactly that option, in any letter case, ends the request at once: no change exists yet, so nothing is lost and no approval is needed. The issue then stays out of the queue until you change its title or body, or answer the question again. Any other answer goes back to the assessor. When the options do not fit on one line, each option starts on its own line, so no option is cut short.
 
+A question with no change yet that nobody answers for 7 days moves to the group `OLDER THAN 7 DAYS` of `ads status` and `ads inbox` ([Everyday use](/ads/docs/everyday-use/#whats-waiting)). The 7 days count from when the question was first asked; an answer or a new question starts them again. A change never moves there.
+
+## Already done
+
+Sometimes the trunk already does what the issue asks. The assessor then answers `done` instead of writing a change: a short summary of what the code does (at most 400 characters), and 1 to 5 evidence entries, each `path:symbol` (a name that appears in that file) or `path:line`. ADS checks every entry on the trunk before it trusts the answer: the file must be a plain file inside the repository, reached through no link, outside `.git` and `.ads`, at most 1 MiB, and it must hold the name or have the line.
+
+ADS closes the issue by itself only when all of these hold:
+
+- every evidence entry checked out on the trunk;
+- the issue text comes from trusted authors, so never for an issue that `ads sweep` filed or that an account without write access wrote;
+- you did not answer `keep it open` to this issue before;
+- ADS did not close this issue as already done before.
+
+It closes the issue once, with a comment that shows the summary and the evidence and says that reopening the issue puts it back in the queue. The run prints:
+
+```text
+Closed #9 "ApplyFee rounds to the cent" as already done. Reopening it puts it back in the queue.
+```
+
+`ads status` and `ads inbox` then show `↷ Closed 1 issue as already done: #9` until you dismiss it with `c` in the inbox. The list is local to your clone. A request from `ads work --text` closes nothing: it ends with `Already done: <description>. Nothing was changed or closed.`
+
+In every other case ADS asks you:
+
+```text
+Blocked      The code already does what the request asks: Apply already rounds. Evidence: a.go:Apply, a.go:2.
+Options      1. close as already done  2. keep it open
+Recommended  close as already done
+```
+
+- `close as already done` closes the issue the same way, with no new assessor call. It needs no approval.
+- `keep it open` goes back to the assessor, which then writes the change or asks what is left. It never answers `done` again for this issue.
+
+When an evidence entry fails the check, the question starts with `The assessor says the code already does what the request asks, but ads could not check its evidence:`, names the entry and why it failed, and recommends `keep it open`. A reopened issue that ADS closed before is never closed by itself again: the next time, ADS asks. When ADS cannot tell whether it closed the issue before, for example with no GitHub, it asks too. When the close on GitHub fails, ADS warns and keeps the question.
+
 ## The plan of a feature change
 
 For a change of type `feature`, and for a `bug`, `chore` or `refactor` change with open design choices, the assessor also writes a plan: how the change will be built, each design choice with the options it rejected and why, the files it will add or edit, and the tests. Before any work starts, ADS shows the plan and asks:
@@ -338,6 +375,7 @@ An issue that `ads sweep` filed holds text that a model wrote after it read trun
 - Its fix lands by itself only at risk `trivial` or `low`.
 - From `medium` up, its fix always waits for your `ok <code>`, even after a clean run with no dispute and no stall.
 - Its fix files no follow-up issues, so text planted in the code never turns into more issues.
+- When the trunk already does what it asks, ADS never closes it by itself: it asks you ([Already done](#already-done)).
 
 The `Why` line of the report says why the fix waits:
 

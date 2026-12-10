@@ -19,8 +19,11 @@ sources:
   - internal/flow/memoryflags.go
   - internal/flow/planlog.go
   - internal/flow/view.go
-syncedFrom: f34742ed26152ded1370cfa8e9e93a39714e9f7e
-verified: 2026-12-08
+  - internal/flow/status.go
+  - internal/flow/triage.go
+  - internal/flow/closed.go
+syncedFrom: f85f3d533a484b3208db86fdab46566cd0a79ae1
+verified: 2026-12-10
 ---
 
 This page answers: how can a script, a dashboard or another agent read what ADS does, and how do I change how its output looks? The status API is the same view that `ads status` prints, as JSON, from the command line. There is no server, no port and no new credential.
@@ -59,8 +62,32 @@ ads status --json | jq -r '.waiting[] | "\(.ref) \(.end.kind)"'
 The document it reads (shortened):
 
 ```json
-{"schema_version":1,"kind":"status","waiting":[{"ref":"#12","title":{"untrusted":true,"text":"Add a cover target"},"type":"feature","end":{"kind":"question","detail":{"untrusted":true,"text":"Go on?"},"then":"","budget_tokens":0,"budget_usd":0},"tokens":1200000,"usd":0.48,"started_at":"2026-11-09T08:44:46.516Z","updated_at":"2026-11-09T08:51:04.034Z"}],"recent":[],"running":[]}
+{"schema_version":1,"kind":"status","waiting":[{"ref":"#12","title":{"untrusted":true,"text":"Add a cover target"},"type":"feature","end":{"kind":"question","detail":{"untrusted":true,"text":"Go on?"},"then":"","budget_tokens":0,"budget_usd":0},"tokens":1200000,"usd":0.48,"started_at":"2026-11-09T08:44:46.516Z","updated_at":"2026-11-09T08:51:04.034Z","group":"questions"}],"recent":[],"running":[],"summary":{"need_you":1,"ready":0,"blocked":0,"plans":0,"questions":1,"running":0,"older":0}}
 ```
+
+## Groups and the summary
+
+You count what needs you, for example for a status bar.
+
+**You run**
+
+```sh
+ads status --json | jq -r '"\(.summary.need_you) need you"'
+```
+
+**You see**
+
+```text
+1 need you
+```
+
+Each entry of `waiting` has `group`: the group that `ads status` and `ads inbox` show it under ([Everyday use](/ads/docs/everyday-use/#whats-waiting)). The values are `ready` (waits for a sign-off), `blocked` (one more budget, the tests, the environment or no progress), `plans` (a plan to approve), `questions` (any other question), `running` (a paused change) and `older` (a question with no change and no answer for 7 days or more). `group` is an enum: accept a value you do not know ([Versions](#versions)). Only `waiting` entries have it: `recent`, `running`, `ads status N --json` and the follower leave it out. A change record that does not verify has no `group` and is not counted in `summary`. A question with no change yet has its `group` and is counted.
+
+The status document always has `summary`, the counts of the summary line of `ads status`: `ready`, `blocked`, `plans`, `questions`, `running` and `older`, each 0 for an empty group, and `need_you`, which counts every group but `older`. `summary.running` counts the paused changes and the running changes with no new step for 12 hours or more. Those quiet changes are in the `running` list, not in `waiting`, so `summary.running` can be larger than the number of `waiting` entries with the group `running`.
+
+`already_done` lists the issues that ADS closed as already done ([How a change lands](/ads/docs/how-changes-land/#already-done)) and that this clone did not dismiss, oldest first. Each entry has the issue `ref`, the assessor's `summary` (untrusted text) and `closed_at`. The list comes from local files of the clone, so another clone does not see it. With nothing to show, `already_done` is left out.
+
+The three fields are new, so `schema_version` stays `1`.
 
 ## One change
 

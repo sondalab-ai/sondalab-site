@@ -30,8 +30,9 @@ sources:
   - cmd/ads/testdata/script/sweep_schedule_exec.txtar
   - internal/agent/kinds/kinds.go
   - internal/onboard/launchdhome.go
-syncedFrom: f34742ed26152ded1370cfa8e9e93a39714e9f7e
-verified: 2026-12-08
+  - internal/stage/evidence.go
+syncedFrom: f85f3d533a484b3208db86fdab46566cd0a79ae1
+verified: 2026-12-10
 ---
 
 This page answers: how does ADS find work on its own, what does it file, and how do I run it on a schedule? A sweep reads part of the trunk with read-only agents. It files what they find as GitHub issues labeled `ads`. It never fixes anything by itself. You start the fixes when you say "work the queue".
@@ -169,6 +170,7 @@ A sweep issue holds text that a model wrote after it read trunk code. Anyone who
 - Its fix lands by itself only at risk `trivial` or `low`.
 - From `medium` up, its fix always waits for your `ok <code>`, even after a clean run.
 - Its fix files no follow-up issues, so text planted in the code never turns into more issues.
+- When the trunk already does what it asks, ADS never closes it by itself. It asks you with the options `close as already done` and `keep it open` ([How a change lands](/ads/docs/how-changes-land/#already-done)).
 
 [How a change lands](/ads/docs/how-changes-land/#sweep-issues) has the details.
 

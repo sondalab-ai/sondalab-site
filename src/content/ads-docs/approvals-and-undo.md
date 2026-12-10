@@ -40,8 +40,9 @@ sources:
   - internal/flow/plangate.go
   - internal/flow/report.go
   - internal/flow/planlog.go
-syncedFrom: f34742ed26152ded1370cfa8e9e93a39714e9f7e
-verified: 2026-12-08
+  - internal/flow/triage.go
+syncedFrom: f85f3d533a484b3208db86fdab46566cd0a79ae1
+verified: 2026-12-10
 ---
 
 This page answers: what needs my approval, how do I give it, and what is the difference between undo, pause and stop? These actions wait for you: a sign-off, an undo, a stop, one more budget, a change of the team rules or of the team notes, a learned note that the team holds for you, forgetting or resetting learned notes, and work on an issue that an account without write access opened. A pause does not, because it loses nothing. Neither does dropping a waiting note or dismissing a reviewer flag on your computer ([Team notes](/ads/docs/team-notes/)).
@@ -179,7 +180,7 @@ Paused: #12 ApplyFee truncates instead of rounding            risk low · …
 Resume       say "work on #12"
 ```
 
-**What happens.** The team stops after its current step. Nothing is lost, and no approval is needed. The current step can still land the change. "work on #12", "fix #12" or "resume #12" goes on where it paused. While it is paused, `what is waiting for me?` shows the paused report in full when it is the decision that has waited longest. Otherwise it shows one line under `Also waiting, oldest first:`, `#12 "ApplyFee truncates instead of rounding": paused, say "work on #12" to go on`. When nothing runs, the answer is `nothing to pause for #12`.
+**What happens.** The team stops after its current step. Nothing is lost, and no approval is needed. The current step can still land the change. "work on #12", "fix #12" or "resume #12" goes on where it paused. While it is paused, `what is waiting for me?` shows the paused report in full when it is the most urgent decision. Otherwise it shows one line under `RUNNING`, `#12 "ApplyFee truncates instead of rounding": paused, say "work on #12" to go on`. When nothing runs, the answer is `nothing to pause for #12`.
 
 ## Stop a change
 
