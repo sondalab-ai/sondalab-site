@@ -168,6 +168,10 @@ const VERIFIED = new Set([
   '298', // example: the issue number in the assessor question (how-changes-land, "A question before work starts")
   // Plan record and test repairs, checked against ADS 17d2f56.
   '2000', // internal/flow/planlog.go:23 maxPlanField = 2000 (a longer plan string is cut)
+  // Inbox triage, checked against ADS f85f3d5.
+  '15', // example: issue #15 of the QUESTIONS group in the ads status example (everyday-use)
+  '268', // example: issue #268 of internal/inbox/testdata/golden/inbox-unicode.txt
+  '284', // example: issue #284 of internal/inbox/testdata/golden/inbox-unicode.txt
 ]);
 
 test('the pages state no number that was not verified', () => {

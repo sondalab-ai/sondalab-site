@@ -38,10 +38,13 @@ sources:
   - internal/cli/github_test.go
   - cmd/ads/testdata/script/github_flow.txtar
   - internal/flow/handcommits.go
+  - internal/flow/triage.go
+  - internal/flow/closed.go
+  - internal/inbox/panes.go
   - internal/flow/plangate.go
   - internal/config/config.go
-syncedFrom: f34742ed26152ded1370cfa8e9e93a39714e9f7e
-verified: 2026-12-08
+syncedFrom: 93f6f02d6c7e64862648daa7a73b1e389ce994d1
+verified: 2026-12-10
 ---
 
 This page answers: what do I say to Claude Code for the common jobs, and what comes back? After setup you never type an `ads` command yourself. Claude Code runs `ads` for you and shows its output as it is. Each recipe below starts with what it gets you.
@@ -146,11 +149,12 @@ Ready for sign-off: #13 Add a cover target to the Makefile    feature · risk hi
 …
 Sign-off     read the code with ads diff 13, then approve
 …
-Also waiting, oldest first:
+2 need you · 1 ready · 1 question
+QUESTIONS
   #14 "Split loses the remainder": a question: Keep the remainder on the last share?
 ```
 
-**What happens.** Claude Code runs `ads work --queue` in the background. It works the open issues labeled `ads`, then the follow-ups the team filed, one at a time. It ends with what waits for you: the decision that has waited longest, in full, then each other one on one line under `Also waiting, oldest first:`. Each decision shows once. Claude Code takes the one in full with you, then runs `ads status` for the next one. Issues that `ads sweep` filed carry the `ads` label too, so the queue works them like the others. The queue skips an issue that an account without write access opened, with `skipped #N: opened by an account without write access`: say "fix #N" to work on it after your approval.
+**What happens.** Claude Code runs `ads work --queue` in the background. It works the open issues labeled `ads`, then the follow-ups the team filed, one at a time. It ends with what waits for you, the same way as `ads status` ([What's waiting](#whats-waiting)): the most urgent decision in full, a summary line, then each other one on one line under the heading of its group. Each decision shows once. Claude Code then takes up to 4 waiting decisions together, in the order the list shows them. When the trunk already does what an issue asks, the run can print `Closed #N "title" as already done. Reopening it puts it back in the queue.` instead of a report ([How a change lands](/ads/docs/how-changes-land/#already-done)). Issues that `ads sweep` filed carry the `ads` label too, so the queue works them like the others. The queue skips an issue that an account without write access opened, with `skipped #N: opened by an account without write access`: say "fix #N" to work on it after your approval.
 
 ## Sweep the codebase
 
@@ -195,13 +199,34 @@ Ready for sign-off: #13 Add a cover target to the Makefile    feature · risk hi
 …
 Sign-off     read the code with ads diff 13, then approve
 …
-Also waiting, oldest first:
+3 need you · 1 ready · 1 blocked · 1 question · 2 older
+↷ Closed 1 issue as already done: #9
+BLOCKED
   #14 "Split loses the remainder": needs one more budget (1.5M tokens)
+QUESTIONS
+  #15 "Export the totals": a question: Which format?
+OLDER THAN 7 DAYS
+  2 questions with no answer for 7 days. In ads inbox, D drops them; the issues stay open.
 Recent:
   #12 "ApplyFee truncates instead of rounding": landed 2026-11-14
 ```
 
-**What happens.** Claude Code runs `ads status`. A change waits for a sign-off, an answer to a question, one more budget, or because you paused it. The decision that has waited longest comes first, in full, as `ads work` prints it: the question with its options, the sign-off report, or the paused report. A budget question also shows the size of one more budget on an `Extra` line. Every other decision follows on one line. Claude Code takes them with you one at a time, oldest first. Before a second budget question for the same change, Claude Code reads the report of the change and tells you why the rounds did not finish. When nothing waits, the first line is `Nothing is waiting for you.` When learned notes wait for your ok, the first line is `2 learned notes wait for your ok. Say "show waiting notes".` instead. After the list, a line counts the commits on the trunk that ADS did not make since its last change, for example `2 hand commits on main since the last ads change.` Commits merged on GitHub count too. A note commit from `ads note land` does not count, and it does not reset the count ([Team notes](/ads/docs/team-notes/#land-notes-without-a-review)). A line can also say that team notes changed in MxM or that a reviewer flagged a team note ([Team notes](/ads/docs/team-notes/)). Ask "what happened on #12?" for the report of one change (`ads status 12`). When the Claude Code hook that records approvals is missing, the output says `approvals do not work here: run ads init in a terminal`.
+**What happens.** Claude Code runs `ads status`. A change waits for a sign-off, an answer to a question, one more budget, or because you paused it. ADS sorts what waits into groups, most urgent first:
+
+<div class="table-wrap">
+
+| Group | What is in it |
+|---|---|
+| `READY TO LAND` | changes that wait for your sign-off |
+| `BLOCKED` | changes that need one more budget, or that stopped on the tests, the environment or no progress |
+| `PLANS TO APPROVE` | plans of a change that has not started yet |
+| `QUESTIONS` | every other question |
+| `RUNNING` | paused changes, and running changes with no new step for 12 hours or more |
+| `OLDER THAN 7 DAYS` | questions with no change yet that nobody answered for 7 days |
+
+</div>
+
+The most urgent decision comes first, in full, as `ads work` prints it: the question with its options, the sign-off report, or the paused report. Within a group, the one that has waited longest comes first. A budget question also shows the size of one more budget on an `Extra` line. Then comes the summary line, with the count of each group: `need you` counts every group but the older one. Every other decision follows on one line, under the heading of its group. The older questions are only counted, never listed: `D` in the [inbox](#use-the-inbox-in-a-terminal) drops them, and their issues stay open on GitHub. A question counts as older from 7 days after it was first asked; an answer or a new question starts the count again. A change never becomes older. Claude Code takes up to 4 decisions together, in the order the list shows them, and never the older ones unless you ask. When ADS closed issues as already done, a line under the summary names them, for example `↷ Closed 1 issue as already done: #9`. It stays until you dismiss it with `c` in the inbox, and it also shows under `Nothing is waiting for you.` Before a second budget question for the same change, Claude Code reads the report of the change and tells you why the rounds did not finish. When nothing waits, the first line is `Nothing is waiting for you.` When learned notes wait for your ok, the first line is `2 learned notes wait for your ok. Say "show waiting notes".` instead. After the list, a line counts the commits on the trunk that ADS did not make since its last change, for example `2 hand commits on main since the last ads change.` Commits merged on GitHub count too. A note commit from `ads note land` does not count, and it does not reset the count ([Team notes](/ads/docs/team-notes/#land-notes-without-a-review)). A line can also say that team notes changed in MxM or that a reviewer flagged a team note ([Team notes](/ads/docs/team-notes/)). Ask "what happened on #12?" for the report of one change (`ads status 12`). When the Claude Code hook that records approvals is missing, the output says `approvals do not work here: run ads init in a terminal`.
 
 ## Use the inbox in a terminal
 
@@ -218,35 +243,48 @@ ads inbox
 **You see**
 
 ```text
- ads inbox  3 need you
-  #13    Add a cover target to the Makefile  sign-off
-         waits for your sign-off
-  #14    Split loses the remainder  budget
-         needs one more budget (1.5M tokens)
-  #12    ApplyFee truncates instead of rounding  stale
-         running, but quiet for 14 hours
-
-enter read  s sign off  d diff  p pause  x stop  j/k move  tab sessions
-R reload  q quit
+╭─ TO DO ────────────────────╮╭─ READY TO LAND ────────────────────────────────────────────────────╮
+│▌✓ Ready to land          2 ││▌#268  Keep failing test name in output_tail of a failed go t…  3d  │
+│ ✗ Blocked                2 ││ #284  Refuse in-repo rg while the ripgrep config may apply; …  3d  │
+│ ? Plans to approve       1 │╰────────────────────────────────────────────────────────────────────╯
+│ ? Questions              1 │╭─ DETAIL ───────────────────────────────────────────────────────────╮
+│ ○ Older than 7 days      1 ││ #268  Keep failing test name in output_tail of a failed go test r… │
+│                            ││ sign-off · Ready to land                                           │
+│                            ││ s sign off · d diff · p pause · x stop                             │
+│                            ││                                                                    │
+│                            ││ Waits for your sign-off. All 3 rounds passed review; the checks    │
+│                            ││ pass on the head commit. The change keeps the name of the failing  │
+│                            ││ test in output_tail, so the reviewer reads which test failed       │
+│                            ││ without opening the log.                                           │
+╰────────────────────────────╯╰────────────────────────────────────────────────────────────────────╯
+↑↓ move · ←→ pane · enter open · tab sessions · ? help · q quit
 ```
 
-**What happens.** The list shows what waits for you, oldest first. After that come the `stale` changes: they run, but had no new step for 12 hours or more. Select a change with `j` and `k`, or the arrow keys. The keys at the bottom depend on the selected change:
+**What happens.** The header shows the repository, the trunk and the same summary line as `ads status`, for example `6 need you · 2 ready · 2 blocked · 1 plan · 1 question · 1 older`. The left pane lists the groups of [What's waiting](#whats-waiting), most urgent first, each with its count. The right pane lists the items of the selected group, oldest first, and below them the selected item with the keys that act on it. `←` and `→` (or `h` and `l`) switch between the panes, and `↑` and `↓` (or `j` and `k`) move in the pane you are in. In a window narrower than 60 columns the groups pane hides, and `←` and `→` step through the groups. When nothing waits, the screen says `Nothing needs you · ads work --queue finds new work`.
 
 <div class="table-wrap">
 
 | Key | What it does |
 |---|---|
-| `enter` | shows the full report or question |
+| `enter` | in the groups pane, goes to the items; on an item, shows the full report or question |
 | `s` | signs off and lands the change |
 | `a` | answers a question or a budget question |
 | `r` | resumes a paused or stale change |
 | `p` | pauses the change |
-| `x` | stops the change |
+| `x` | stops the change; on a question that has no change, drops the question |
 | `d` | shows the code of the change |
+| `D` | on the older group, drops every older question |
+| `c` | dismisses the line of the issues ADS closed as already done |
+| `?` | shows or hides every key of the pane you are in |
+| `R` | reloads the list |
 
 </div>
 
-A sign-off or a stop first shows the full report. Scroll to its end, then press `y` to confirm or `n` to cancel. You type no `ok <code>`. The inbox does not run in a Claude Code session.
+A sign-off or a stop first shows the full report. Scroll to its end, then press `y` to confirm or `n` to cancel. You type no `ok <code>`. The inbox does not run in a Claude Code session. With `SONDALAB_ACCESSIBLE=1` or `ACCESSIBLE` set, `ads inbox` prints the `ads status` text instead of the full screen.
+
+A question that you drop with `x` or `D` leaves its issue open on GitHub. The issue stays out of the queue until its title or body changes or you answer the question. `D` first asks `? Drop the 2 older questions? The issues stay open on GitHub. [y/N]`, then drops them one at a time. A question that fails to drop stays in the list, with the error below it. A question that ADS cannot drop, because it no longer knows its issue or text, is skipped and counted.
+
+When ADS closed issues as already done, a line above the keys names them, for example `↷ Closed 1 issue as already done: #9  ·  c dismiss`. `c` hides it here and in `ads status`.
 
 `tab` shows what each session did: each Claude Code session, each inbox and each terminal run, with the changes it worked on and where they are now. ADS keeps this history in a local file of your clone. It starts with the first `ads work`, `ads signoff` or `ads revert` after you update ADS.
 
