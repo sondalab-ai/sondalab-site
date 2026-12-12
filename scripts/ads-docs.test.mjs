@@ -177,6 +177,18 @@ const VERIFIED = new Set([
   // ADS 93f6f02..82b9d52 (dashboard), checked against ADS 82b9d52.
   '80', // internal/inbox/approvals_view.go:30 minW, minH = 80, 24
   '24', // internal/inbox/approvals_view.go:30 minH = 24; internal/flow/landing.go:36 SignoffQueueLimit = 24 * time.Hour
+  // Control room, checked against ADS 9bc340f. Values already in the list: 15 (internal/flow/live.go
+  // liveQuiet = 3 * runProgressEvery, internal/flow/run.go runProgressEvery = 5 min), 12 (internal/flow/inbox.go
+  // staleAfter = 12h), 2 (internal/inbox/room.go roomReadEvery = 2s), 4 (internal/inbox/room_motion.go
+  // roomBannerFor = 4s). The screen and the timeline are renders of the fixtures in internal/inbox/room_test.go.
+  '3.5M', // example: liveLane Tokens 3_500_000 (internal/inbox/room_test.go)
+  '10M', // example: liveLane Limit.Tokens 10_000_000 (internal/inbox/room_test.go)
+  '412', // example: liveLane #412 (internal/inbox/room_test.go)
+  '97', // example: issue #97 of the quiet lane in the control room screen
+  '22', // example: quiet for 22 min in the control room screen
+  '35', // example: timeline row 12:35 (liveLane step at 11:35Z, shown in local time)
+  '42', // example: timeline row 12:42 (liveLane step at 11:42Z)
+  '44', // example: timeline row 12:44 (liveLane step at 11:44Z)
 ]);
 
 test('the pages state no number that was not verified', () => {

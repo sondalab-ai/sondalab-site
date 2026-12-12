@@ -30,6 +30,7 @@ sources:
   - internal/stage/learn.go
   - internal/stage/memory.go
   - internal/flow/budget.go
+  - internal/flow/testsconflict.go
   - internal/flow/environment.go
   - internal/check/check.go
   - internal/onboard/stack.go
@@ -52,7 +53,7 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: 67cdd92a26375338c732daef76d81be53cc80dd4
+syncedFrom: 36cc060301e957ad327bb0070c59f80acb95ca18
 verified: 2026-12-12
 ---
 
@@ -432,6 +433,18 @@ Answer       say what to do, for example "stop"
 ```
 
 When the frozen tests are among the checks that still fail, ADS first calls the test author for a test repair, with no question ([Tests of a change](#tests-of-a-change)). It asks only for a `docs` change or an undo, when the test author kept the same tests before, or when the try has used its 3 test repairs. When ADS knows the cause, the question names it, for example a check that fails on the base too at a risk that does not accept that. To try again, answer `say how to fix it` with what the implementer must do differently. A change in the diff or in any check result never triggers this question, and the count starts again after your answer or a test repair. An automatic budget grant does not start the count again, so two equal rounds stop the change also when ADS granted a budget between them.
+
+A fix can also go round in circles while each round changes the code: the frozen tests and one other check fail in turn. One round only the frozen tests fail, the next round only the other check fails, then only the frozen tests again. The two tests likely contradict each other, so another round would only flip them again. After three such failed rounds, ADS stops before another round, asks one question and offers no extra budget:
+
+```text
+Waiting for you: #12 ApplyFee truncates instead of rounding
+Blocked      The frozen check and check "test" failed in turn for three rounds: the tests may contradict each other. frozen: "…"; test: "…".
+Options      1. say how to fix it  2. rewrite the tests  3. stop
+Recommended  stop
+Answer       say what to do, for example "stop"
+```
+
+Each quote is one failing line from the output of that check. `say how to fix it` tells the implementer what to do differently. `rewrite the tests` ends this try and starts a fresh one: a new test author gets your answer, the question and the output of the checks that failed. Rounds where both checks fail together, or where only one of them fails each time, never trigger this question. As above, the count starts again after your answer or a test repair, and an automatic budget grant does not start it again.
 
 A budget can count only what the agents report. An `exec` agent must report each amount that the budget of its call limits, or ADS refuses its answer:
 
