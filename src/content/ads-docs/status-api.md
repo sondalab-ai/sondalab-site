@@ -22,7 +22,7 @@ sources:
   - internal/flow/status.go
   - internal/flow/triage.go
   - internal/flow/closed.go
-syncedFrom: 67cdd92a26375338c732daef76d81be53cc80dd4
+syncedFrom: 9bc340fbbed322bad00711a86d60cdd7e6484e4e
 verified: 2026-12-12
 ---
 
@@ -81,7 +81,7 @@ ads status --json | jq -r '"\(.summary.need_you) need you"'
 1 need you
 ```
 
-Each entry of `waiting` has `group`: the group that `ads status` and `ads inbox` show it under ([Everyday use](/ads/docs/everyday-use/#whats-waiting)). The values are `ready` (waits for a sign-off), `blocked` (one more budget, the tests, the environment or no progress), `plans` (a plan to approve), `questions` (any other question), `running` (a paused change) and `older` (a question with no change and no answer for 7 days or more). `group` is an enum: accept a value you do not know ([Versions](#versions)). Only `waiting` entries have it: `recent`, `running`, `ads status N --json` and the follower leave it out. A change record that does not verify has no `group` and is not counted in `summary`. A question with no change yet has its `group` and is counted.
+Each entry of `waiting` has `group`: the group that `ads status` and `ads inbox` show it under ([Everyday use](/ads/docs/everyday-use/#whats-waiting)). The values are `ready` (waits for a sign-off), `blocked` (one more budget, the tests, the environment, no progress or tests that contradict each other), `plans` (a plan to approve), `questions` (any other question), `running` (a paused change) and `older` (a question with no change and no answer for 7 days or more). `group` is an enum: accept a value you do not know ([Versions](#versions)). Only `waiting` entries have it: `recent`, `running`, `ads status N --json` and the follower leave it out. A change record that does not verify has no `group` and is not counted in `summary`. A question with no change yet has its `group` and is counted.
 
 The status document always has `summary`, the counts of the summary line of `ads status`: `ready`, `blocked`, `plans`, `questions`, `running` and `older`, each 0 for an empty group, and `need_you`, which counts every group but `older`. `summary.running` counts the paused changes and the running changes with no new step for 12 hours or more. Those quiet changes are in the `running` list, not in `waiting`, so `summary.running` can be larger than the number of `waiting` entries with the group `running`.
 

@@ -48,7 +48,13 @@ sources:
   - internal/flow/plangate.go
   - internal/config/config.go
   - internal/flow/diff.go
-syncedFrom: 67cdd92a26375338c732daef76d81be53cc80dd4
+  - internal/inbox/room.go
+  - internal/inbox/room_act.go
+  - internal/inbox/room_motion.go
+  - internal/inbox/room_timeline.go
+  - internal/inbox/room_view.go
+  - internal/flow/live.go
+syncedFrom: 9bc340fbbed322bad00711a86d60cdd7e6484e4e
 verified: 2026-12-12
 ---
 
@@ -223,7 +229,7 @@ Recent:
 | Group | What is in it |
 |---|---|
 | `READY TO LAND` | changes that wait for your sign-off |
-| `BLOCKED` | changes that need one more budget, or that stopped on the tests, the environment or no progress |
+| `BLOCKED` | changes that need one more budget, or that stopped on the tests, the environment, no progress or tests that contradict each other |
 | `PLANS TO APPROVE` | plans of a change that has not started yet |
 | `QUESTIONS` | every other question |
 | `RUNNING` | paused changes, and running changes with no new step for 12 hours or more |
@@ -263,7 +269,7 @@ ads inbox
 │                            ││ test in output_tail, so the reviewer reads which test failed       │
 │                            ││ without opening the log.                                           │
 ╰────────────────────────────╯╰────────────────────────────────────────────────────────────────────╯
-↑↓ move · ←→ pane · enter open · tab sessions · ? help · q quit
+↑↓ move · ←→ pane · enter open · w work · 2 · tab sessions · ? help · q quit
 ```
 
 **What happens.** The inbox lists every ADS repository used on this machine. A repository joins the list the first time an ADS command runs in it, and a deleted one leaves it. The header shows the repository and the trunk, or the number of repositories when there are several, and the same summary line as `ads status`, for example `6 need you · 2 ready · 2 blocked · 1 plan · 1 question · 1 older`. The left pane lists the groups of [What's waiting](#whats-waiting), most urgent first, each with its count, under an `APPROVALS` group when a Claude Code session waits for your approval ([Approve in the dashboard](/ads/docs/approvals-and-undo/#approve-in-the-dashboard)). The right pane lists the items of the selected group, oldest first, and below them the selected item with its repository folder and the keys that act on it. With several repositories, each row also names its repository. Every action runs in the repository of its row. A repository that cannot be read shows its own error line, and the others stay on screen. `←` and `→` (or `h` and `l`) switch between the panes, and `↑` and `↓` (or `j` and `k`) move in the pane you are in. The mouse works too: a click selects a group or a row, a click on a button acts, and the wheel moves the selection. The list reloads by itself every 30 seconds. The inbox needs a terminal of at least 80×24: below that it shows only `The terminal is too small: ads inbox needs 80×24.`, and only `q` acts. When nothing waits, the screen says `Nothing needs you · ads work --queue finds new work`.
@@ -283,6 +289,7 @@ ads inbox
 | `c` | dismisses the line of the issues ADS closed as already done |
 | `?` | shows or hides every key of the pane you are in |
 | `R` | reloads the list at once |
+| `w` | opens the control room, where you watch the changes at work ([Watch the team work](#watch-the-team-work)) |
 
 </div>
 
@@ -295,6 +302,86 @@ When ADS closed issues as already done, a line above the keys names them, for ex
 `tab` shows what each session did: each Claude Code session, each inbox and each terminal run, with the changes it worked on and where they are now. ADS keeps this history in a local file of your clone. It starts with the first `ads work`, `ads signoff` or `ads revert` after you update ADS.
 
 A change that you started from a plain description can show only `s` and `d`, when ADS no longer knows the description.
+
+## Watch the team work
+
+You see what each change at work does right now, stage by stage, and you can pause or stop it.
+
+**Situation.** Changes run in the background, and you want to see how far each one is without asking Claude Code.
+
+**You press** `w` in `ads inbox`. The key line shows how many changes are open in your repositories, for example `w work · 3`.
+
+**You see**
+
+```text
+ ads · control room                  3 at work · 1 repo                   13:00
+────────────────────────────────────────────────────────────────────────────────
+▌ #268  Keep failing test name                          agentic-dev-system  r1/3
+▌ · plan ━━━━ ✓ tests ━━━━ ✓ implement ━━━━ ✓ check ━━━━ ○ review ━━━━ ○ land
+▌             2 frozen     2 files          2 passed
+▌ ▒ WAITS FOR YOU · sign-off
+▌ ▕█████▌          ▏ 3.5M / 10M tokens   ◷ 21 min / 60
+────────────────────────────────────────────────────────────────────────────────
+▌ #412  Retry a flaky clone                             agentic-dev-system  r1/3
+▌ · plan ━━━━ ✓ tests ━━━━ ▶ IMPLEMENT ━━━━ ○ check ━━━━ ○ review ━━━━ ○ land
+▌             2 frozen
+▌ ▒ Implementing: Retry a flaky clone
+▌ ▕█████▌          ▏ 3.5M / 10M tokens   ◷ 21 min / 60
+────────────────────────────────────────────────────────────────────────────────
+▌ #97  Cache the token lookup                           agentic-dev-system  r1/3
+▌ · plan ━━━━ ✓ tests ━━━━ ✓ implement ━━━━ ▶ CHECK ━━━━ ○ review ━━━━ ○ land
+▌             2 frozen     2 files
+▌ ▒ quiet for 22 min
+▌ ▕█████▌          ▏ 3.5M / 10M tokens   ◷ 21 min / 60
+────────────────────────────────────────────────────────────────────────────────
+
+ ↑↓ move · enter open · p pause · x stop · w back · q quit
+```
+
+**What happens.** The list slides away and the control room shows one lane for each change at work, in every ADS repository of this machine. The header counts the changes at work and their repositories, and shows the time. Each lane has five lines:
+
+- The number and title of the change, its repository, and its round: `r1/3` is round 1 of the 3 rounds that ADS planned.
+- The stage track: plan, tests, implement, check, review, land. `✓` is done, `▶` is the stage that runs now, with its name in capitals, and `○` is not reached yet. `·` marks a stage the change does not have: only a feature has a plan, and a `docs` change has no tests.
+- What each finished stage gave, under its name: the steps of the plan, the frozen tests, the changed files, and the checks that passed, or `2 of 5 failed` in red. During the review, one light for each review layer: `●` clean, `◑` running, `○` not started, `✕` a finding.
+- One line in plain words that says what the running stage does now, for example `Reviewing: 3 layers, 1 done, no findings so far`. In a later round it names the review findings that the round fixes.
+- The tokens used against the budget of the change, as a bar and in numbers, and the time the team worked against its time limit.
+
+Changes that wait for you come first, then the running ones, then the paused ones, then the stale ones, each oldest first. A lane changes its fourth line when the change is not running:
+
+- **It waits for you:** its left edge turns amber and the line says `WAITS FOR YOU · sign-off`, or `question` or `budget`. `enter` on it closes the control room and selects its task in the list.
+- **Paused:** `Paused · p to resume`.
+- **Quiet:** no new step for 15 minutes: `quiet for 22 min`, or in hours after an hour. The lane stops moving.
+- **Stale:** no new step for 12 hours: `stale · nothing has run for 13 h`, in amber.
+
+A running lane moves: comets run along the track out of the running stage, and a dot sweeps under it. A new change grows in, a finished stage flashes green, and a change that goes back to implement for a new round sends a `◀` back along its track, with a banner in the top line for 4 seconds, for example `◆ #412 back to implement · round 2 of 3`. A change that lands sends a green wave along its track, and a toast says `✓ Landed · #412 · agentic-dev-system`. When motion is off, for example with `SONDALAB_REDUCED_MOTION=1`, nothing moves and every change shows at once; the banner and the toasts still show.
+
+`enter` on a lane at work opens its timeline over the lanes: its steps in time order, in plain words, each after its time, for example:
+
+```text
+12:35  Tests written · 2 frozen
+12:42  Round 1 implemented · 2 files
+12:44  Checks passed · 2 checks
+```
+
+`↑` and `↓` scroll the timeline, and `esc` closes it.
+
+`p` pauses the selected change, or resumes it when it is paused or stale, and `x` stops it. A confirm opens first, for example `Pause #412? It stops after the current step.`, `Resume #412?` or `Stop #412? The pull request closes and the work is dropped.` Only `y` runs it; `n` or `esc` cancels. The action runs in the background, as in the list, and a toast reports the result. The confirm closes by itself, and nothing runs, when its change leaves the control room or changes while it is open. A lane whose log does not verify shows only `a change whose log does not verify`. It offers no `p` and no `x`, and neither does a lane whose issue or description ADS no longer knows.
+
+<div class="table-wrap">
+
+| Key | What it does |
+|---|---|
+| `↑` `↓` (or `j` `k`) | moves between the lanes; with the timeline open, scrolls it |
+| `enter` | opens the timeline of a lane at work; on a lane that waits for you, goes to its task in the list |
+| `p` | pauses the change, or resumes it when it is paused or stale |
+| `x` | stops the change |
+| `esc` | closes the timeline, or else goes back to the list |
+| `w` | goes back to the list |
+| `q` | quits the inbox |
+
+</div>
+
+The mouse wheel moves between the lanes, or scrolls the timeline. Back in the list, the selection stays, and the next `w` opens the control room as you left it. The control room reads every repository every 2 seconds while it shows, and nothing while it is hidden. A repository that cannot be read shows one dim line with its error, and the lanes of the other repositories stay. When no change is at work, it says `Nothing is running.`
 
 ## One more round
 
