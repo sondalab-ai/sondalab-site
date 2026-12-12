@@ -50,7 +50,7 @@ sources:
   - internal/cli/work.go
   - internal/cli/signoff.go
   - internal/cli/status.go
-syncedFrom: 2633dce2645f13792f719b3fdc5d48c927b1dddd
+syncedFrom: 67cdd92a26375338c732daef76d81be53cc80dd4
 verified: 2026-12-12
 ---
 
@@ -119,9 +119,9 @@ To change the code instead of signing it off, say "change X". The team runs one 
 
 You can also approve in `ads inbox`, in a terminal of your own. Keep it open in a terminal tab. Its `APPROVALS` group, at the top, lists the requests that wait in the Claude Code sessions of all your ADS repositories, oldest first, each with its repository folder. A new request shows within a second, with a `New approval` note in the top right corner.
 
-`enter` reads the full question. `a`, or a click on `Approve`, approves exactly the request on screen once it has been on screen for 1 second: until then the button fills from left to right, and a press only shakes it (with motion off, the footer says `Approve is not ready yet`). When another request takes its place, the second starts again. A held key never approves: `a` here, and `A` under the code of a sign-off, act only after a pause of more than half a second since the previous press. A long question must be read to its end first. `x`, or a click on `Dismiss`, only hides a request in the inbox: `ok <code>` still approves it in its session.
+`enter` reads the full question. `a`, or a click on `Approve`, approves exactly the request on screen once it has been on screen for 1 second: until then the button fills from left to right, and a press only shakes it (with motion off, the footer says `Approve is not ready yet`). When another request takes its place, the second starts again. A held key never approves: `a` here, and `A` under the code of a sign-off, act only after a pause of more than half a second since the previous press. `Approve` and `Dismiss` stay at the bottom of the request. A question too long to show in full ends in a `show all (N more lines)` line: `e`, or a click on that line, expands the request over the whole list, where `j` and `k`, the wheel, `space`, `g` and `G` scroll the question, and `e` or `esc` collapses it again. `x`, or a click on `Dismiss`, only hides a request in the inbox: `ok <code>` still approves it in its session.
 
-A sign-off shows its question first. Read it to its end, then `enter` opens its code over the list, in the ADS viewer, with `Approve` and `Dismiss` under it. Scroll to the end of the code, then `A` (Shift+a), or a click on `Approve`, approves. Right before that, ADS reads the head of the change again. When the change moved, nothing is approved, and the inbox says `the change moved since this code was shown: close and open it again`.
+A sign-off has `Review code` in place of `Approve`. `enter`, or a click on `Review code`, shows its question first. Read it to its end, then `enter` opens its code over the list, in the ADS viewer, with `Approve` and `Dismiss` under it. Scroll to the end of the code, then `A` (Shift+a), or a click on `Approve`, approves. Right before that, ADS reads the head of the change again. When the change moved, nothing is approved, and the inbox says `the change moved since this code was shown: close and open it again`.
 
 The session goes on by itself: after `ads ask`, Claude Code runs `ads wait <id>` in the background, which ends when the request is approved, in the session or in the inbox. When you already approved with `ok <code>`, the request leaves the inbox; a press before it leaves says `the request is gone or changed: nothing was approved`. The inbox does not run in a Claude Code session.
 

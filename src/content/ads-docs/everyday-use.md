@@ -48,7 +48,7 @@ sources:
   - internal/flow/plangate.go
   - internal/config/config.go
   - internal/flow/diff.go
-syncedFrom: 2633dce2645f13792f719b3fdc5d48c927b1dddd
+syncedFrom: 67cdd92a26375338c732daef76d81be53cc80dd4
 verified: 2026-12-12
 ---
 
@@ -286,7 +286,7 @@ ads inbox
 
 </div>
 
-A sign-off or a stop first shows the full report. Scroll to its end, then press `y` to confirm or `n` to cancel. You type no `ok <code>`. The inbox does not run in a Claude Code session. With `SONDALAB_ACCESSIBLE=1` or `ACCESSIBLE` set, `ads inbox` prints the `ads status` text instead of the full screen.
+A sign-off or a stop first shows the full report. Scroll to its end, then press `y` to confirm or `n` to cancel. You type no `ok <code>`. Each action runs its ADS command in the background: the inbox stays on screen, the row of the item shows that it runs, and a toast reports the result. A second action on the same item waits for the first to end. Quitting the inbox, Ctrl+C or closing the terminal does not stop a command that runs, and the footer says so. The inbox does not run in a Claude Code session. With `SONDALAB_ACCESSIBLE=1` or `ACCESSIBLE` set, `ads inbox` prints the `ads status` text instead of the full screen.
 
 A question that you drop with `x` or `D` leaves its issue open on GitHub. The issue stays out of the queue until its title or body changes or you answer the question. `D` first asks `? Drop the 2 older questions? The issues stay open on GitHub. [y/N]`, then drops them one at a time. A question that fails to drop stays in the list, with the error below it. A question that ADS cannot drop, because it no longer knows its issue or text, is skipped and counted.
 
