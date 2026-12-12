@@ -41,15 +41,17 @@ sources:
   - internal/flow/report.go
   - internal/flow/planlog.go
   - internal/flow/triage.go
-  - internal/approvewin/system.go
-  - cmd/ads-approve/main.go
+  - internal/cli/inbox.go
+  - internal/inbox/approvals_view.go
+  - internal/inbox/overlay.go
+  - scripts/install.sh
   - internal/cli/wait.go
   - internal/store/attempt.go
   - internal/cli/work.go
   - internal/cli/signoff.go
   - internal/cli/status.go
-syncedFrom: 93f6f02d6c7e64862648daa7a73b1e389ce994d1
-verified: 2026-12-10
+syncedFrom: 82b9d5262528a494ade6972953447f8236822de4
+verified: 2026-12-12
 ---
 
 This page answers: what needs my approval, how do I give it, and what is the difference between undo, pause and stop? These actions wait for you: a sign-off, an undo, a stop, one more budget, a change of the team rules or of the team notes, a learned note that the team holds for you, forgetting or resetting learned notes, and work on an issue that an account without write access opened. A pause does not, because it loses nothing. Neither does dropping a waiting note or dismissing a reviewer flag on your computer ([Team notes](/ads/docs/team-notes/)).
@@ -58,11 +60,11 @@ A fix of an issue that `ads sweep` filed needs your sign-off from risk `medium` 
 
 ## The approval block
 
-When an action needs you, Claude Code shows one block. Every block ends with the same short tail: `ads needs your approval:` and what ADS asks to do, one indented line with its cost or effect, a blank line, and last the line to reply with. A sign-off, a team-rule change, a note question or an issue from another account shows every detail in full above the tail. A budget, stop or undo question is the 4 lines of the tail alone, except an undo whose runbook path does not fit on the effect line: the path then goes on its own line above the tail.
+When an action needs you, Claude Code shows one block. Every block ends with the same short tail: `ads needs your approval:` and what ADS asks to do, one indented line with its cost or effect, a blank line, and last the line to reply with. A sign-off, a team-rule change, a note question or an issue from another account shows every detail in full above the tail. A budget, stop or undo question is the 4 lines of the tail alone, except an undo whose runbook path does not fit on the effect line: the path then goes on its own line above the tail. Every line of the block but the last ends with ` |`, so the parts stay apart when Claude Code removes the line breaks. Claude Code shows the block in the `PostToolUse:Bash says:` line under the `ads ask` command. That line can sit inside a collapsed "Ran N shell commands" group: expand it to read the question and the code at its end.
 
 **Situation.** #13 adds a target to the `Makefile`, which a path rule makes high risk. The report says `Ready for sign-off`.
 
-**You say** nothing. Claude Code shows the report, runs `ads diff 13` to show the changed files and open the code in a new window, then asks for your sign-off at once (`ads ask signoff 13`) in the same turn. Saying "sign off #13" still works. In a terminal, `ads inbox` signs off with a key instead ([Everyday use](/ads/docs/everyday-use/#use-the-inbox-in-a-terminal)).
+**You say** nothing. Claude Code shows the report, runs `ads diff 13` to show the changed files, then asks for your sign-off at once (`ads ask signoff 13`) in the same turn. Saying "sign off #13" still works. To read the code, select #13 in `ads inbox` and press `d`. In a terminal, `ads inbox` also signs off with a key ([Everyday use](/ads/docs/everyday-use/#use-the-inbox-in-a-terminal)), and approves this question under the code ([Approve in the dashboard](#approve-in-the-dashboard)).
 
 **You see**
 
@@ -108,24 +110,22 @@ To change the code instead of signing it off, say "change X". The team runs one 
 
 ## How to answer
 
-- Reply `ok <code>` within 60 minutes. After that the question expires: ask again. The approved action must also run within 60 minutes of your approval. The team rule `approval_ttl_minutes` changes the limit for a repository, as a whole number of minutes from 1 to 10080 (7 days). ADS reads it from the team rules on the trunk, never from a file in your working tree.
+- Reply `ok <code>` within 60 minutes. After that the question expires: ask again. The approved action must also start within 60 minutes of your approval. A sign-off can then wait behind other landings: it signs at most 3 hours after its own landing starts its checks, and signs nothing when that landing starts more than 24 hours after your approval. It then says `the approval expired: ask again`. The integration commit records the landing start in an `ADS-Landing` trailer, and `ads audit verify` checks the same limits. The team rule `approval_ttl_minutes` changes the limit for a repository, as a whole number of minutes from 1 to 10080 (7 days). ADS reads it from the team rules on the trunk, never from a file in your working tree.
 - A plain "ok" with no code approves nothing. A reply with anything besides `ok` and the code approves nothing either.
 - The fifth wrong code drops the question: ask again.
 - If the change moved after you approved, the action does not happen, and Claude Code says so.
 
-## Approve with a button
+## Approve in the dashboard
 
-On macOS and on Linux, you can also approve with a click. When an action needs your approval, ADS shows a system notification and one desktop window. The window queues the waiting requests of all your projects, oldest first, each with its project, a short summary and the full question. `Approve` approves exactly the request shown, and no key does. `Dismiss` only hides a request in the window: `ok <code>` still approves it in its session. The session goes on by itself: after `ads ask`, Claude Code runs `ads wait <id>` in the background, which ends when the request is approved, in the session or in the window. Typing `ok <code>` still works everywhere.
+You can also approve in `ads inbox`, in a terminal of your own. Keep it open in a terminal tab. Its `APPROVALS` group, at the top, lists the requests that wait in the Claude Code sessions of all your ADS repositories, oldest first, each with its repository folder. A new request shows within a second, with a `New approval` note in the top right corner.
 
-`make install` builds the window, `ads-approve`, next to `ads` when it can. It needs a C compiler, and on Linux the C headers of Gio. When the build fails, the install says `install: note: the approval window was not built, so approve by typing ok <code>. 'make approve-window' shows why.`, and nothing else changes. To turn the window and the notification off, delete `ads-approve`.
+`enter` reads the full question. `a`, or a click on `Approve`, approves exactly the request on screen once it has been on screen for 1 second: until then the button fills from left to right, and a press only shakes it (with motion off, the footer says `Approve is not ready yet`). When another request takes its place, the second starts again. A held key never approves: `a` acts only after a pause of more than half a second since the previous press. A long question must be read to its end first. `x`, or a click on `Dismiss`, only hides a request in the inbox: `ok <code>` still approves it in its session.
 
-The window opens only where ADS finds no program that could click in it for you. Every check fails closed, and then only `ok <code>` approves. No window opens:
+A sign-off shows its question first. Read it to its end, then `enter` opens its code over the list, in the ADS viewer, with `Approve` and `Dismiss` under it. Scroll to the end of the code, then `A` (Shift+a), or a click on `Approve`, approves. Right before that, ADS reads the head of the change again. When the change moved, nothing is approved, and the inbox says `the change moved since this code was shown: close and open it again`.
 
-- over SSH;
-- on macOS, when the app that runs Claude Code may post input events or has Accessibility permission. ADS checks only that app: another app with that permission, such as a computer-use tool, can still click;
-- on Linux, outside a Wayland session (so not on X11), on a desktop other than GNOME or KDE, when the desktop offers a virtual pointer, virtual keyboard or fake input protocol, or when `/dev/uinput` is writable.
+The session goes on by itself: after `ads ask`, Claude Code runs `ads wait <id>` in the background, which ends when the request is approved, in the session or in the inbox. When you already approved with `ok <code>`, the request leaves the inbox; a press before it leaves says `the request is gone or changed: nothing was approved`. The inbox does not run in a Claude Code session.
 
-Agents cannot run `ads-approve`: the guard refuses it with `the approval window is for the human: agents cannot run ads-approve`.
+The approval window `ads-approve` and its desktop notification are gone. `make install` deletes an old `ads-approve` and says `install: removed the old approval window (ads-approve)`; `make uninstall` deletes it too.
 
 ## What the approval protects, and what it does not
 

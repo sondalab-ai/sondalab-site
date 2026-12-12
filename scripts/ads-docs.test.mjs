@@ -174,6 +174,9 @@ const VERIFIED = new Set([
   '284', // example: issue #284 of internal/inbox/testdata/golden/inbox-unicode.txt
   // ADS f34742e..9d5c089, checked against ADS 93f6f02.
   '10080', // internal/approve/approve.go MaxTTLMinutes = 7 * 24 * 60; config.schema.json approval_ttl_minutes maximum
+  // ADS 93f6f02..82b9d52 (dashboard), checked against ADS 82b9d52.
+  '80', // internal/inbox/approvals_view.go:30 minW, minH = 80, 24
+  '24', // internal/inbox/approvals_view.go:30 minH = 24; internal/flow/landing.go:36 SignoffQueueLimit = 24 * time.Hour
 ]);
 
 test('the pages state no number that was not verified', () => {
