@@ -54,7 +54,7 @@ sources:
   - internal/inbox/room_timeline.go
   - internal/inbox/room_view.go
   - internal/flow/live.go
-syncedFrom: 36cc060301e957ad327bb0070c59f80acb95ca18
+syncedFrom: a484355c6490b627533e5c2dd0c3eef5321fd237
 verified: 2026-12-12
 ---
 
@@ -314,7 +314,7 @@ You see what each change at work does right now, stage by stage, and you can pau
 **You see**
 
 ```text
- ads · control room                  3 at work · 1 repo                   13:00
+ ads · control room   1 running · 1 wait for you · 1 quiet · 1 repo     13:00
 ────────────────────────────────────────────────────────────────────────────────
 ▌ #268  Keep failing test name                          agentic-dev-system  r1/3
 ▌ · plan ━━━━ ✓ tests ━━━━ ✓ implement ━━━━ ✓ check ━━━━ ○ review ━━━━ ○ land
@@ -338,22 +338,22 @@ You see what each change at work does right now, stage by stage, and you can pau
  ↑↓ move · enter open · p pause · x stop · w back · q quit
 ```
 
-**What happens.** The list slides away and the control room shows one lane for each change at work, in every ADS repository of this machine. The header counts the changes at work and their repositories, and shows the time. Each lane has five lines:
+**What happens.** The list slides away and the control room shows one lane for each change at work, in every ADS repository of this machine. The header counts what the lanes do (running, waiting for you, paused, quiet) and the repositories, and shows the time. The selected lane lies on a lighter ground with a cyan bar on its left. Each lane has five lines:
 
 - The number and title of the change, its repository, and its round: `r1/3` is round 1 of the 3 rounds that ADS planned.
 - The stage track: plan, tests, implement, check, review, land. `✓` is done, `▶` is the stage that runs now, with its name in capitals, and `○` is not reached yet. `·` marks a stage the change does not have: only a feature has a plan, and a `docs` change has no tests.
 - What each finished stage gave, under its name: the steps of the plan, the frozen tests, the changed files, and the checks that passed, or `2 of 5 failed` in red. During the review, one light for each review layer: `●` clean, `◑` running, `○` not started, `✕` a finding.
 - One line in plain words that says what the running stage does now, for example `Reviewing: 3 layers, 1 done, no findings so far`. In a later round it names the review findings that the round fixes.
-- The tokens used against the budget of the change, as a bar and in numbers, and the time the team worked against its time limit.
+- The tokens used against the budget of the change, as a bar and in numbers, and the time the team worked against its time limit. When the limit cannot be known, the numbers read `/ ?`.
 
-Changes that wait for you come first, then the running ones, then the paused ones, then the stale ones, each oldest first. A lane changes its fourth line when the change is not running:
+Changes that wait for you come first, then the running ones, then the paused, the quiet and the stale ones, each oldest first. A lane changes its fourth line when the change is not running:
 
-- **It waits for you:** its left edge turns amber and the line says `WAITS FOR YOU · sign-off`, or `question` or `budget`. `enter` on it closes the control room and selects its task in the list.
+- **It waits for you:** it lies on a faint amber ground, its amber left bar pulses gently, and the line says `WAITS FOR YOU · sign-off`, or `question` or `budget`. `enter` on it closes the control room and selects its task in the list.
 - **Paused:** `Paused · p to resume`.
 - **Quiet:** no new step for 15 minutes: `quiet for 22 min`, or in hours after an hour. The lane stops moving.
 - **Stale:** no new step for 12 hours: `stale · nothing has run for 13 h`, in amber.
 
-A running lane moves: comets run along the track out of the running stage, and a dot sweeps under it. A new change grows in, a finished stage flashes green, and a change that goes back to implement for a new round sends a `◀` back along its track, with a banner in the top line for 4 seconds, for example `◆ #412 back to implement · round 2 of 3`. A change that lands sends a green wave along its track, and a toast says `✓ Landed · #412 · agentic-dev-system`. When motion is off, for example with `SONDALAB_REDUCED_MOTION=1`, nothing moves and every change shows at once; the banner and the toasts still show.
+A running lane moves: comets run along the track out of the running stage, and a dot sweeps under it. A new change grows in, a finished stage flashes green, and a change that goes back to implement for a new round sends a `◀` back along its track, with a banner in the top line for 4 seconds, for example `◆ #412 back to implement · round 2 of 3`. A change that lands sends a green wave along its track, and a toast says `✓ Landed · #412 · agentic-dev-system`. A change that is stopped or undone fades away with `Stopped · #412 · agentic-dev-system` or `Undone · #412 · agentic-dev-system`. When motion is off, for example with `SONDALAB_REDUCED_MOTION=1`, nothing moves and every change shows at once; the banner and the toasts still show.
 
 `enter` on a lane at work opens its timeline over the lanes: its steps in time order, in plain words, each after its time, for example:
 
@@ -381,7 +381,7 @@ A running lane moves: comets run along the track out of the running stage, and a
 
 </div>
 
-The mouse wheel moves between the lanes, or scrolls the timeline. Back in the list, the selection stays, and the next `w` opens the control room as you left it. The control room reads every repository every 2 seconds while it shows, and nothing while it is hidden. A repository that cannot be read shows one dim line with its error, and the lanes of the other repositories stay. When no change is at work, it says `Nothing is running.`
+The mouse wheel moves between the lanes, or scrolls the timeline. Back in the list, the selection stays, and the next `w` opens the control room as you left it. The control room reads every repository every 2 seconds while it shows, and nothing while it is hidden. It says `Reading…` until it has read your repositories. A repository that cannot be read shows one dim line with its error, its lanes stay dimmed with their last data, and `p` and `x` refuse them until the next read. When every repository was read and no change is open, it says `Nothing is running.`
 
 ## One more round
 
