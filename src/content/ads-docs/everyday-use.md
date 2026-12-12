@@ -6,11 +6,15 @@ sources:
   - README.md
   - skills/ads-workflow/SKILL.md
   - internal/cli/diff.go
-  - internal/cli/diffwindow.go
+  - internal/cli/diffinput.go
   - internal/diffview/model.go
   - internal/cli/status.go
   - internal/cli/inbox.go
   - internal/inbox/model.go
+  - internal/inbox/panes.go
+  - internal/inbox/mouse.go
+  - internal/inbox/approvals_view.go
+  - internal/inbox/overlay.go
   - internal/flow/inbox.go
   - internal/flow/session.go
   - internal/cli/work.go
@@ -44,8 +48,8 @@ sources:
   - internal/flow/plangate.go
   - internal/config/config.go
   - internal/flow/diff.go
-syncedFrom: 93f6f02d6c7e64862648daa7a73b1e389ce994d1
-verified: 2026-12-10
+syncedFrom: 2633dce2645f13792f719b3fdc5d48c927b1dddd
+verified: 2026-12-12
 ---
 
 This page answers: what do I say to Claude Code for the common jobs, and what comes back? After setup you never type an `ads` command yourself. Claude Code runs `ads` for you and shows its output as it is. Each recipe below starts with what it gets you.
@@ -233,9 +237,9 @@ The most urgent decision comes first, in full, as `ads work` prints it: the ques
 
 You decide on every waiting change from one full-screen list, with one key for each action.
 
-**Situation.** Several changes wait for you, and you want to handle them outside Claude Code.
+**Situation.** Several changes wait for you, and you want to handle them outside Claude Code. Keep the inbox open in a terminal tab: it is also where you approve what Claude Code sessions ask for.
 
-**You run**, in a terminal in the repository:
+**You run**, in a terminal, from any folder:
 
 ```text
 ads inbox
@@ -251,6 +255,7 @@ ads inbox
 │ ? Questions              1 │╭─ DETAIL ───────────────────────────────────────────────────────────╮
 │ ○ Older than 7 days      1 ││ #268  Keep failing test name in output_tail of a failed go test r… │
 │                            ││ sign-off · Ready to land                                           │
+│                            ││ /Users/me/src/agentic-dev-system                                   │
 │                            ││ s sign off · d diff · p pause · x stop                             │
 │                            ││                                                                    │
 │                            ││ Waits for your sign-off. All 3 rounds passed review; the checks    │
@@ -261,7 +266,7 @@ ads inbox
 ↑↓ move · ←→ pane · enter open · tab sessions · ? help · q quit
 ```
 
-**What happens.** The header shows the repository, the trunk and the same summary line as `ads status`, for example `6 need you · 2 ready · 2 blocked · 1 plan · 1 question · 1 older`. The left pane lists the groups of [What's waiting](#whats-waiting), most urgent first, each with its count. The right pane lists the items of the selected group, oldest first, and below them the selected item with the keys that act on it. `←` and `→` (or `h` and `l`) switch between the panes, and `↑` and `↓` (or `j` and `k`) move in the pane you are in. In a window narrower than 60 columns the groups pane hides, and `←` and `→` step through the groups. When nothing waits, the screen says `Nothing needs you · ads work --queue finds new work`.
+**What happens.** The inbox lists every ADS repository used on this machine. A repository joins the list the first time an ADS command runs in it, and a deleted one leaves it. The header shows the repository and the trunk, or the number of repositories when there are several, and the same summary line as `ads status`, for example `6 need you · 2 ready · 2 blocked · 1 plan · 1 question · 1 older`. The left pane lists the groups of [What's waiting](#whats-waiting), most urgent first, each with its count, under an `APPROVALS` group when a Claude Code session waits for your approval ([Approve in the dashboard](/ads/docs/approvals-and-undo/#approve-in-the-dashboard)). The right pane lists the items of the selected group, oldest first, and below them the selected item with its repository folder and the keys that act on it. With several repositories, each row also names its repository. Every action runs in the repository of its row. A repository that cannot be read shows its own error line, and the others stay on screen. `←` and `→` (or `h` and `l`) switch between the panes, and `↑` and `↓` (or `j` and `k`) move in the pane you are in. The mouse works too: a click selects a group or a row, a click on a button acts, and the wheel moves the selection. The list reloads by itself every 30 seconds. The inbox needs a terminal of at least 80×24: below that it shows only `The terminal is too small: ads inbox needs 80×24.`, and only `q` acts. When nothing waits, the screen says `Nothing needs you · ads work --queue finds new work`.
 
 <div class="table-wrap">
 
@@ -269,15 +274,15 @@ ads inbox
 |---|---|
 | `enter` | in the groups pane, goes to the items; on an item, shows the full report or question |
 | `s` | signs off and lands the change |
-| `a` | answers a question or a budget question |
+| `a` | answers a question or a budget question; on an approval, approves it |
 | `r` | resumes a paused or stale change |
 | `p` | pauses the change |
-| `x` | stops the change; on a question that has no change, drops the question |
-| `d` | shows the code of the change |
+| `x` | stops the change; on a question that has no change, drops the question; on an approval, hides it here only |
+| `d` | opens the code of the change over the list, in the ADS viewer; `esc` or `q` closes it |
 | `D` | on the older group, drops every older question |
 | `c` | dismisses the line of the issues ADS closed as already done |
 | `?` | shows or hides every key of the pane you are in |
-| `R` | reloads the list |
+| `R` | reloads the list at once |
 
 </div>
 
@@ -318,9 +323,9 @@ Sign-off     read the code with ads diff 13, then approve
 
 After a report that starts with `Ready for sign-off`, Claude Code shows the report, runs `ads diff 13` to show the changed files, and asks for your sign-off in the same turn. You do not have to say "sign off #13" first, but it still works. Say "show the code of #13" to read the code alone: Claude Code runs `ads diff 13` and asks for nothing.
 
-`ads diff` is read-only and pushes nothing. Give it an issue number, a change id or `--text "<description>"`. In a Claude Code session it lists the changed files, then opens the code without waiting for it: in the tool git names in `diff.guitool` when that is set, else in the ADS viewer in a new Terminal window (Ghostty when the session runs in Ghostty). In a terminal it opens `diff.tool` or `diff.guitool`, else the ADS viewer in place. When you send its output to a pipe or a file, it lists the changed files and says how to read the code. A diff tool that you set in git always comes first.
+`ads diff` is read-only and pushes nothing. Give it an issue number, a change id or `--text "<description>"`. In a Claude Code session it lists the changed files, then opens the code in the tool git names in `diff.guitool` when that is set, without waiting for it. Else it ends with `Read it in ads inbox: select #13 and press d.` (the change id when you gave no issue number): the inbox opens the code in the ADS viewer, over the list. In a terminal it opens `diff.tool` or `diff.guitool`, else the ADS viewer in place. When you send its output to a pipe or a file, it lists the changed files and says how to read the code. A diff tool that you set in git always comes first.
 
-The ADS viewer shows a file tree on the left and the code of every file on the right, with line numbers and the changed words marked. Long lines wrap, and a wide window shows the old and the new code side by side. Its title bar names the repository, the title of the change and its issue number, then the change id, so you can tell several viewer windows apart. In a narrow window the names are cut or left out. You approve in the session, not in the viewer.
+The ADS viewer shows a file tree on the left and the code of every file on the right, with line numbers and the changed words marked. Long lines wrap, and a wide window shows the old and the new code side by side. Its title bar names the repository, the title of the change and its issue number, then the change id, so you can tell several viewers apart. In a narrow window the names are cut or left out. You approve in the session or in `ads inbox`, not in the viewer that `ads diff` opens.
 
 <div class="table-wrap">
 

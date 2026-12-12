@@ -45,9 +45,8 @@ sources:
   - internal/onboard/commitkey.go
   - internal/sign/commitkey.go
   - internal/cli/sessionsign.go
-  - scripts/build-approve.sh
-syncedFrom: 93f6f02d6c7e64862648daa7a73b1e389ce994d1
-verified: 2026-12-10
+syncedFrom: 2633dce2645f13792f719b3fdc5d48c927b1dddd
+verified: 2026-12-12
 ---
 
 This page answers: what do I need, how do I install `ads`, what does the setup ask, and what does my first change look like? You run the install and the setup once, in a terminal. After that you work by talking to Claude Code.
@@ -70,7 +69,7 @@ git clone https://github.com/sondalab-ai/agentic-dev-system.git && cd agentic-de
 make install
 ```
 
-If the Go bin directory is not on your `PATH`, the installer asks before it adds it to your shell file. On macOS and Linux it also tries to build the approval window, `ads-approve`, next to `ads`, so you can approve with a button ([Approvals, undo, pause and stop](/ads/docs/approvals-and-undo/#approve-with-a-button)). It needs a C compiler. When the build fails, you approve by typing `ok <code>`, and `make approve-window` shows why. Then check the install.
+If the Go bin directory is not on your `PATH`, the installer asks before it adds it to your shell file. When an older install left the approval window `ads-approve` next to `ads`, it deletes it and says `install: removed the old approval window (ads-approve)`: you approve by typing `ok <code>`, or in `ads inbox` ([Approvals, undo, pause and stop](/ads/docs/approvals-and-undo/#approve-in-the-dashboard)). Then check the install.
 
 **You see**
 
@@ -229,6 +228,6 @@ make uninstall                      # this machine
 make uninstall ARGS="--repo <dir>"  # this machine and one repository
 ```
 
-The script lists what it removes and asks once. On this machine it removes the `ads` binary and its `PATH` line, the approval window `ads-approve` and its queue of waiting requests, the skill, the `ads.*` settings of your global git config, the ADS entries of the Claude Code hooks, every sweep schedule on macOS, and the team key on GitHub. On Linux, `ads sweep schedule` wrote no file: remove the line that runs `sweep --scheduled` from your crontab yourself. With `--repo`, it also removes the ADS git hooks and settings of that repository, and puts back the hooks that ADS kept in `<name>.d/` or saved as `<name>.pre-ads`. Clean each repository where you ran `ads init`: without the `ads` binary, its hooks block commits and pushes. On macOS, when `HOME` is not the home of your account, the script still removes the files under that `HOME` but stops no launchd job, and says why.
+The script lists what it removes and asks once. On this machine it removes the `ads` binary and its `PATH` line, an old approval window `ads-approve`, the queue of waiting requests, the skill, the `ads.*` settings of your global git config, the ADS entries of the Claude Code hooks, every sweep schedule on macOS, and the team key on GitHub. On Linux, `ads sweep schedule` wrote no file: remove the line that runs `sweep --scheduled` from your crontab yourself. With `--repo`, it also removes the ADS git hooks and settings of that repository, and puts back the hooks that ADS kept in `<name>.d/` or saved as `<name>.pre-ads`. Clean each repository where you ran `ads init`: without the `ads` binary, its hooks block commits and pushes. On macOS, when `HOME` is not the home of your account, the script still removes the files under that `HOME` but stops no launchd job, and says why.
 
 It never removes `.ads/` on the trunk, the GitHub rulesets, your own signing key on GitHub, or your SSH keys. It prints the commands for those.

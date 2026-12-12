@@ -7,7 +7,7 @@ sources:
   - docs/guides/setup.md
   - internal/config/config.go
   - internal/cli/diff.go
-  - internal/cli/diffwindow.go
+  - internal/cli/diffinput.go
   - internal/flow/github.go
   - internal/flow/run.go
   - internal/flow/integrate.go
@@ -52,8 +52,8 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: 93f6f02d6c7e64862648daa7a73b1e389ce994d1
-verified: 2026-12-10
+syncedFrom: 2633dce2645f13792f719b3fdc5d48c927b1dddd
+verified: 2026-12-12
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
@@ -80,7 +80,7 @@ Agents cannot lower the risk below the path rules. The risk decides who signs th
 
 The team key signs only once `ads init` has set up the team key and listed it as trusted in `.ads/allowed_signers`. Until then `ads work` does not start, so no change runs or lands.
 
-A report that starts with `Ready for sign-off` waits for you. Its `Sign-off` line says `read the code with ads diff 13, then approve` (the issue number, or the change id when there is no issue). Claude Code runs `ads diff 13` for you, then asks for your approval in the same turn. `ads diff` is read-only and pushes nothing. In a Claude Code session it lists the changed files, then opens the code: in the tool git names in `diff.guitool` when that is set, else in the ADS viewer in a new Terminal window (Ghostty when the session runs in Ghostty). In a terminal it opens `diff.tool` or `diff.guitool`, else the ADS viewer in place.
+A report that starts with `Ready for sign-off` waits for you. Its `Sign-off` line says `read the code with ads diff 13, then approve` (the issue number, or the change id when there is no issue). Claude Code runs `ads diff 13` for you, then asks for your approval in the same turn. `ads diff` is read-only and pushes nothing. In a Claude Code session it lists the changed files, then opens the code in the tool git names in `diff.guitool` when that is set. Else it says `Read it in ads inbox: select #13 and press d.`: `ads inbox` shows the code over its list, and a sign-off approval there shows `Approve` under the code ([Approve in the dashboard](/ads/docs/approvals-and-undo/#approve-in-the-dashboard)). In a terminal it opens `diff.tool` or `diff.guitool`, else the ADS viewer in place.
 
 After your `ok <code>`, the change is signed with your key. If the change moved in the meantime, the sign-off stops and the team gives a new report.
 
@@ -140,9 +140,11 @@ The test author writes new test files that carry the change tag in their name, f
 
 The test author can also write the files that `checks.test_support_paths` names, for example Go `testdata/` snapshot files that a test compares against. These files are frozen with the tests, so the implementer cannot change them, and they need no change tag. They are not given to the test runner, and they count toward the scope and size limits like any other new file. A `bug` or `feature` change still needs at least one test file: support files alone fail with `test author wrote no tests`. A new support file that can change how the existing tests run makes the change at least `high`, so it waits for your sign-off. That covers `conftest.py`, a `__mocks__` file, a Jest or Vitest config or setup file, any Python or JavaScript file, and any support file outside a `testdata` folder.
 
-A golden snapshot is the exception: a file below a `testdata/golden/` folder. The implementer may regenerate one, a frozen one or one that already exists on the trunk, for example after it changes a prompt that a snapshot records. Adding, deleting or linking a snapshot is still refused. A change that changes a snapshot is at least `high`, so it waits for your sign-off. The risk reason names the file, for example `snapshot update: internal/stage/testdata/golden/implementer.prompt.md`.
+A golden snapshot is the exception: a file below a `testdata/golden/` folder that is not runner code or a runner file. Any Python or JavaScript file, a `conftest.py`, a Jest or Vitest config or setup file and a `__mocks__` file keep the frozen check there too, because a test runner loads them. The implementer may regenerate one, a frozen one or one that already exists on the trunk, for example after it changes a prompt that a snapshot records. Adding, deleting or linking a snapshot is still refused. A change that changes a snapshot is at least `high`, so it waits for your sign-off. The risk reason names the file, for example `snapshot update: internal/stage/testdata/golden/implementer.prompt.md`. The report says `the change updates the golden snapshot internal/stage/testdata/golden/implementer.prompt.md`, and `ads status --json` gives the risk source `snapshot`.
 
 A test file must load in the test runner. A file with a syntax error, or one that imports a module that does not exist, proves nothing about the code. With a plain `vitest run` or `jest` test runner, ADS adds the JSON report of the runner to the frozen run to see this. It refuses such a file before it freezes the tests and asks you, with the file and the error in the question. A test of a `feature` change may import a new module of the change, by a relative path or, with Vitest, through a path alias that stays inside the repository. ADS reads the aliases from `vitest.config.*`, `vite.config.*` and the `compilerOptions.paths` of `tsconfig.json`. Set `checks.oracle: exit` to judge the run by its exit code only. Go tests get the same rule from the compiler. A test of a `feature` change may call new names of the change, but any other compile error refuses the tests, and the question names the first compiler errors, each after its file name, line and column, for example `frozen tests do not compile on base: x_cdr0001_test.go:6:14: undefined: x (+2 more)`. When the frozen tests stop compiling later, the implementer gets each compile error with its position at the end of the check output.
+
+`checks.test_file_checks` names checks, for example `[lint]`, that also judge the files of the test author before ADS freezes the tests. Each name must be a command of `checks.commands`. When such a check fails with a finding in a test file, ADS refuses the tests and asks you: `A check fails on the tests: "..."`, with the check and its lines. A finding in any other file stays for the implementer. For a `feature` change, a type error on a name that the change adds is not counted.
 
 Before it freezes the tests of a `bug` or `feature` change, ADS runs them on the base, without the change, and they must fail there. For a `feature` change in Go, ADS looks at each test function: a new test may not pass on the base, and at least one new or changed test must fail. An old test may pass, also when the test author changed it, for example to add a new item to a test that lists every item. The sign-off question then lists each changed old test that passed, under `Changed old tests that pass on the base too (check they were not weakened):`, so you can check that the change did not make it weaker.
 
