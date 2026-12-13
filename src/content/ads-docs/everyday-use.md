@@ -16,6 +16,7 @@ sources:
   - internal/inbox/approvals_view.go
   - internal/inbox/overlay.go
   - internal/flow/inbox.go
+  - internal/flow/options.go
   - internal/flow/session.go
   - internal/cli/work.go
   - internal/cli/trust.go
@@ -54,7 +55,7 @@ sources:
   - internal/inbox/room_timeline.go
   - internal/inbox/room_view.go
   - internal/flow/live.go
-syncedFrom: 110a67366cf813c0190e92a6b6b0051336841b9e
+syncedFrom: 17864ee4025381e5905479525d589947836eaf31
 verified: 2026-12-13
 ---
 
@@ -272,7 +273,7 @@ ads inbox
 ↑↓ move · ←→ pane · enter open · w work · 2 · tab sessions · ? help · q quit
 ```
 
-**What happens.** The inbox lists every ADS repository used on this machine. A repository joins the list the first time an ADS command runs in it, and a deleted one leaves it. The header shows the repository and the trunk, or the number of repositories when there are several, and the same summary line as `ads status`, for example `6 need you · 2 ready · 2 blocked · 1 plan · 1 question · 1 older`. The left pane lists the groups of [What's waiting](#whats-waiting), most urgent first, each with its count, under an `APPROVALS` group when a Claude Code session waits for your approval ([Approve in the dashboard](/ads/docs/approvals-and-undo/#approve-in-the-dashboard)). The right pane lists the items of the selected group, oldest first, and below them the selected item with its repository folder and the keys that act on it. When the pane has room, one line under the keys says in plain words what each key does, for example `a  answer: type your decision in your own words; ads sends it to the team and the work goes on`; with no room, one line says that `?` shows them. A stuck item offers `a` (a new try: you say what to change, and ads starts a fresh try from the trunk), `d` and `x`. An item whose landing stopped offers only `d`, with a line that tells you to run `ads resume` in a terminal while no other ads command runs. With several repositories, each row also names its repository. Every action runs in the repository of its row. A repository that cannot be read shows its own error line, and the others stay on screen. `←` and `→` (or `h` and `l`) switch between the panes, and `↑` and `↓` (or `j` and `k`) move in the pane you are in. The mouse works too: a click selects a group or a row, a click on a button acts, and the wheel moves the selection. The list reloads by itself every 30 seconds. The inbox needs a terminal of at least 80×24: below that it shows only `The terminal is too small: ads inbox needs 80×24.`, and only `q` acts. When nothing waits, the screen says `Nothing needs you · ads work --queue finds new work`.
+**What happens.** The inbox lists every ADS repository used on this machine. A repository joins the list the first time an ADS command runs in it, and a deleted one leaves it. The header shows the repository and the trunk, or the number of repositories when there are several, and the same summary line as `ads status`, for example `6 need you · 2 ready · 2 blocked · 1 plan · 1 question · 1 older`. The left pane lists the groups of [What's waiting](#whats-waiting), most urgent first, each with its count, under an `APPROVALS` group when a Claude Code session waits for your approval ([Approve in the dashboard](/ads/docs/approvals-and-undo/#approve-in-the-dashboard)). The right pane lists the items of the selected group, oldest first, and below them the selected item with its repository folder and the keys that act on it. When the pane has room, one line under the keys says in plain words what each key does, for example `a  answer: pick an option or type your own answer; ads sends it to the team and the work goes on`; with no room, one line says that `?` shows them. A stuck item offers `a` (a new try: you say what to change, and ads starts a fresh try from the trunk), `d` and `x`. An item whose landing stopped offers only `d`, with a line that tells you to run `ads resume` in a terminal while no other ads command runs. With several repositories, each row also names its repository. Every action runs in the repository of its row. A repository that cannot be read shows its own error line, and the others stay on screen. `←` and `→` (or `h` and `l`) switch between the panes, and `↑` and `↓` (or `j` and `k`) move in the pane you are in. The mouse works too: a click selects a group or a row, a click on a button acts, and the wheel moves the selection. The list reloads by itself every 30 seconds. The inbox needs a terminal of at least 80×24: below that it shows only `The terminal is too small: ads inbox needs 80×24.`, and only `q` acts. When nothing waits, the screen says `Nothing needs you · ads work --queue finds new work`.
 
 <div class="table-wrap">
 
@@ -280,7 +281,7 @@ ads inbox
 |---|---|
 | `enter` | in the groups pane, goes to the items; on an item, shows the full report or question, laid out at the width of the window |
 | `s` | signs off and lands the change |
-| `a` | answers a question or a budget question; starts a new try of a stuck change; on an approval, approves it |
+| `a` | answers a question or a budget question: pick one of its options or type your own answer ([Answer a question](#answer-a-question-in-the-inbox)); starts a new try of a stuck change; on an approval, approves it |
 | `r` | resumes a paused or stale change |
 | `p` | pauses the change |
 | `x` | stops the change; on a question that has no change, drops the question; on an approval, hides it here only |
@@ -294,6 +295,41 @@ ads inbox
 </div>
 
 A sign-off or a stop first shows the full report. Scroll to its end, then press `y` to confirm or `n` to cancel. You type no `ok <code>`. Each action runs its ADS command in the background: the inbox stays on screen, the row of the item shows that it runs, and a toast reports the result. A second action on the same item waits for the first to end. Quitting the inbox, Ctrl+C or closing the terminal does not stop a command that runs, and the footer says so. The inbox does not run in a Claude Code session. With `SONDALAB_ACCESSIBLE=1` or `ACCESSIBLE` set, `ads inbox` prints the `ads status` text instead of the full screen.
+
+### Answer a question in the inbox
+
+`a` on a question lists its options under the question, numbered, with a last entry `type my own answer`, for example:
+
+```text
+› 1. spend one more budget (recommended)
+  2. stop
+  3. type my own answer
+```
+
+The recommended option is marked `(recommended)` and selected. When the question recommends none, nothing is selected, and `enter` says `Pick an option first: ↑↓ or its number.` The selected option is shown in full, so what you see is what is sent.
+
+<div class="table-wrap">
+
+| Key | What it does |
+|---|---|
+| `↑` `↓` (or `j` `k`) | moves the selection |
+| `1` to `9` | selects that entry; `enter` then acts on it |
+| `enter` | acts on the selected entry |
+| `pgup`, `pgdn` or `space` | scrolls the question |
+| `esc` | closes the answer screen and sends nothing |
+
+</div>
+
+What `enter` does depends on the option:
+
+- An option that asks for your words opens a text line, and what you type is the answer: `say how to fix it`, `say how to fix it within the request`, `say how to write the tests`, `say how the tests must change`, `say what the tests must check`, `explain why the finding is wrong`, and `fix the environment, then retry`, where you say what you fixed. `rewrite the tests` asks for your words too when a frozen test cannot load or a test edit was refused; on a tests conflict it is sent as written. The text line names the option, for example `say how to fix it: type your answer`, and `esc` goes back to the options.
+- `stop` opens the same stop confirm as `x`. On the docs-type question, where no change exists yet, `stop` is sent as the answer and drops the question.
+- Any other option is sent exactly as written: `approve` on a plan, `spend one more budget`, `chore`, `keep docs (high risk)`, `close as already done`, `keep it open`, and the options the assessor wrote. It is sent only once the end of the question was on screen; before that, `enter` says `Read to the end first: pgdn or space scrolls down.`
+- `type my own answer` opens the text line, and `enter` sends what you type.
+
+A question with no options shows only the text line, as before.
+
+Right before it sends an answer, the inbox checks it against the question on screen: it reads the question again, and when it changed, nothing is sent and the footer says `the question changed since you read it: nothing was sent, open it again and answer the new question`. A short gap remains between that check and the start of `ads work --answer`, in which a new question could still take the answer. While the question is still being read, `enter` says `The question is still being read: try again.` A question that the inbox could not read cannot be answered there: it says `This question cannot be answered here: the inbox could not read it. Read it with ads status in a terminal and answer it there.`
 
 A question that you drop with `x` or `D` leaves its issue open on GitHub. The issue stays out of the queue until its title or body changes or you answer the question. `D` first asks `? Drop the 2 older questions? The issues stay open on GitHub. [y/N]`, then drops them one at a time. A question that fails to drop stays in the list, with the error below it. A question that ADS cannot drop, because it no longer knows its issue or text, is skipped and counted.
 
