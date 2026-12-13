@@ -54,8 +54,8 @@ sources:
   - internal/inbox/room_timeline.go
   - internal/inbox/room_view.go
   - internal/flow/live.go
-syncedFrom: a484355c6490b627533e5c2dd0c3eef5321fd237
-verified: 2026-12-12
+syncedFrom: 110a67366cf813c0190e92a6b6b0051336841b9e
+verified: 2026-12-13
 ---
 
 This page answers: what do I say to Claude Code for the common jobs, and what comes back? After setup you never type an `ads` command yourself. Claude Code runs `ads` for you and shows its output as it is. Each recipe below starts with what it gets you.
@@ -99,7 +99,7 @@ Waiting for you: #12 ApplyFee truncates
 Blocked      Round half up or half even?
 Options      1. half up  2. half even  3. keep truncating
 Recommended  half up
-Answer       say what to do, for example "half up"
+Answer       say what to do in your own words, for example by repeating an option
 ```
 
 **What happens.** Claude Code runs `ads work 12` in the background. When the request is clear, the team writes the tests (none for a docs change), makes the change and reviews it, and you get a report that starts with `Landed`, `Ready for sign-off` or `Waiting for you`. A feature change, or another change with open design choices, first stops at its plan ([Approve a feature plan](/ads/docs/everyday-use/#approve-a-feature-plan)). Here it asks first. Answer in your own words, for example "half up": the team goes on from where it stopped. A plain description works as well as an issue number, for example "add a cover target to the Makefile".
@@ -127,7 +127,7 @@ Waiting for you: #13 Add a cover target to the Makefile
 Blocked      Approve this feature plan, or answer with what to change.
 Options      1. approve  2. stop
 Recommended  approve
-Answer       say what to do, for example "approve"
+Answer       say what to do in your own words, for example by repeating an option
 Plan
   Approach   Add a cover target that runs go test with a cover profile.
   Choice     Where the profile goes: cover.out in the root
@@ -229,7 +229,7 @@ Recent:
 | Group | What is in it |
 |---|---|
 | `READY TO LAND` | changes that wait for your sign-off |
-| `BLOCKED` | changes that need one more budget, or that stopped on the tests, the environment, no progress or tests that contradict each other |
+| `BLOCKED` | changes that need one more budget, or that stopped on the tests, the environment, no progress or tests that contradict each other; a stuck change, whose last try failed while no try is open; and a change whose landing stopped in the middle |
 | `PLANS TO APPROVE` | plans of a change that has not started yet |
 | `QUESTIONS` | every other question |
 | `RUNNING` | paused changes, and running changes with no new step for 12 hours or more |
@@ -237,7 +237,7 @@ Recent:
 
 </div>
 
-The most urgent decision comes first, in full, as `ads work` prints it: the question with its options, the sign-off report, or the paused report. Within a group, the one that has waited longest comes first. A budget question also shows the size of one more budget on an `Extra` line. Then comes the summary line, with the count of each group: `need you` counts every group but the older one. Every other decision follows on one line, under the heading of its group. The older questions are only counted, never listed: `D` in the [inbox](#use-the-inbox-in-a-terminal) drops them, and their issues stay open on GitHub. A question counts as older from 7 days after it was first asked; an answer or a new question starts the count again. A change never becomes older. Claude Code takes up to 4 decisions together, in the order the list shows them, and never the older ones unless you ask. It first shows the full text of each one, then asks them in one round of questions. It runs your answers in the background side by side, at most 3 at once, with one follower for all of them. For waiting plans it first gets up to 4 plan texts the same way, then asks about them together. Approvals still come one at a time, each with its own `ok <code>`. When ADS closed issues as already done, a line under the summary names them, for example `↷ Closed 1 issue as already done: #9`. It stays until you dismiss it with `c` in the inbox, and it also shows under `Nothing is waiting for you.` Before a second budget question for the same change, Claude Code reads the report of the change and tells you why the rounds did not finish. When nothing waits, the first line is `Nothing is waiting for you.` When learned notes wait for your ok, the first line is `2 learned notes wait for your ok. Say "show waiting notes".` instead. After the list, a line counts the commits on the trunk that ADS did not make since its last change, for example `2 hand commits on main since the last ads change.` Commits merged on GitHub count too. A note commit from `ads note land` does not count, and it does not reset the count ([Team notes](/ads/docs/team-notes/#land-notes-without-a-review)). A line can also say that team notes changed in MxM or that a reviewer flagged a team note ([Team notes](/ads/docs/team-notes/)). Ask "what happened on #12?" for the report of one change (`ads status 12`). When the Claude Code hook that records approvals is missing, the output says `approvals do not work here: run ads init in a terminal`.
+The most urgent decision comes first, in full, as `ads work` prints it: the question with its options, the sign-off report, or the paused report. Within a group, the one that has waited longest comes first. A budget question also shows the size of one more budget on an `Extra` line. A question is shown whole: its text and its recommendation wrap at words and are never cut with `…`. A stuck change shows a line such as `stuck: the last try failed because an agent's output did not match its schema, and no new try runs`; answer it to start a new try, or stop it. A change whose landing stopped in the middle is not offered as stale: its line says to run `ads resume` in a terminal while no other ads command runs, then to run `ads work` on it again. Then comes the summary line, with the count of each group: `need you` counts every group but the older one. Every other decision follows on one line, under the heading of its group. The older questions are only counted, never listed: `D` in the [inbox](#use-the-inbox-in-a-terminal) drops them, and their issues stay open on GitHub. A question counts as older from 7 days after it was first asked; an answer or a new question starts the count again. A change never becomes older. Claude Code takes up to 4 decisions together, in the order the list shows them, and never the older ones unless you ask. It first shows the full text of each one, then asks them in one round of questions. It runs your answers in the background side by side, at most 3 at once, with one follower for all of them. For waiting plans it first gets up to 4 plan texts the same way, then asks about them together. Approvals still come one at a time, each with its own `ok <code>`. When ADS closed issues as already done, a line under the summary names them, for example `↷ Closed 1 issue as already done: #9`. It stays until you dismiss it with `c` in the inbox, and it also shows under `Nothing is waiting for you.` Before a second budget question for the same change, Claude Code reads the report of the change and tells you why the rounds did not finish. When nothing waits, the first line is `Nothing is waiting for you.` When learned notes wait for your ok, the first line is `2 learned notes wait for your ok. Say "show waiting notes".` instead. After the list, a line counts the commits on the trunk that ADS did not make since its last change, for example `2 hand commits on main since the last ads change.` Commits merged on GitHub count too. A note commit from `ads note land` does not count, and it does not reset the count ([Team notes](/ads/docs/team-notes/#land-notes-without-a-review)). A line can also say that team notes changed in MxM or that a reviewer flagged a team note ([Team notes](/ads/docs/team-notes/)). Ask "what happened on #12?" for the report of one change (`ads status 12`). When the Claude Code hook that records approvals is missing, the output says `approvals do not work here: run ads init in a terminal`.
 
 ## Use the inbox in a terminal
 
@@ -272,15 +272,15 @@ ads inbox
 ↑↓ move · ←→ pane · enter open · w work · 2 · tab sessions · ? help · q quit
 ```
 
-**What happens.** The inbox lists every ADS repository used on this machine. A repository joins the list the first time an ADS command runs in it, and a deleted one leaves it. The header shows the repository and the trunk, or the number of repositories when there are several, and the same summary line as `ads status`, for example `6 need you · 2 ready · 2 blocked · 1 plan · 1 question · 1 older`. The left pane lists the groups of [What's waiting](#whats-waiting), most urgent first, each with its count, under an `APPROVALS` group when a Claude Code session waits for your approval ([Approve in the dashboard](/ads/docs/approvals-and-undo/#approve-in-the-dashboard)). The right pane lists the items of the selected group, oldest first, and below them the selected item with its repository folder and the keys that act on it. With several repositories, each row also names its repository. Every action runs in the repository of its row. A repository that cannot be read shows its own error line, and the others stay on screen. `←` and `→` (or `h` and `l`) switch between the panes, and `↑` and `↓` (or `j` and `k`) move in the pane you are in. The mouse works too: a click selects a group or a row, a click on a button acts, and the wheel moves the selection. The list reloads by itself every 30 seconds. The inbox needs a terminal of at least 80×24: below that it shows only `The terminal is too small: ads inbox needs 80×24.`, and only `q` acts. When nothing waits, the screen says `Nothing needs you · ads work --queue finds new work`.
+**What happens.** The inbox lists every ADS repository used on this machine. A repository joins the list the first time an ADS command runs in it, and a deleted one leaves it. The header shows the repository and the trunk, or the number of repositories when there are several, and the same summary line as `ads status`, for example `6 need you · 2 ready · 2 blocked · 1 plan · 1 question · 1 older`. The left pane lists the groups of [What's waiting](#whats-waiting), most urgent first, each with its count, under an `APPROVALS` group when a Claude Code session waits for your approval ([Approve in the dashboard](/ads/docs/approvals-and-undo/#approve-in-the-dashboard)). The right pane lists the items of the selected group, oldest first, and below them the selected item with its repository folder and the keys that act on it. When the pane has room, one line under the keys says in plain words what each key does, for example `a  answer: type your decision in your own words; ads sends it to the team and the work goes on`; with no room, one line says that `?` shows them. A stuck item offers `a` (a new try: you say what to change, and ads starts a fresh try from the trunk), `d` and `x`. An item whose landing stopped offers only `d`, with a line that tells you to run `ads resume` in a terminal while no other ads command runs. With several repositories, each row also names its repository. Every action runs in the repository of its row. A repository that cannot be read shows its own error line, and the others stay on screen. `←` and `→` (or `h` and `l`) switch between the panes, and `↑` and `↓` (or `j` and `k`) move in the pane you are in. The mouse works too: a click selects a group or a row, a click on a button acts, and the wheel moves the selection. The list reloads by itself every 30 seconds. The inbox needs a terminal of at least 80×24: below that it shows only `The terminal is too small: ads inbox needs 80×24.`, and only `q` acts. When nothing waits, the screen says `Nothing needs you · ads work --queue finds new work`.
 
 <div class="table-wrap">
 
 | Key | What it does |
 |---|---|
-| `enter` | in the groups pane, goes to the items; on an item, shows the full report or question |
+| `enter` | in the groups pane, goes to the items; on an item, shows the full report or question, laid out at the width of the window |
 | `s` | signs off and lands the change |
-| `a` | answers a question or a budget question; on an approval, approves it |
+| `a` | answers a question or a budget question; starts a new try of a stuck change; on an approval, approves it |
 | `r` | resumes a paused or stale change |
 | `p` | pauses the change |
 | `x` | stops the change; on a question that has no change, drops the question; on an approval, hides it here only |
@@ -348,7 +348,7 @@ You see what each change at work does right now, stage by stage, and you can pau
 
 Changes that wait for you come first, then the running ones, then the paused, the quiet and the stale ones, each oldest first. A lane changes its fourth line when the change is not running:
 
-- **It waits for you:** it lies on a faint amber ground, its amber left bar pulses gently, and the line says `WAITS FOR YOU · sign-off`, or `question` or `budget`. `enter` on it closes the control room and selects its task in the list.
+- **It waits for you:** it lies on a faint amber ground, its amber left bar pulses gently, and the line says `WAITS FOR YOU · sign-off`, or `question`, `budget`, `stuck` (the last try failed and no try is open) or `landing stopped` (the landing stopped in the middle). `enter` on it closes the control room and selects its task in the list.
 - **Paused:** `Paused · p to resume`.
 - **Quiet:** no new step for 15 minutes: `quiet for 22 min`, or in hours after an hour. The lane stops moving.
 - **Stale:** no new step for 12 hours: `stale · nothing has run for 13 h`, in amber.
@@ -365,7 +365,7 @@ A running lane moves: comets run along the track out of the running stage, and a
 
 `↑` and `↓` scroll the timeline, and `esc` closes it.
 
-`p` pauses the selected change, or resumes it when it is paused or stale, and `x` stops it. A confirm opens first, for example `Pause #412? It stops after the current step.`, `Resume #412?` or `Stop #412? The pull request closes and the work is dropped.` Only `y` runs it; `n` or `esc` cancels. The action runs in the background, as in the list, and a toast reports the result. The confirm closes by itself, and nothing runs, when its change leaves the control room or changes while it is open. A lane whose log does not verify shows only `a change whose log does not verify`. It offers no `p` and no `x`, and neither does a lane whose issue or description ADS no longer knows.
+`p` pauses the selected change only while a try is open, or resumes it when it is paused or stale; it is not offered on a stuck change, a stopped landing or a change with no open try. `x` stops it, but not a stopped landing, which waits for `ads resume`. A confirm opens first, for example `Pause #412? It stops after the current step.`, `Resume #412?` or `Stop #412? The pull request closes and the work is dropped.` Only `y` runs it; `n` or `esc` cancels. The action runs in the background, as in the list, and a toast reports the result. The confirm closes by itself, and nothing runs, when its change leaves the control room or changes while it is open. A lane whose log does not verify shows only `a change whose log does not verify`. It offers no `p` and no `x`, and neither does a lane whose issue or description ADS no longer knows.
 
 <div class="table-wrap">
 
@@ -373,15 +373,15 @@ A running lane moves: comets run along the track out of the running stage, and a
 |---|---|
 | `↑` `↓` (or `j` `k`) | moves between the lanes; with the timeline open, scrolls it |
 | `enter` | opens the timeline of a lane at work; on a lane that waits for you, goes to its task in the list |
-| `p` | pauses the change, or resumes it when it is paused or stale |
-| `x` | stops the change |
+| `p` | pauses the change while a try is open, or resumes it when it is paused or stale |
+| `x` | stops the change, but not a stopped landing |
 | `esc` | closes the timeline, or else goes back to the list |
 | `w` | goes back to the list |
 | `q` | quits the inbox |
 
 </div>
 
-The mouse wheel moves between the lanes, or scrolls the timeline. Back in the list, the selection stays, and the next `w` opens the control room as you left it. The control room reads every repository every 2 seconds while it shows, and nothing while it is hidden. It says `Reading…` until it has read your repositories. A repository that cannot be read shows one dim line with its error, its lanes stay dimmed with their last data, and `p` and `x` refuse them until the next read. When every repository was read and no change is open, it says `Nothing is running.`
+The mouse wheel moves between the lanes, or scrolls the timeline. Back in the list, the selection stays, and the next `w` opens the control room as you left it. The control room reads every repository every 2 seconds while it shows, and nothing while it is hidden. A read of one repository waits up to 60 seconds, so a busy machine does not freeze the room as quickly. It says `Reading…` until it has read your repositories. A repository that cannot be read shows one dim line with its error, its lanes stay dimmed with their last data, and `p` and `x` refuse them until the next read. When every repository was read and no change is open, it says `Nothing is running.`
 
 ## One more round
 

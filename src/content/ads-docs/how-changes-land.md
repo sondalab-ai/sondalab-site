@@ -53,8 +53,8 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: a484355c6490b627533e5c2dd0c3eef5321fd237
-verified: 2026-12-12
+syncedFrom: 110a67366cf813c0190e92a6b6b0051336841b9e
+verified: 2026-12-13
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
@@ -130,7 +130,7 @@ Waiting for you: #12 ApplyFee truncates instead of rounding
 Blocked      The check "test" could not run; the output says: "No test files found, …
 Options      1. stop  2. fix the environment, then retry
 Recommended  fix the environment, then retry
-Answer       say what to do, for example "fix the environment, then retry"
+Answer       say what to do in your own words, for example by repeating an option
 ```
 
 Fix the environment, then answer `fix the environment, then retry`: ADS runs the checks again on the same code, with no new round and no budget spent. To give up, stop the change.
@@ -157,7 +157,7 @@ Blocked      The tests were refused: "frozen test passes on base: TestApplyFeeHa
 Sent back    ads sent the tests back to the test author once before this question
 Options      1. say how to write the tests  2. stop
 Recommended  say how to write the tests
-Answer       say what to do, for example "say how to write the tests"
+Answer       say what to do in your own words, for example by repeating an option
 ```
 
 When a frozen test file cannot load later, ADS runs it again on the frozen tests without the change. If it loads there, the change broke it, and the implementer gets another round. If it fails there too, no round of the implementer can fix it. ADS then calls the test author back in the same try to fix the file so that it loads, with the same tests (see below). There is no question. ADS asks only for a `docs` change or an undo, which have no test author, when the test author kept the file and it still cannot load, or when the try has used all its test repairs:
@@ -167,7 +167,7 @@ Waiting for you: #11 Share link escapes HTML
 Blocked      Could not load the frozen test "apps/api/src/share.cdr0004.test.ts": "Transform failed…
 Options      1. rewrite the tests  2. stop
 Recommended  rewrite the tests
-Answer       say what to do, for example "rewrite the tests"
+Answer       say what to do in your own words, for example by repeating an option
 ```
 
 Answer with how the tests must be written. ADS ends this try and starts a fresh one: a new test author gets your answer and the error, and its tests are frozen again. A frozen test is never edited.
@@ -199,7 +199,7 @@ Waiting for you: #12 ads init creates missing labels
 Blocked      The implementer asked again to change the tests "internal/onboard/wizard_test.go" that the test author kept: "…". Another round will not help.
 Options      1. say how to fix it  2. stop
 Recommended  stop
-Answer       say what to do, for example "stop"
+Answer       say what to do in your own words, for example by repeating an option
 ```
 
 To try again, answer `say how to fix it` with what the implementer must do differently.
@@ -213,7 +213,7 @@ Waiting for you: #16 Document the label setup
 Blocked      The test path check refused the commit: the fix changed test files, but the tests are frozen: "internal/onboard/wizard_test.go"…
 Options      1. rewrite the tests  2. stop
 Recommended  rewrite the tests
-Answer       say what to do, for example "rewrite the tests"
+Answer       say what to do in your own words, for example by repeating an option
 ```
 
 Answer with how the tests must change. ADS ends this try and starts a fresh one: a new test author gets your answer, the refused test files and the output of the checks that failed.
@@ -271,7 +271,7 @@ Waiting for you: #14 Fix the comment of MONOREPO_ROOT
 Blocked      The request is typed docs, but its scope holds files that are not docs: scripts/…
 Options      1. chore  2. keep docs (high risk)  3. stop
 Recommended  chore
-Answer       say what to do, for example "chore"
+Answer       say what to do in your own words, for example by repeating an option
 ```
 
 - `chore`: the change gets the risk that the rules give its diff, and its normal tests.
@@ -291,7 +291,7 @@ Waiting for you: #298 Move the docs pages
 Blocked      The work belongs to the site repository. What now?
 Options      1. Drop it: no change in this repository  2. Make a change here anyway
 Recommended  Drop it: no change in this repository
-Answer       say what to do, for example "Drop it: no change in this repository"
+Answer       say what to do in your own words, for example by repeating an option
 ```
 
 The assessor can mark one option as the one that drops the request. An answer that is exactly that option, in any letter case, ends the request at once: no change exists yet, so nothing is lost and no approval is needed. The issue then stays out of the queue until you change its title or body, or answer the question again. Any other answer goes back to the assessor. When the options do not fit on one line, each option starts on its own line, so no option is cut short.
@@ -339,7 +339,7 @@ Waiting for you: #20 Export a report as CSV
 Blocked      Approve this feature plan, or answer with what to change.
 Options      1. approve  2. stop
 Recommended  approve
-Answer       say what to do, for example "approve"
+Answer       say what to do in your own words, for example by repeating an option
 Plan
   Approach   Add a CSV writer next to the PDF export and a button that calls it.
   Choice     Where the writer lives: src/export/
@@ -367,7 +367,7 @@ Waiting for you: #12 ApplyFee truncates instead of rounding
 Blocked      The final review found a problem again: "…".
 Options      1. say how to fix it  2. explain why the finding is wrong  3. stop
 Recommended  say how to fix it
-Answer       say what to do, for example "say how to fix it"
+Answer       say what to do in your own words, for example by repeating an option
 ```
 
 ## Follow-ups
@@ -429,7 +429,7 @@ Waiting for you: #12 ApplyFee truncates instead of rounding
 Blocked      The last two rounds made the same change and the check "test" failed the same way: …
 Options      1. say how to fix it  2. stop
 Recommended  stop
-Answer       say what to do, for example "stop"
+Answer       say what to do in your own words, for example by repeating an option
 ```
 
 When the frozen tests are among the checks that still fail, ADS first calls the test author for a test repair, with no question ([Tests of a change](#tests-of-a-change)). It asks only for a `docs` change or an undo, when the test author kept the same tests before, or when the try has used its 3 test repairs. When ADS knows the cause, the question names it, for example a check that fails on the base too at a risk that does not accept that. To try again, answer `say how to fix it` with what the implementer must do differently. A change in the diff or in any check result never triggers this question, and the count starts again after your answer or a test repair. An automatic budget grant does not start the count again, so two equal rounds stop the change also when ADS granted a budget between them.
@@ -441,7 +441,7 @@ Waiting for you: #12 ApplyFee truncates instead of rounding
 Blocked      The frozen check and check "test" failed in turn for three rounds: the tests may contradict each other. frozen: "…"; test: "…".
 Options      1. say how to fix it  2. rewrite the tests  3. stop
 Recommended  stop
-Answer       say what to do, for example "stop"
+Answer       say what to do in your own words, for example by repeating an option
 ```
 
 Each quote is one failing line from the output of that check. `say how to fix it` tells the implementer what to do differently. `rewrite the tests` ends this try and starts a fresh one: a new test author gets your answer, the question and the output of the checks that failed. Rounds where both checks fail together, or where only one of them fails each time, never trigger this question. As above, the count starts again after your answer or a test repair, and an automatic budget grant does not start it again.
