@@ -22,8 +22,8 @@ sources:
   - internal/flow/status.go
   - internal/flow/triage.go
   - internal/flow/closed.go
-syncedFrom: a484355c6490b627533e5c2dd0c3eef5321fd237
-verified: 2026-12-12
+syncedFrom: 110a67366cf813c0190e92a6b6b0051336841b9e
+verified: 2026-12-13
 ---
 
 This page answers: how can a script, a dashboard or another agent read what ADS does, and how do I change how its output looks? The status API is the same view that `ads status` prints, as JSON, from the command line. There is no server, no port and no new credential.
@@ -81,7 +81,7 @@ ads status --json | jq -r '"\(.summary.need_you) need you"'
 1 need you
 ```
 
-Each entry of `waiting` has `group`: the group that `ads status` and `ads inbox` show it under ([Everyday use](/ads/docs/everyday-use/#whats-waiting)). The values are `ready` (waits for a sign-off), `blocked` (one more budget, the tests, the environment, no progress or tests that contradict each other), `plans` (a plan to approve), `questions` (any other question), `running` (a paused change) and `older` (a question with no change and no answer for 7 days or more). `group` is an enum: accept a value you do not know ([Versions](#versions)). Only `waiting` entries have it: `recent`, `running`, `ads status N --json` and the follower leave it out. A change record that does not verify has no `group` and is not counted in `summary`. A question with no change yet has its `group` and is counted.
+Each entry of `waiting` has `group`: the group that `ads status` and `ads inbox` show it under ([Everyday use](/ads/docs/everyday-use/#whats-waiting)). The values are `ready` (waits for a sign-off), `blocked` (one more budget, the tests, the environment, no progress or tests that contradict each other, a stuck change whose last try failed while no try is open, or a change whose landing stopped in the middle; the `current` of a stuck change says it is stuck), `plans` (a plan to approve), `questions` (any other question), `running` (a paused change) and `older` (a question with no change and no answer for 7 days or more). `group` is an enum: accept a value you do not know ([Versions](#versions)). Only `waiting` entries have it: `recent`, `running`, `ads status N --json` and the follower leave it out. A change record that does not verify has no `group` and is not counted in `summary`. A question with no change yet has its `group` and is counted.
 
 The status document always has `summary`, the counts of the summary line of `ads status`: `ready`, `blocked`, `plans`, `questions`, `running` and `older`, each 0 for an empty group, and `need_you`, which counts every group but `older`. `summary.running` counts the paused changes and the running changes with no new step for 12 hours or more. Those quiet changes are in the `running` list, not in `waiting`, so `summary.running` can be larger than the number of `waiting` entries with the group `running`.
 
