@@ -22,7 +22,7 @@ sources:
   - internal/flow/status.go
   - internal/flow/triage.go
   - internal/flow/closed.go
-syncedFrom: 9bee6f667933838c7e1f6e988cc1ca3ae513b79f
+syncedFrom: 5613f76f7f688306147b68ad8c649af1f595c784
 verified: 2026-12-14
 ---
 
@@ -41,7 +41,7 @@ This page answers: how can a script, a dashboard or another agent read what ADS 
 
 </div>
 
-`--json` is read-only. It reads the local log: it does not fetch, moves no ref and takes no lock, so it can run beside a command that writes. A checkout that did not run the change can show old data; run `ads status` first when you need the fetched state. Exit codes stay the same, errors stay on stderr, and stdout holds only JSON.
+`--json` is read-only. It reads the local log: it does not fetch, moves no ref and takes no lock, so it can run beside a command that writes. It reads the cache of valid signature checks that other ads commands keep in `<git-common-dir>/ads/sigcache` (local to the clone) and never writes it, so a log that no other command read since its last events costs one signature check per new event. With the default sandbox driver `none`, a check that an agent wrote runs as your user and could write a valid-looking entry into that file. This is an accepted risk, because the same check could already replace the ads binary. The driver `container` closes it. A checkout that did not run the change can show old data; run `ads status` first when you need the fetched state. Exit codes stay the same, errors stay on stderr, and stdout holds only JSON.
 
 ## What a change waits for
 
