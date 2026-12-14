@@ -54,9 +54,11 @@ sources:
   - internal/inbox/room_motion.go
   - internal/inbox/room_timeline.go
   - internal/inbox/room_view.go
+  - internal/inbox/room_log.go
+  - internal/flow/steplog.go
   - internal/flow/live.go
-syncedFrom: 17864ee4025381e5905479525d589947836eaf31
-verified: 2026-12-13
+syncedFrom: 9bee6f667933838c7e1f6e988cc1ca3ae513b79f
+verified: 2026-12-14
 ---
 
 This page answers: what do I say to Claude Code for the common jobs, and what comes back? After setup you never type an `ads` command yourself. Claude Code runs `ads` for you and shows its output as it is. Each recipe below starts with what it gets you.
@@ -401,6 +403,8 @@ A running lane moves: comets run along the track out of the running stage, and a
 
 `↑` and `↓` scroll the timeline, and `esc` closes it.
 
+`l` on a lane opens its step log full screen: every step of every agent from the change's log, grouped by try and round (`Try 1 · Round 2`), each with its time, who did it, a line in plain words such as `Checks: 1 of 2 passed`, and its details (the plan, each round's summary, the failed checks and the end of their output, each finding with its place). A question shows in amber with who asked, why, the full question and its options, and your answers show as `You answered: …`. The log follows new steps while you are at the bottom, and says `new steps below` when you scrolled up. `↑` `↓` (or `j` `k`), `space`, `g` and `G` scroll it, as does the mouse wheel; `esc` or `l` goes back to the room. It holds only what the log records: the agents' own transcripts are not kept.
+
 `p` pauses the selected change only while a try is open, or resumes it when it is paused or stale; it is not offered on a stuck change, a stopped landing or a change with no open try. `x` stops it, but not a stopped landing, which waits for `ads resume`. A confirm opens first, for example `Pause #412? It stops after the current step.`, `Resume #412?` or `Stop #412? The pull request closes and the work is dropped.` Only `y` runs it; `n` or `esc` cancels. The action runs in the background, as in the list, and a toast reports the result. The confirm closes by itself, and nothing runs, when its change leaves the control room or changes while it is open. A lane whose log does not verify shows only `a change whose log does not verify`. It offers no `p` and no `x`, and neither does a lane whose issue or description ADS no longer knows.
 
 <div class="table-wrap">
@@ -409,15 +413,16 @@ A running lane moves: comets run along the track out of the running stage, and a
 |---|---|
 | `↑` `↓` (or `j` `k`) | moves between the lanes; with the timeline open, scrolls it |
 | `enter` | opens the timeline of a lane at work; on a lane that waits for you, goes to its task in the list |
+| `l` | opens the step log of the lane full screen |
 | `p` | pauses the change while a try is open, or resumes it when it is paused or stale |
 | `x` | stops the change, but not a stopped landing |
-| `esc` | closes the timeline, or else goes back to the list |
+| `esc` | closes the step log or the timeline, or else goes back to the list |
 | `w` | goes back to the list |
 | `q` | quits the inbox |
 
 </div>
 
-The mouse wheel moves between the lanes, or scrolls the timeline. Back in the list, the selection stays, and the next `w` opens the control room as you left it. The control room reads every repository every 2 seconds while it shows, and nothing while it is hidden. A read of one repository waits up to 60 seconds, so a busy machine does not freeze the room as quickly. It says `Reading…` until it has read your repositories. A repository that cannot be read shows one dim line with its error, its lanes stay dimmed with their last data, and `p` and `x` refuse them until the next read. When every repository was read and no change is open, it says `Nothing is running.`
+The mouse wheel moves between the lanes, or scrolls the timeline or the step log. Back in the list, the selection stays, and the next `w` opens the control room as you left it. The control room reads every repository every 2 seconds while it shows, and nothing while it is hidden. A read of one repository waits up to 60 seconds, so a busy machine does not freeze the room as quickly. It says `Reading…` until it has read your repositories. A repository that cannot be read shows one dim line with its error, its lanes stay dimmed with their last data, and `p` and `x` refuse them until the next read. When every repository was read and no change is open, it says `Nothing is running.`
 
 ## One more round
 
