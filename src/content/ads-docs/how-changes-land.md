@@ -53,8 +53,8 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: 17864ee4025381e5905479525d589947836eaf31
-verified: 2026-12-13
+syncedFrom: 9bee6f667933838c7e1f6e988cc1ca3ae513b79f
+verified: 2026-12-14
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
