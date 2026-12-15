@@ -53,7 +53,7 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: 8465c4fd589615669beb701cc2d941d394bb5abf
+syncedFrom: e9804ed62859c5950d0f335e454f51d8d57759c4
 verified: 2026-12-15
 ---
 
@@ -188,6 +188,8 @@ The test author gets the test files to judge, the reason of the implementer when
 - It changes the tests. ADS checks them with the same rules as the first tests, freezes them again, and the implementer goes on with the new tests.
 - It keeps the tests, with a reason. The implementer reads the reason in its next round and must change the code instead. When the new tests break a rule, ADS keeps the old tests too, and the implementer reads why.
 
+In a `bug` or `feature` change, a new test file and a file of the first frozen tests must still fail on the base after a repair. An existing test file that was not in the first frozen tests may pass on the base, as long as another frozen test still fails there. An example is a list that must name each new field. A repair that deletes a frozen test is refused when no remaining test fails on the base.
+
 The run goes on with no question. The call of the test author counts against the budget of the change. When a repair after two same rounds changes or deletes a frozen test, the change becomes at least `high` risk, so you sign it off: ADS, not the implementer, asked for that test change. The `Risk` line then gives the reason `a no_progress test repair changed frozen tests:` with the test files.
 
 The report shows one `Tests` line for each repair, for example `Tests        changed after the lock: p/n_test.go (new), p/c_test.go (changed) · reason: …`, or `kept after a request: p/k_test.go · reason: …` when the test author kept the tests that the implementer asked for. A repair that ADS started itself and that kept the tests says `kept:`. The report shows at most 2 repairs, then `+N more`. The sign-off question lists every test file changed after the lock ([Approvals, undo, pause and stop](/ads/docs/approvals-and-undo/#the-approval-block)).
@@ -196,15 +198,18 @@ When the implementer asks again for tests that the test author kept, ADS gives i
 
 ```text
 Waiting for you: #12 ads init creates missing labels
-Blocked      The implementer asked again to change the tests "internal/onboard/wizard_test.go" that the test author kept: "…". Another round will not help.
-Options      1. say how to fix it  2. stop
+Blocked      The implementer asked again to change the tests "internal/onboard/wizard_test.go". The test author wants to keep them: "…".
+Proposed     Expect the new label text in TestWizardLabels …
+Options      1. let the test author change these tests  2. stop
 Recommended  stop
 Answer       say what to do in your own words, for example by repeating an option
 ```
 
-To try again, answer `say how to fix it` with what the implementer must do differently.
+`Proposed` shows the test change in the words of the implementer, when it gave a reason. When ADS refused the new tests of the test author, the question says `ads refused what the test author did` with the reason, and it recommends `let the test author change these tests`.
 
-A try gets at most 3 test repairs. A request that ADS answers with an earlier reason, with no new call, does not count. When the implementer asks for a fourth repair, ADS asks the same kind of question, for example `The implementer asked again to change the tests "internal/onboard/setup_test.go" after 3 test repairs in this try. Another round will not help.` After 3 repairs, a frozen test that cannot load and two same rounds get their own question again, with no repair.
+After any answer but stop, the count starts again: when the implementer repeats its request, ADS calls the test author, who also reads your answer.
+
+A try gets at most 3 test repairs. A request that ADS answers with an earlier reason, with no new call, does not count. When the implementer asks for a fourth repair, ADS asks the same kind of question, for example `The implementer asked again to change the tests "internal/onboard/setup_test.go" after 3 test repairs in this try.`, and recommends `let the test author change these tests`. Your answer allows up to 3 more test repairs. After 3 repairs, a frozen test that cannot load and two same rounds get their own question again, with no repair.
 
 A `docs` change and an undo (a revert change) have no test author, so they keep the older question. ADS asks it at once:
 
