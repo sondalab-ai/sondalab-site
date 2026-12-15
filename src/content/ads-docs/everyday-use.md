@@ -57,8 +57,8 @@ sources:
   - internal/inbox/room_log.go
   - internal/flow/steplog.go
   - internal/flow/live.go
-syncedFrom: 40f5d1ae6ea032bd8d1d21d82bb7e612bcb01983
-verified: 2026-12-14
+syncedFrom: 1e32bddf5cf93d0b622d32699bf9909364185c08
+verified: 2026-12-15
 ---
 
 This page answers: what do I say to Claude Code for the common jobs, and what comes back? After setup you never type an `ads` command yourself. Claude Code runs `ads` for you and shows its output as it is. Each recipe below starts with what it gets you.
@@ -454,6 +454,8 @@ After a report that starts with `Ready for sign-off`, Claude Code shows the repo
 `ads diff` is read-only and pushes nothing. Give it an issue number, a change id or `--text "<description>"`. In a Claude Code session it lists the changed files, then opens the code in the tool git names in `diff.guitool` when that is set, without waiting for it. Else it ends with `Read it in ads inbox: select #13 and press d.` (the change id when you gave no issue number): the inbox opens the code in the ADS viewer, over the list. In a terminal it opens `diff.tool` or `diff.guitool`, else the ADS viewer in place. When you send its output to a pipe or a file, it lists the changed files and says how to read the code. A diff tool that you set in git always comes first.
 
 The ADS viewer shows a file tree on the left and the code of every file on the right, with line numbers and the changed words marked. Long lines wrap, and a wide window shows the old and the new code side by side. Its title bar names the repository, the title of the change and its issue number, then the change id, so you can tell several viewers apart. In a narrow window the names are cut or left out. You approve in the session or in `ads inbox`, not in the viewer that `ads diff` opens.
+
+The viewer also shows the implementer's own words next to the code. Above the first file, it shows the implementer's summary of each round of the latest try, under the label `Implementer's summary, round 1`. Below a line that the implementer calls significant, it shows a short note under the label `Implementer's note`. A note whose line is not in the diff shows under the header of its file. These words come from the agent, so read them as its claim and check them against the code. A file marked viewed folds its notes with its code. A change recorded before ADS kept notes shows its summaries and no notes. A diff tool that you set in git shows the code as before, with no summaries or notes.
 
 <div class="table-wrap">
 

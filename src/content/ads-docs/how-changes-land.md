@@ -53,8 +53,8 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: 40f5d1ae6ea032bd8d1d21d82bb7e612bcb01983
-verified: 2026-12-14
+syncedFrom: 1e32bddf5cf93d0b622d32699bf9909364185c08
+verified: 2026-12-15
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
@@ -81,7 +81,7 @@ Agents cannot lower the risk below the path rules. The risk decides who signs th
 
 The team key signs only once `ads init` has set up the team key and listed it as trusted in `.ads/allowed_signers`. Until then `ads work` does not start, so no change runs or lands.
 
-A report that starts with `Ready for sign-off` waits for you. Its `Sign-off` line says `read the code with ads diff 13, then approve` (the issue number, or the change id when there is no issue). Claude Code runs `ads diff 13` for you, then asks for your approval in the same turn. `ads diff` is read-only and pushes nothing. In a Claude Code session it lists the changed files, then opens the code in the tool git names in `diff.guitool` when that is set. Else it says `Read it in ads inbox: select #13 and press d.`: `ads inbox` shows the code over its list, and a sign-off approval there shows `Approve` under the code ([Approve in the dashboard](/ads/docs/approvals-and-undo/#approve-in-the-dashboard)). In a terminal it opens `diff.tool` or `diff.guitool`, else the ADS viewer in place.
+A report that starts with `Ready for sign-off` waits for you. Its `Sign-off` line says `read the code with ads diff 13, then approve` (the issue number, or the change id when there is no issue). Claude Code runs `ads diff 13` for you, then asks for your approval in the same turn. `ads diff` is read-only and pushes nothing. In a Claude Code session it lists the changed files, then opens the code in the tool git names in `diff.guitool` when that is set. Else it says `Read it in ads inbox: select #13 and press d.`: `ads inbox` shows the code over its list, and a sign-off approval there shows `Approve` under the code ([Approve in the dashboard](/ads/docs/approvals-and-undo/#approve-in-the-dashboard)). In a terminal it opens `diff.tool` or `diff.guitool`, else the ADS viewer in place. Next to the code, the ADS viewer shows the implementer's summary of each round and its notes on the lines it calls significant ([One more round](/ads/docs/everyday-use/#one-more-round)).
 
 After your `ok <code>`, the change is signed with your key. If the change moved in the meantime, the sign-off stops and the team gives a new report.
 
@@ -147,7 +147,7 @@ A test file must load in the test runner. A file with a syntax error, or one tha
 
 `checks.test_file_checks` names checks, for example `[lint]`, that also judge the files of the test author before ADS freezes the tests. Each name must be a command of `checks.commands`. When such a check fails with a finding in a test file, ADS refuses the tests and asks you: `A check fails on the tests: "..."`, with the check and its lines. A finding in any other file stays for the implementer. For a `feature` change, a type error on a name that the change adds is not counted.
 
-Before it freezes the tests of a `bug` or `feature` change, ADS runs them on the base, without the change, and they must fail there. For a `feature` change in Go, ADS looks at each test function: a new test may not pass on the base, and at least one new or changed test must fail. An old test may pass, also when the test author changed it, for example to add a new item to a test that lists every item. The sign-off question then lists each changed old test that passed, under `Changed old tests that pass on the base too (check they were not weakened):`, so you can check that the change did not make it weaker.
+Before it freezes the tests of a `bug` or `feature` change, ADS runs them on the base, without the change, and they must fail there. For a `feature` change in Go, ADS looks at each test function: a new test may not pass on the base, and at least one new or changed test must fail. A test method of a suite, such as `func (s *S) TestX`, counts as a test function. A test whose code did not change still counts as changed when a declaration that it uses changed, for example a top-level table of cases that got a new row. ADS judges each test by its folder and its name, so two tests with the same name in two folders each get their own result. An old test may pass, also when the test author changed it, for example to add a new item to a test that lists every item. The `Ready for sign-off` report then lists each changed old test that passed, one on each line under `Old tests    passed on the base:`, as the file path and the test name, for example `calc/calc_test.go: TestAdd`. The sign-off question lists the same tests under `Changed old tests that pass on the base too (check they were not weakened):`, so you can check that the change did not make them weaker.
 
 When a new Go test of a `feature` change passes on the current code, ADS first sends the tests back to the test author, once, in the same try, with no question. The test author gets the name of each such test and the rule: every test must fail on the current code, so a check of current behaviour goes inside a test that fails on the base, or the test is dropped. This second run of the test author counts against the budget of the change. Only when the new tests have the same problem again does ADS ask you, and a `Sent back` line under the question says that it already sent them back:
 
