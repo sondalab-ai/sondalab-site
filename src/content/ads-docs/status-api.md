@@ -22,7 +22,7 @@ sources:
   - internal/flow/status.go
   - internal/flow/triage.go
   - internal/flow/closed.go
-syncedFrom: 88824ede2f960eb199e1afb1ed0bd9eda7125835
+syncedFrom: e9804ed62859c5950d0f335e454f51d8d57759c4
 verified: 2026-12-15
 ---
 
