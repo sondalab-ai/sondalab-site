@@ -57,7 +57,7 @@ sources:
   - internal/inbox/room_log.go
   - internal/flow/steplog.go
   - internal/flow/live.go
-syncedFrom: 96ba66fa73af76405aa790547426f80c55ecf3d2
+syncedFrom: 52a807a855fdd9442a153fb41b264b2525ec9943
 verified: 2026-12-15
 ---
 
@@ -281,7 +281,7 @@ ads inbox
 
 | Key | What it does |
 |---|---|
-| `enter` | in the groups pane, goes to the items; on an item, shows the full report or question, laid out at the width of the window |
+| `enter` | in the groups pane, goes to the items; on a question or a budget question, opens its options as `a` does ([Answer a question](#answer-a-question-in-the-inbox)); on any other item, or while a command runs for the item, shows the full report or question, laid out at the width of the window |
 | `s` | signs off and lands the change |
 | `a` | answers a question or a budget question: pick one of its options or type your own answer ([Answer a question](#answer-a-question-in-the-inbox)); starts a new try of a stuck change; on an approval, approves it |
 | `r` | resumes a paused or stale change |
@@ -300,7 +300,7 @@ A sign-off or a stop first shows the full report. Scroll to its end, then press 
 
 ### Answer a question in the inbox
 
-`a` on a question lists its options under the question, numbered, with a last entry `type my own answer`, for example:
+`a` or `enter` on a question lists its options under the question, numbered, with a last entry `type my own answer`, for example:
 
 ```text
 › 1. spend one more budget (recommended)
@@ -308,7 +308,7 @@ A sign-off or a stop first shows the full report. Scroll to its end, then press 
   3. type my own answer
 ```
 
-The recommended option is marked `(recommended)` and selected. When the question recommends none, nothing is selected, and `enter` says `Pick an option first: ↑↓ or its number.` The selected option is shown in full, so what you see is what is sent.
+The recommended option is marked `(recommended)` and selected. When the question recommends none, nothing is selected, and `enter` says `Pick an option first: ↑↓ or its number.` The selected option is shown in full, so what you see is what is sent. For one second after `enter` opened the options, another `enter` picks nothing, so a double press sends no answer.
 
 <div class="table-wrap">
 
