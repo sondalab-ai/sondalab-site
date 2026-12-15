@@ -53,8 +53,8 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: e9804ed62859c5950d0f335e454f51d8d57759c4
-verified: 2026-12-15
+syncedFrom: aaedf844b0495095288923dacf286aed0a56d0a7
+verified: 2026-12-16
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
@@ -128,12 +128,12 @@ A check that cannot run proves nothing about the code: a missing tool, packages 
 ```text
 Waiting for you: #12 ApplyFee truncates instead of rounding
 Blocked      The check "test" could not run; the output says: "No test files found, …
-Options      1. stop  2. fix the environment, then retry
-Recommended  fix the environment, then retry
+Options      1. stop  2. I fixed it, run the checks again
+Recommended  I fixed it, run the checks again
 Answer       say what to do in your own words, for example by repeating an option
 ```
 
-Fix the environment, then answer `fix the environment, then retry`: ADS runs the checks again on the same code, with no new round and no budget spent. To give up, stop the change.
+Fix the environment, then answer `I fixed it, run the checks again`: ADS runs the checks again on the same code, with no new round and no budget spent. To give up, stop the change.
 
 ## Tests of a change
 
@@ -155,8 +155,8 @@ When a new Go test of a `feature` change passes on the current code, ADS first s
 Waiting for you: #20 Add a half-up mode to ApplyFee
 Blocked      The tests were refused: "frozen test passes on base: TestApplyFeeHalfEven".
 Sent back    ads sent the tests back to the test author once before this question
-Options      1. say how to write the tests  2. stop
-Recommended  say how to write the tests
+Options      1. write the tests again without this problem  2. stop
+Recommended  write the tests again without this problem
 Answer       say what to do in your own words, for example by repeating an option
 ```
 
@@ -365,15 +365,20 @@ The team rule `plan_gate` is on when the config leaves it out. To start changes 
 
 ## The final look
 
-Before a change lands by itself, one more reviewer sees only the request and the final diff. A problem it confirms sends the change back for one more round. If it finds a problem again, the team asks you, with three options:
+Before a change lands by itself, one more reviewer sees only the request and the final diff. A problem it confirms sends the change back for one more round. If it finds a problem again, the team asks you:
 
 ```text
 Waiting for you: #12 ApplyFee truncates instead of rounding
 Blocked      The final review found a problem again: "…".
-Options      1. say how to fix it  2. explain why the finding is wrong  3. stop
-Recommended  say how to fix it
+Proposed     The reviewer found: …
+Options      1. fix the finding  2. stop
+Recommended  fix the finding
 Answer       say what to do in your own words, for example by repeating an option
 ```
+
+`Proposed` shows the problem in the words of the reviewer. When the arbiter ruled on the finding or the implementer disputed it, the line shows that too.
+
+A finding can also come back after the arbiter ruled on it. ADS then asks `The finding "…" came back after the arbiter ruled.` with the option `fix the finding`. When the arbiter rejected the finding before, the question also offers `the finding is wrong, dispute it again`: the implementer can dispute the new finding, and the arbiter rules on it.
 
 ## Follow-ups
 
@@ -432,24 +437,24 @@ When the last two failed rounds made the same change and the checks gave the sam
 ```text
 Waiting for you: #12 ApplyFee truncates instead of rounding
 Blocked      The last two rounds made the same change and the check "test" failed the same way: …
-Options      1. say how to fix it  2. stop
+Options      1. try a different change  2. stop
 Recommended  stop
 Answer       say what to do in your own words, for example by repeating an option
 ```
 
-When the frozen tests are among the checks that still fail, ADS first calls the test author for a test repair, with no question ([Tests of a change](#tests-of-a-change)). It asks only for a `docs` change or an undo, when the test author kept the same tests before, or when the try has used its 3 test repairs. When ADS knows the cause, the question names it, for example a check that fails on the base too at a risk that does not accept that. To try again, answer `say how to fix it` with what the implementer must do differently. A change in the diff or in any check result never triggers this question, and the count starts again after your answer or a test repair. An automatic budget grant does not start the count again, so two equal rounds stop the change also when ADS granted a budget between them.
+When the frozen tests are among the checks that still fail, ADS first calls the test author for a test repair, with no question ([Tests of a change](#tests-of-a-change)). It asks only for a `docs` change or an undo, when the test author kept the same tests before, or when the try has used its 3 test repairs. When ADS knows the cause, the question names it, for example a check that fails on the base too at a risk that does not accept that. To try again, answer `try a different change`, or say what the implementer must do differently. A `Proposed` line shows what the implementer said about its last round. A change in the diff or in any check result never triggers this question, and the count starts again after your answer or a test repair. An automatic budget grant does not start the count again, so two equal rounds stop the change also when ADS granted a budget between them.
 
 A fix can also go round in circles while each round changes the code: the frozen tests and one other check fail in turn. One round only the frozen tests fail, the next round only the other check fails, then only the frozen tests again. The two tests likely contradict each other, so another round would only flip them again. After three such failed rounds, ADS stops before another round, asks one question and offers no extra budget:
 
 ```text
 Waiting for you: #12 ApplyFee truncates instead of rounding
 Blocked      The frozen check and check "test" failed in turn for three rounds: the tests may contradict each other. frozen: "…"; test: "…".
-Options      1. say how to fix it  2. rewrite the tests  3. stop
+Options      1. rewrite the tests  2. try a change that passes the frozen tests and the other tests  3. stop
 Recommended  stop
 Answer       say what to do in your own words, for example by repeating an option
 ```
 
-Each quote is one failing line from the output of that check. `say how to fix it` tells the implementer what to do differently. `rewrite the tests` ends this try and starts a fresh one: a new test author gets your answer, the question and the output of the checks that failed. Rounds where both checks fail together, or where only one of them fails each time, never trigger this question. As above, the count starts again after your answer or a test repair, and an automatic budget grant does not start it again.
+Each quote is one failing line from the output of that check. `try a change that passes the frozen tests and the other tests` gives the implementer another round. `rewrite the tests` ends this try and starts a fresh one: a new test author gets your answer, the question and the output of the checks that failed. Rounds where both checks fail together, or where only one of them fails each time, never trigger this question. As above, the count starts again after your answer or a test repair, and an automatic budget grant does not start it again.
 
 A budget can count only what the agents report. An `exec` agent must report each amount that the budget of its call limits, or ADS refuses its answer:
 

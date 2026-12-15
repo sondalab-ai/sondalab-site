@@ -57,8 +57,8 @@ sources:
   - internal/inbox/room_log.go
   - internal/flow/steplog.go
   - internal/flow/live.go
-syncedFrom: e9804ed62859c5950d0f335e454f51d8d57759c4
-verified: 2026-12-15
+syncedFrom: aaedf844b0495095288923dacf286aed0a56d0a7
+verified: 2026-12-16
 ---
 
 This page answers: what do I say to Claude Code for the common jobs, and what comes back? After setup you never type an `ads` command yourself. Claude Code runs `ads` for you and shows its output as it is. Each recipe below starts with what it gets you.
@@ -324,10 +324,12 @@ The recommended option is marked `(recommended)` and selected. When the question
 
 What `enter` does depends on the option:
 
-- An option that asks for your words opens a text line, and what you type is the answer: `say how to fix it`, `say how to fix it within the request`, `say how to write the tests`, `say how the tests must change`, `say what the tests must check`, `explain why the finding is wrong`, and `fix the environment, then retry`, where you say what you fixed. `rewrite the tests` asks for your words too when a frozen test cannot load or a test edit was refused; on a tests conflict it is sent as written. The text line names the option, for example `say how to fix it: type your answer`, and `esc` goes back to the options.
 - `stop` opens the same stop confirm as `x`. On the docs-type question, where no change exists yet, `stop` is sent as the answer and drops the question.
-- Any other option is sent exactly as written: `approve` on a plan, `spend one more budget`, `chore`, `keep docs (high risk)`, `close as already done`, `keep it open`, and the options the assessor wrote. It is sent only once the end of the question was on screen; before that, `enter` says `Read to the end first: pgdn or space scrolls down.`
+- Any other option is a complete answer and is sent exactly as written: `approve` on a plan, `fix the finding`, `try a different change`, `fix it without these files`, `rewrite the tests`, `I fixed it, run the checks again`, `spend one more budget`, `chore`, `keep docs (high risk)`, `close as already done`, `keep it open`, and the options the assessor wrote. It is sent only once the end of the question was on screen; before that, `enter` says `Read to the end first: pgdn or space scrolls down.`
 - `type my own answer` opens the text line, and `enter` sends what you type.
+- A question that an older ADS asked can still hold an option that asks for your words, for example `say how to fix it`. It opens the text line too, and `esc` goes back to the options.
+
+When the question alone does not say enough, a `Proposed` line above the options shows what the agents said: the problem that the reviewer found, the ruling of the arbiter, the argument of the implementer, or what blocks the implementer.
 
 A question with no options shows only the text line, as before.
 
