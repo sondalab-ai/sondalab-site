@@ -53,7 +53,7 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: 1e32bddf5cf93d0b622d32699bf9909364185c08
+syncedFrom: 96ba66fa73af76405aa790547426f80c55ecf3d2
 verified: 2026-12-15
 ---
 
