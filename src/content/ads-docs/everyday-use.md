@@ -17,6 +17,7 @@ sources:
   - internal/inbox/overlay.go
   - internal/flow/inbox.go
   - internal/flow/options.go
+  - internal/flow/stuckanswers.go
   - internal/flow/session.go
   - internal/cli/work.go
   - internal/cli/trust.go
@@ -57,7 +58,7 @@ sources:
   - internal/inbox/room_log.go
   - internal/flow/steplog.go
   - internal/flow/live.go
-syncedFrom: 887463a14c0384b1d799b4fe781f6fe9cd6ccbc5
+syncedFrom: 126ed4ddb856cbaf7c3fa9a294eb59124240af22
 verified: 2026-12-16
 ---
 
@@ -325,11 +326,11 @@ The recommended option is marked `(recommended)` and selected. When the question
 What `enter` does depends on the option:
 
 - `stop` opens the same stop confirm as `x`. On the docs-type question, where no change exists yet, `stop` is sent as the answer and drops the question.
-- Any other option is a complete answer and is sent exactly as written: `approve` on a plan, `fix the finding`, `try a different change`, `fix it without these files`, `rewrite the tests`, `I fixed it, run the checks again`, `spend one more budget`, `chore`, `keep docs (high risk)`, `close as already done`, `keep it open`, and the options the assessor wrote. It is sent only once the end of the question was on screen; before that, `enter` says `Read to the end first: pgdn or space scrolls down.`
+- Any other option is a complete answer and is sent exactly as written: `approve` on a plan, `fix the finding`, `try a different change`, `fix it without these files`, `rewrite the tests`, `I fixed it, run the checks again`, `spend one more budget`, `chore`, `keep docs (high risk)`, `close as already done`, `keep it open`, and the options that an agent wrote. It is sent only once the end of the question was on screen; before that, `enter` says `Read to the end first: pgdn or space scrolls down.`
 - `type my own answer` opens the text line, and `enter` sends what you type.
-- A question that an older ADS asked can still hold an option that asks for your words, for example `say how to fix it`. It opens the text line too, and `esc` goes back to the options.
+- A question that an older ADS asked, for example with the option `say how to fix it`, shows complete answers too.
 
-When the question alone does not say enough, a `Proposed` line above the options shows what the agents said: the problem that the reviewer found, the ruling of the arbiter, the argument of the implementer, or what blocks the implementer.
+When the question alone does not say enough, a `Proposed` line above the options shows what the agents said: the problem that the reviewer found, the ruling of the arbiter, the argument of the implementer, or what blocks the implementer. For a stuck change an agent writes the answers, and `Details` lines explain them ([How a change lands](/ads/docs/how-changes-land/#answers-for-a-stuck-change)).
 
 A question with no options shows only the text line, as before.
 
