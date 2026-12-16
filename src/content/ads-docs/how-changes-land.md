@@ -14,6 +14,9 @@ sources:
   - internal/flow/report.go
   - internal/flow/landing.go
   - internal/flow/answer.go
+  - internal/flow/stuckanswers.go
+  - internal/stage/answers.go
+  - internal/agent/prompts/supervisor.md
   - internal/flow/attempt.go
   - internal/flow/view.go
   - internal/report/report.go
@@ -53,7 +56,7 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: 887463a14c0384b1d799b4fe781f6fe9cd6ccbc5
+syncedFrom: 0022b9d6c4f3d0b90ec0995fb97905b5a354e122
 verified: 2026-12-16
 ---
 
@@ -159,6 +162,8 @@ Options      1. write the tests again without this problem  2. stop
 Recommended  write the tests again without this problem
 Answer       say what to do in your own words, for example by repeating an option
 ```
+
+This example shows the general answers. When an agent finds a specific way to write the tests, its answers replace them ([the answers of an agent](#answers-for-a-stuck-change)).
 
 When a frozen test file cannot load later, ADS runs it again on the frozen tests without the change. If it loads there, the change broke it, and the implementer gets another round. If it fails there too, no round of the implementer can fix it. ADS then calls the test author back in the same try to fix the file so that it loads, with the same tests (see below). There is no question. ADS asks only for a `docs` change or an undo, which have no test author, when the test author kept the file and it still cannot load, or when the try has used all its test repairs:
 
@@ -376,9 +381,9 @@ Recommended  fix the finding
 Answer       say what to do in your own words, for example by repeating an option
 ```
 
-`Proposed` shows the problem in the words of the reviewer. When the arbiter ruled on the finding or the implementer disputed it, the line shows that too.
+`Proposed` shows the problem in the words of the reviewer. When the arbiter ruled on the finding or the implementer disputed it, the line shows that too. Before this question, an agent writes specific answers. They replace `fix the finding`, which shows only when the agent wrote none ([the answers of an agent](#answers-for-a-stuck-change)).
 
-A finding can also come back after the arbiter ruled on it. ADS then asks `The finding "…" came back after the arbiter ruled.` with the option `fix the finding`. When the arbiter rejected the finding before, the question also offers `the finding is wrong, dispute it again`: the implementer can dispute the new finding, and the arbiter rules on it.
+A finding can also come back after the arbiter ruled on it. ADS then asks `The finding "…" came back after the arbiter ruled.` with one answer of the agent, or else `fix the finding`. When the arbiter rejected the finding before, the question also offers `the finding is wrong, dispute it again`: the implementer can dispute the new finding, and the arbiter rules on it.
 
 ## Follow-ups
 
@@ -437,12 +442,14 @@ When the last two failed rounds made the same change and the checks gave the sam
 ```text
 Waiting for you: #12 ApplyFee truncates instead of rounding
 Blocked      The last two rounds made the same change and the check "test" failed the same way: …
-Options      1. try a different change  2. stop
-Recommended  stop
+Options      1. Round the fee half to even in ApplyFee and keep the truncation in FeePreview
+             2. stop
+Details      1. …
+Recommended  Round the fee half to even in ApplyFee and keep the truncation in FeePreview
 Answer       say what to do in your own words, for example by repeating an option
 ```
 
-When the frozen tests are among the checks that still fail, ADS first calls the test author for a test repair, with no question ([Tests of a change](#tests-of-a-change)). It asks only for a `docs` change or an undo, when the test author kept the same tests before, or when the try has used its 3 test repairs. When ADS knows the cause, the question names it, for example a check that fails on the base too at a risk that does not accept that. To try again, answer `try a different change`, or say what the implementer must do differently. A `Proposed` line shows what the implementer said about its last round. A change in the diff or in any check result never triggers this question, and the count starts again after your answer or a test repair. An automatic budget grant does not start the count again, so two equal rounds stop the change also when ADS granted a budget between them.
+When the frozen tests are among the checks that still fail, ADS first calls the test author for a test repair, with no question ([Tests of a change](#tests-of-a-change)). It asks only for a `docs` change or an undo, when the test author kept the same tests before, or when the try has used its 3 test repairs. When ADS knows the cause, the question names it, for example a check that fails on the base too at a risk that does not accept that. An agent writes the first option ([the answers of an agent](#answers-for-a-stuck-change)). When it wrote none, the options are `try a different change` and `stop`, and ADS recommends `stop`. To try again, pick an answer, or say what the implementer must do differently. A `Proposed` line shows what the implementer said about its last round. A change in the diff or in any check result never triggers this question, and the count starts again after your answer or a test repair. An automatic budget grant does not start the count again, so two equal rounds stop the change also when ADS granted a budget between them.
 
 A fix can also go round in circles while each round changes the code: the frozen tests and one other check fail in turn. One round only the frozen tests fail, the next round only the other check fails, then only the frozen tests again. The two tests likely contradict each other, so another round would only flip them again. After three such failed rounds, ADS stops before another round, asks one question and offers no extra budget:
 
@@ -454,7 +461,7 @@ Recommended  stop
 Answer       say what to do in your own words, for example by repeating an option
 ```
 
-Each quote is one failing line from the output of that check. `try a change that passes the frozen tests and the other tests` gives the implementer another round. `rewrite the tests` ends this try and starts a fresh one: a new test author gets your answer, the question and the output of the checks that failed. Rounds where both checks fail together, or where only one of them fails each time, never trigger this question. As above, the count starts again after your answer or a test repair, and an automatic budget grant does not start it again.
+Each quote is one failing line from the output of that check. The second option gives the implementer another round. An agent replaces it with a specific answer when it finds one ([the answers of an agent](#answers-for-a-stuck-change)). `rewrite the tests` ends this try and starts a fresh one: a new test author gets your answer, the question and the output of the checks that failed. Rounds where both checks fail together, or where only one of them fails each time, never trigger this question. As above, the count starts again after your answer or a test repair, and an automatic budget grant does not start it again.
 
 A budget can count only what the agents report. An `exec` agent must report each amount that the budget of its call limits, or ADS refuses its answer:
 
@@ -471,6 +478,20 @@ An `exec` adapter can declare in its `facts` block which amounts its agent repor
 - A limit that the config does not set is marked `(built in)`, for example `budgets.default.tokens (built in)`. For the `escalate_to` adapter of the implementer, the error says `for the implementer (escalate_to of <implementer adapter>)`.
 - Every budget in the table has a token limit, and so does the sweep, so a role adapter with a `cost` list must list `tokens`. The assessor budget limits both amounts, $1.00 and 200,000 tokens per call, so an `exec` assessor with a `cost` list must list `tokens` and `usd`. Its error names `the assessor budget ($1.00 per call)` or `the assessor budget (200,000 tokens per call)`.
 - A trunk config that already has such a budget still reads, so a team-rule change can repair it. `ads doctor` shows the error as an `Adapter costs` warning ([Getting started](/ads/docs/getting-started/#check-ads-doctor)).
+
+### Answers for a stuck change
+
+Before ADS asks about a stuck change, an agent reads the code, the failures, the review findings and your earlier answers. It writes one or two specific answers, and `Details` lines explain each one. It recommends its first answer, or `stop` when no answer is likely to work. This applies to these questions:
+
+- The last two rounds made no progress.
+- The final review found a problem again.
+- The arbiter gave no usable ruling on a finding, or a finding came back after the ruling.
+- The frozen tests and another check contradict each other.
+- ADS refused the new tests.
+
+The answer you pick goes to the next agent with its details. You can always type your own answer. The text comes from an agent, so an answer of it never approves anything: it adds no budget, allows no file outside the request and approves no plan.
+
+The call uses the adapter of the implementer and can only read. It takes at most 3 minutes and counts against the budget of the change. When the call fails, or when the budget is used up, the question offers general answers, such as `try a different change`.
 
 ## Example: the same fix, two outcomes
 
