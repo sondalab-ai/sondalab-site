@@ -58,8 +58,8 @@ sources:
   - internal/inbox/room_log.go
   - internal/flow/steplog.go
   - internal/flow/live.go
-syncedFrom: 126ed4ddb856cbaf7c3fa9a294eb59124240af22
-verified: 2026-12-16
+syncedFrom: 0855afba6780fd532de60ec066c0c6cd8a1ca5c1
+verified: 2026-12-17
 ---
 
 This page answers: what do I say to Claude Code for the common jobs, and what comes back? After setup you never type an `ads` command yourself. Claude Code runs `ads` for you and shows its output as it is. Each recipe below starts with what it gets you.
@@ -106,7 +106,7 @@ Recommended  half up
 Answer       say what to do in your own words, for example by repeating an option
 ```
 
-**What happens.** Claude Code runs `ads work 12` in the background. When the request is clear, the team writes the tests (none for a docs change), makes the change and reviews it, and you get a report that starts with `Landed`, `Ready for sign-off` or `Waiting for you`. A feature change, or another change with open design choices, first stops at its plan ([Approve a feature plan](/ads/docs/everyday-use/#approve-a-feature-plan)). Here it asks first. Answer in your own words, for example "half up": the team goes on from where it stopped. A plain description works as well as an issue number, for example "add a cover target to the Makefile".
+**What happens.** Claude Code runs `ads work 12` in the background. When the request is clear, the team writes the tests (none for a docs change), makes the change and reviews it, and you get a report that starts with `Landed`, `Ready for sign-off` or `Waiting for you`. A feature change, or another change with open design choices, first stops at its plan ([Approve a feature plan](/ads/docs/everyday-use/#approve-a-feature-plan)). Here it asks first. Answer in your own words, for example "half up": the team goes on from where it stopped. A plain description works as well as an issue number, for example "add a cover target to the Makefile". For a new feature or a structurally complex change, Claude Code first asks whether you want to brainstorm the spec with it. After a yes, you talk the spec through, and only the decisions you agreed on go to the team. It does not ask for a bug, a small fix, a chore, a resume, an answer or a queue run.
 
 `ads work` exits 0 when the change landed, when it stopped or paused as you asked, and when it skipped an issue. It exits 2 when the change waits for you: a question, a sign-off, or a stop or pause that a plain run found. Exit 2 is not a failure, even when the session marks the background command as failed. Only exit 1 is an error. A warning such as `GitHub: …` or `no sandbox: …` shows once: a GitHub warning once per change and text in one run, and `no sandbox` once per change across runs. A new change of the same issue, such as a new try after a stop, shows it again.
 
