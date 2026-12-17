@@ -31,8 +31,8 @@ sources:
   - internal/agent/kinds/kinds.go
   - internal/onboard/launchdhome.go
   - internal/stage/evidence.go
-syncedFrom: 126ed4ddb856cbaf7c3fa9a294eb59124240af22
-verified: 2026-12-16
+syncedFrom: 0855afba6780fd532de60ec066c0c6cd8a1ca5c1
+verified: 2026-12-17
 ---
 
 This page answers: how does ADS find work on its own, what does it file, and how do I run it on a schedule? A sweep reads part of the trunk with read-only agents. It files what they find as GitHub issues labeled `ads`. It never fixes anything by itself. You start the fixes when you say "work the queue".
