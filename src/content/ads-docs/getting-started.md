@@ -45,7 +45,7 @@ sources:
   - internal/onboard/commitkey.go
   - internal/sign/commitkey.go
   - internal/cli/sessionsign.go
-syncedFrom: b0c54807f0849b9018132f3b98ab2893942407f5
+syncedFrom: ad1c02ca18fb84e7b8fa5e7cc033c0145b348457
 verified: 2026-12-18
 ---
 
@@ -153,7 +153,7 @@ Each kind reads only its own keys. Every kind reads `kind`, `allowed_tools` and 
 
 Where an agent runs depends on its kind. An `exec` adapter runs under the sandbox driver (`sandbox.driver`, default `none`). With `none` it runs on your machine as you, with your `HOME` and no file isolation, so its command can read any of your files, for example the gh login in `~/.config/gh/hosts.yml`. Use driver `container` to isolate it: the command then runs in a container with no network, a read-only root, and only the work directory and a scratch `/tmp`. A `claude` adapter always runs on your machine, for its login. ADS limits it through Claude Code: Claude Code gets the tools of `allowed_tools` (by default `Read(./**)`, plus `Edit(./**)` and `Write(./**)` for the test author and the implementer), with those allow rules, no MCP server and no `Bash`. In the `dontAsk` mode (the default), a role that may read also gets `Glob` and `Grep` with no allow rule, so it can find files by name or content. Claude Code then refuses a search outside the work directory, or the search finds nothing there. In the `dontAsk` mode, Claude Code lets a role that may read read every file in the work directory, so a `Read` rule narrower than `./**` does not narrow it. The config refuses `Bash`, `Glob`, `Grep` (in any letter case), an entry that holds more than one rule, a `Read`, `Edit` or `Write` rule that is not scoped to the work directory, and a `permission_mode` such as `bypassPermissions`: it allows only `manual`, `acceptEdits`, `plan` and `dontAsk`. ADS does not check other tools that the team adds to `allowed_tools`, such as `WebFetch`, and it does not isolate the claude process from your files.
 
-The checks, the frozen tests and `checks.setup` run under the same driver. With driver `container`, each command runs in `sandbox.image` with `docker` (or `sandbox.runtime`), as your uid and gid, with `HOME=/tmp`, no network and the limits `sandbox.pids_limit` (512 by default), `sandbox.memory` (`2g`) and `sandbox.cpus` (2). So the image must hold every tool and dependency that the checks need, and a user entry for your uid when a check runs a tool that looks the user up, such as `ssh-keygen`. On a computer where each program start is slow, a container can also make the checks much faster, because the programs start inside the container's Linux system.
+The checks, the frozen tests and `checks.setup` run under the same driver. With driver `container`, each command runs in `sandbox.image` with `docker` (or `sandbox.runtime`), as your uid and gid, with `HOME=/tmp`, no network and the limits `sandbox.pids_limit` (512 by default), `sandbox.memory` (`2g`) and `sandbox.cpus` (2). So the image must hold every tool and dependency that the checks need, and a user entry for your uid when a check runs a tool that looks the user up, such as `ssh-keygen`. When a Go check needs a module that the image's read-only module cache does not hold, for example after a change to `go.mod`, the check could not run: ADS asks before it spends a round, you rebuild the image, and you answer `I fixed it, run the checks again`. On a computer where each program start is slow, a container can also make the checks much faster, because the programs start inside the container's Linux system.
 
 ## Check: `ads doctor`
 

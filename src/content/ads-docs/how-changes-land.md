@@ -57,7 +57,7 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: b0c54807f0849b9018132f3b98ab2893942407f5
+syncedFrom: ad1c02ca18fb84e7b8fa5e7cc033c0145b348457
 verified: 2026-12-18
 ---
 
@@ -127,7 +127,7 @@ The checks are the commands under `checks` in `.ads/config.yaml`. `ads init` wri
 
 A check that fails the same way on the base, before the change, is accepted only up to `medium` risk. From `high` up it blocks the round. The report then says `checks fail on base too`, not `checks pass`.
 
-A check that cannot run proves nothing about the code: a missing tool, packages that are not installed, no test files, or a failed `checks.setup`. The fix then stops with one question about the environment, instead of one more round:
+A check that cannot run proves nothing about the code: a missing tool, packages that are not installed, a Go module that the read-only module cache of a check image does not hold, no test files, or a failed `checks.setup`. The fix then stops with one question about the environment, instead of one more round:
 
 ```text
 Waiting for you: #12 ApplyFee truncates instead of rounding
