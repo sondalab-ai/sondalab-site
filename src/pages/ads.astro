@@ -268,16 +268,16 @@ const tail = ADS_BENEFITS.length;
     color: var(--slc-accent-text);
     line-height: 1;
   }
-  /* The rail: a delicate gradient thread down from each medallion to the next. */
+  /* The rail: a crisp gradient thread down from each medallion to the next. */
   .step:not(:last-child) .step__node::after {
     content: '';
     position: absolute;
     top: calc(3.5rem + var(--sl-space-5));
     bottom: calc(-1 * var(--sl-space-4));
-    left: 50%;
-    width: 1px;
+    left: calc(50% - 1px);
+    width: 2px;
     background: linear-gradient(180deg, var(--slc-accent-text), color-mix(in srgb, var(--slc-accent-depth) 45%, transparent));
-    opacity: 0.55;
+    opacity: 0.62;
   }
   .step__card { display: grid; align-content: start; gap: var(--sl-space-2); min-width: 0; }
   .step__card h3 { margin: 0; font-size: 1.25rem; }
@@ -293,12 +293,12 @@ const tail = ADS_BENEFITS.length;
       gap: var(--sl-space-3);
     }
     .step:not(:last-child) .step__node::after {
-      top: 50%;
+      top: calc(50% - 1px);
       bottom: auto;
       left: calc(3.5rem + 2.4rem);
       right: calc(-1 * var(--sl-space-3));
       width: auto;
-      height: 1px;
+      height: 2px;
       background: linear-gradient(90deg, var(--slc-accent-text), color-mix(in srgb, var(--slc-accent-depth) 55%, transparent) 70%, transparent);
     }
   }
@@ -311,8 +311,9 @@ const tail = ADS_BENEFITS.length;
     list-style: none;
   }
   @media (min-width: 900px) {
-    /* The fork hangs under step 4: a stub down from the card's centre (75% of
-       this box), a bar across, and a drop into each exit (25% and 75%). */
+    /* The fork hangs under step 4: one straight 3px rail down from step 4's
+       centre (75%) into the right exit, and a rounded left branch meeting it
+       flush at the T-junction (no gap, no double-painted corner). */
     .exits {
       position: relative;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -325,20 +326,21 @@ const tail = ADS_BENEFITS.length;
       content: '';
       position: absolute;
       top: var(--sl-space-5);
-      left: 25%;
-      right: 25%;
+      left: calc(25% - 1.5px);
+      right: calc(25% + 1.5px);
       height: var(--sl-space-4);
-      border: 1px solid color-mix(in srgb, var(--slc-accent-text) 42%, transparent);
-      border-bottom: 0;
-      border-radius: var(--sl-radius-sm) var(--sl-radius-sm) 0 0;
+      border-top: 3px solid color-mix(in srgb, var(--slc-accent-text) 48%, transparent);
+      border-left: 3px solid color-mix(in srgb, var(--slc-accent-text) 48%, transparent);
+      border-top-left-radius: var(--sl-radius-md);
     }
     .exits::after {
       content: '';
       position: absolute;
       top: 0;
-      left: 75%;
-      height: var(--sl-space-5);
-      border-left: 1px solid color-mix(in srgb, var(--slc-accent-text) 42%, transparent);
+      left: calc(75% - 1.5px);
+      width: 3px;
+      height: calc(var(--sl-space-5) + var(--sl-space-4));
+      background: color-mix(in srgb, var(--slc-accent-text) 48%, transparent);
     }
   }
   .exit {
