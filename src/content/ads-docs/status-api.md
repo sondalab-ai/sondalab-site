@@ -22,8 +22,8 @@ sources:
   - internal/flow/status.go
   - internal/flow/triage.go
   - internal/flow/closed.go
-syncedFrom: 0855afba6780fd532de60ec066c0c6cd8a1ca5c1
-verified: 2026-12-17
+syncedFrom: 2d8a9e436951aa290458fa8b7903ffbfa93e8fe3
+verified: 2026-12-19
 ---
 
 This page answers: how can a script, a dashboard or another agent read what ADS does, and how do I change how its output looks? The status API is the same view that `ads status` prints, as JSON, from the command line. There is no server, no port and no new credential.

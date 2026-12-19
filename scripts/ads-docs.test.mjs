@@ -189,6 +189,10 @@ const VERIFIED = new Set([
   '35', // example: timeline row 12:35 (liveLane step at 11:35Z, shown in local time)
   '42', // example: timeline row 12:42 (liveLane step at 11:42Z)
   '44', // example: timeline row 12:44 (liveLane step at 11:44Z)
+  // Container limits, unattended landing and fast reads, checked against ADS 2d8a9e43.
+  '512', // internal/config/config.go:673 PidsLimit: 512 (sandbox.pids_limit)
+  '800', // example: review.max_diff_lines high (docs/guides/setup.md, "Unattended landing")
+  '32', // example: updated 10:32 in the inbox header (internal/inbox/update.go updatedText)
 ]);
 
 test('the pages state no number that was not verified', () => {
