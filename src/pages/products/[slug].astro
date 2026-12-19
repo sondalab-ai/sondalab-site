@@ -49,7 +49,7 @@ const navShards = Array.from({ length: NAV_BANDS }, (_, i) => i);
   <article
     class="product"
     data-product
-    style={`--acc-light:${acc.light};--acc-dark:${acc.dark};--acc-fill-light:${acc.fill.light};--acc-fill-dark:${acc.fill.dark}`}
+    style={`--acc-light:${acc.light};--acc-dark:${acc.dark};--acc-fill-light:${acc.fill.light};--acc-fill-dark:${acc.fill.dark};--acc-depth-light:${acc.depth.light};--acc-depth-dark:${acc.depth.dark}`}
   >
     <div class="sl-wrap">
       <a class="product__back" href="/#products">← All tools</a>
@@ -210,6 +210,7 @@ const navShards = Array.from({ length: NAV_BANDS }, (_, i) => i);
   [data-product] {
     --sl-accent-default: var(--acc-dark);
     --slc-accent: var(--acc-dark);
+    --slc-accent-depth: var(--acc-depth-dark);
     --slc-accent-fill: var(--acc-fill-dark);
     --slc-accent-hover: color-mix(in srgb, var(--slc-accent) 80%, white);
     --slc-accent-subtle: color-mix(in srgb, var(--slc-accent) 12%, transparent);
@@ -219,15 +220,15 @@ const navShards = Array.from({ length: NAV_BANDS }, (_, i) => i);
   :root[data-sl-theme='light'] [data-product] {
     --sl-accent-default: var(--acc-light);
     --slc-accent: var(--acc-light);
+    --slc-accent-depth: var(--acc-depth-light);
     --slc-accent-fill: var(--acc-fill-light);
     --slc-accent-hover: color-mix(in srgb, var(--slc-accent) 89%, black);
   }
 
   .product {
     padding-block: clamp(2rem, 5vw, 4rem) clamp(4rem, 8vw, 7rem);
-    isolation: isolate;
   }
-  /* Full-viewport background wash in the product's hue, fixed, behind content. */
+  /* Full-viewport background wash in the product's Solaris accent + depth harmony, fixed, behind content. */
   .product::before {
     content: '';
     position: fixed;
@@ -242,7 +243,7 @@ const navShards = Array.from({ length: NAV_BANDS }, (_, i) => i);
       ),
       radial-gradient(
         100% 75% at -12% 112%,
-        color-mix(in srgb, var(--sl-accent-default) 11%, transparent),
+        color-mix(in srgb, var(--slc-accent-depth) 14%, transparent),
         transparent 55%
       );
   }
