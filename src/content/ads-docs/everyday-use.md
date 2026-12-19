@@ -58,7 +58,7 @@ sources:
   - internal/inbox/room_log.go
   - internal/flow/steplog.go
   - internal/flow/live.go
-syncedFrom: e88c11c5034ff1545cfb6c76d4b05f91e5d55df0
+syncedFrom: c2130008209d3db4362841d9a5274a0e05a72b0f
 verified: 2026-12-19
 ---
 
@@ -217,7 +217,7 @@ Sign-off     read the code with ads diff 13, then approve
 3 need you · 1 ready · 1 blocked · 1 question · 2 older
 ↷ Closed 1 issue as already done: #9
 BLOCKED
-  #14 "Split loses the remainder": needs one more budget (1.5M tokens)
+  #14 "Split loses the remainder": a question: The check "test" could not run.
 QUESTIONS
   #15 "Export the totals": a question: Which format?
 OLDER THAN 7 DAYS
@@ -226,14 +226,14 @@ Recent:
   #12 "ApplyFee truncates instead of rounding": landed 2026-11-14
 ```
 
-**What happens.** Claude Code runs `ads status`. It fetches from the remote first, unless another `ads` command in this clone fetched less than 30 seconds ago. So a push from another computer can show up to 30 seconds later, and `ads sync` fetches it at once. A change waits for a sign-off, an answer to a question, one more budget, or because you paused it. ADS sorts what waits into groups, most urgent first:
+**What happens.** Claude Code runs `ads status`. It fetches from the remote first, unless another `ads` command in this clone fetched less than 30 seconds ago. So a push from another computer can show up to 30 seconds later, and `ads sync` fetches it at once. A change waits for a sign-off, an answer to a question, or because you paused it. ADS sorts what waits into groups, most urgent first:
 
 <div class="table-wrap">
 
 | Group | What is in it |
 |---|---|
 | `READY TO LAND` | changes that wait for your sign-off |
-| `BLOCKED` | changes that need one more budget, or that stopped on the tests, the environment, no progress or tests that contradict each other; a stuck change, whose last try failed while no try is open; and a change whose landing stopped in the middle |
+| `BLOCKED` | changes that stopped on the tests, the environment, no progress or tests that contradict each other; a stuck change, whose last try failed while no try is open; and a change whose landing stopped in the middle |
 | `PLANS TO APPROVE` | plans of a change that has not started yet |
 | `QUESTIONS` | every other question |
 | `RUNNING` | paused changes, and running changes with no new step for 12 hours or more |
@@ -241,7 +241,7 @@ Recent:
 
 </div>
 
-The most urgent decision comes first, in full, as `ads work` prints it: the question with its options, the sign-off report, or the paused report. Within a group, the one that has waited longest comes first. A budget question also shows the size of one more budget on an `Extra` line. A question is shown whole: its text and its recommendation wrap at words and are never cut with `…`. A stuck change shows a line such as `stuck: the last try failed because an agent's output did not match its schema, and no new try runs`; answer it to start a new try, or stop it. A change whose landing stopped in the middle is not offered as stale: its line says to run `ads resume` in a terminal while no other ads command runs, then to run `ads work` on it again. Then comes the summary line, with the count of each group: `need you` counts every group but the older one. Every other decision follows on one line, under the heading of its group. The older questions are only counted, never listed: `D` in the [inbox](#use-the-inbox-in-a-terminal) drops them, and their issues stay open on GitHub. A question counts as older from 7 days after it was first asked; an answer or a new question starts the count again. A change never becomes older. Claude Code takes up to 4 decisions together, in the order the list shows them, and never the older ones unless you ask. It first shows the full text of each one, then asks them in one round of questions. It runs your answers in the background side by side, at most 3 at once, with one follower for all of them. For waiting plans it first gets up to 4 plan texts the same way, then asks about them together. Approvals still come one at a time, each with its own `ok <code>`. When ADS closed issues as already done, a line under the summary names them, for example `↷ Closed 1 issue as already done: #9`. It stays until you dismiss it with `c` in the inbox, and it also shows under `Nothing is waiting for you.` Before a second budget question for the same change, Claude Code reads the report of the change and tells you why the rounds did not finish. When nothing waits, the first line is `Nothing is waiting for you.` When learned notes wait for your ok, the first line is `2 learned notes wait for your ok. Say "show waiting notes".` instead. After the list, a line counts the commits on the trunk that ADS did not make since its last change, for example `2 hand commits on main since the last ads change.` Commits merged on GitHub count too. A note commit from `ads note land` does not count, and it does not reset the count ([Team notes](/ads/docs/team-notes/#land-notes-without-a-review)). A line can also say that team notes changed in MxM or that a reviewer flagged a team note ([Team notes](/ads/docs/team-notes/)). Ask "what happened on #12?" for the report of one change (`ads status 12`). When the Claude Code hook that records approvals is missing, the output says `approvals do not work here: run ads init in a terminal`.
+The most urgent decision comes first, in full, as `ads work` prints it: the question with its options, the sign-off report, or the paused report. Within a group, the one that has waited longest comes first. A question is shown whole: its text and its recommendation wrap at words and are never cut with `…`. A stuck change shows a line such as `stuck: the last try failed because an agent's output did not match its schema, and no new try runs`; answer it to start a new try, or stop it. A change whose landing stopped in the middle is not offered as stale: its line says to run `ads resume` in a terminal while no other ads command runs, then to run `ads work` on it again. Then comes the summary line, with the count of each group: `need you` counts every group but the older one. Every other decision follows on one line, under the heading of its group. The older questions are only counted, never listed: `D` in the [inbox](#use-the-inbox-in-a-terminal) drops them, and their issues stay open on GitHub. A question counts as older from 7 days after it was first asked; an answer or a new question starts the count again. A change never becomes older. Claude Code takes up to 4 decisions together, in the order the list shows them, and never the older ones unless you ask. It first shows the full text of each one, then asks them in one round of questions. It runs your answers in the background side by side, at most 3 at once, with one follower for all of them. For waiting plans it first gets up to 4 plan texts the same way, then asks about them together. Approvals still come one at a time, each with its own `ok <code>`. When ADS closed issues as already done, a line under the summary names them, for example `↷ Closed 1 issue as already done: #9`. It stays until you dismiss it with `c` in the inbox, and it also shows under `Nothing is waiting for you.` When nothing waits, the first line is `Nothing is waiting for you.` When learned notes wait for your ok, the first line is `2 learned notes wait for your ok. Say "show waiting notes".` instead. After the list, a line counts the commits on the trunk that ADS did not make since its last change, for example `2 hand commits on main since the last ads change.` Commits merged on GitHub count too. A note commit from `ads note land` does not count, and it does not reset the count ([Team notes](/ads/docs/team-notes/#land-notes-without-a-review)). A line can also say that team notes changed in MxM or that a reviewer flagged a team note ([Team notes](/ads/docs/team-notes/)). Ask "what happened on #12?" for the report of one change (`ads status 12`). When the Claude Code hook that records approvals is missing, the output says `approvals do not work here: run ads init in a terminal`.
 
 ## Use the inbox in a terminal
 
@@ -282,9 +282,9 @@ ads inbox
 
 | Key | What it does |
 |---|---|
-| `enter` | in the groups pane, goes to the items; on a question or a budget question, opens its options as `a` does ([Answer a question](#answer-a-question-in-the-inbox)); on any other item, or while a command runs for the item, shows the full report or question, laid out at the width of the window |
+| `enter` | in the groups pane, goes to the items; on a question, opens its options as `a` does ([Answer a question](#answer-a-question-in-the-inbox)); on any other item, or while a command runs for the item, shows the full report or question, laid out at the width of the window |
 | `s` | signs off and lands the change |
-| `a` | answers a question or a budget question: pick one of its options or type your own answer ([Answer a question](#answer-a-question-in-the-inbox)); starts a new try of a stuck change; on an approval, approves it |
+| `a` | answers a question: pick one of its options or type your own answer ([Answer a question](#answer-a-question-in-the-inbox)); starts a new try of a stuck change; on an approval, approves it |
 | `r` | resumes a paused or stale change |
 | `p` | pauses the change |
 | `x` | stops the change; on a question that has no change, drops the question; on an approval, hides it here only |
@@ -306,7 +306,7 @@ A sign-off or a stop first shows the full report. Scroll to its end, then press 
 `a` or `enter` on a question lists its options under the question, numbered, with a last entry `type my own answer`, for example:
 
 ```text
-› 1. spend one more budget (recommended)
+› 1. try a different change (recommended)
   2. stop
   3. type my own answer
 ```
@@ -328,8 +328,9 @@ The recommended option is marked `(recommended)` and selected. When the question
 What `enter` does depends on the option:
 
 - `stop` opens the same stop confirm as `x`. On the docs-type question, where no change exists yet, `stop` is sent as the answer and drops the question.
-- Any other option is a complete answer and is sent exactly as written: `approve` on a plan, `fix the finding`, `try a different change`, `fix it without these files`, `rewrite the tests`, `I fixed it, run the checks again`, `spend one more budget`, `chore`, `keep docs (high risk)`, `close as already done`, `keep it open`, and the options that an agent wrote. It is sent only once the end of the question was on screen; before that, `enter` says `Read to the end first: pgdn or space scrolls down.`
+- Any other option is a complete answer and is sent exactly as written: `approve` on a plan, `fix the finding`, `try a different change`, `fix it without these files`, `rewrite the tests`, `I fixed it, run the checks again`, `chore`, `keep docs (high risk)`, `close as already done`, `keep it open`, and the options that an agent wrote. It is sent only once the end of the question was on screen; before that, `enter` says `Read to the end first: pgdn or space scrolls down.`
 - `type my own answer` opens the text line, and `enter` sends what you type.
+- A budget question of an older ADS offers only `stop`, because it takes no other answer ([Limits of a change](/ads/docs/how-changes-land/#limits-of-a-change)).
 - A question that an older ADS asked, for example with the option `say how to fix it`, shows complete answers too.
 
 When the question alone does not say enough, a `Proposed` line above the options shows what the agents said: the problem that the reviewer found, the ruling of the arbiter, the argument of the implementer, or what blocks the implementer. For a stuck change an agent writes the answers, and `Details` lines explain them ([How a change lands](/ads/docs/how-changes-land/#answers-for-a-stuck-change)).
@@ -383,15 +384,15 @@ You see what each change at work does right now, stage by stage, and you can pau
 
 **What happens.** The list slides away and the control room shows one lane for each change at work, in every ADS repository of this machine. The header counts what the lanes do (running, waiting for you, paused, quiet) and the repositories, and shows the time. The selected lane lies on a lighter ground with a cyan bar on its left. Each lane has five lines:
 
-- The number and title of the change, its repository, and its round: `r1/3` is round 1 of the 3 rounds that ADS planned.
+- The number and title of the change, its repository, and its round: `r1` is round 1.
 - The stage track: plan, tests, implement, check, review, land. `✓` is done, `▶` is the stage that runs now, with its name in capitals, and `○` is not reached yet. `·` marks a stage the change does not have: only a feature has a plan, and a `docs` change has no tests.
 - What each finished stage gave, under its name: the steps of the plan, the frozen tests, the changed files, and the checks that passed, or `2 of 5 failed` in red. During the review, one light for each review layer: `●` clean, `◑` running, `○` not started, `✕` a finding.
 - One line in plain words that says what the running stage does now, for example `Reviewing: 3 layers, 1 done, no findings so far`. In a later round it names the review findings that the round fixes.
-- The tokens used against the budget of the change, as a bar and in numbers, and the time the team worked against its time limit. When the limit cannot be known, the numbers read `/ ?`.
+- The tokens used against the [token cap](/ads/docs/how-changes-land/#limits-of-a-change) of a change, as a bar and in numbers, and the time the team worked.
 
 Changes that wait for you come first, then the running ones, then the paused, the quiet and the stale ones, each oldest first. A lane changes its fourth line when the change is not running:
 
-- **It waits for you:** it lies on a faint amber ground, its amber left bar pulses gently, and the line says `WAITS FOR YOU · sign-off`, or `question`, `budget`, `stuck` (the last try failed and no try is open) or `landing stopped` (the landing stopped in the middle). `enter` on it closes the control room and selects its task in the list.
+- **It waits for you:** it lies on a faint amber ground, its amber left bar pulses gently, and the line says `WAITS FOR YOU · sign-off`, or `question`, `stuck` (the last try failed and no try is open) or `landing stopped` (the landing stopped in the middle). `enter` on it closes the control room and selects its task in the list.
 - **Paused:** `Paused · p to resume`.
 - **Quiet:** no new step for 15 minutes: `quiet for 22 min`, or in hours after an hour. The lane stops moving.
 - **Stale:** no new step for 12 hours: `stale · nothing has run for 13 h`, in amber.

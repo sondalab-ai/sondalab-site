@@ -1,6 +1,6 @@
 ---
 title: How a change lands
-summary: How ADS sets the risk of a change, which changes land by themselves, and the checks, review layers and budgets on the way.
+summary: How ADS sets the risk of a change, which changes land by themselves, and the checks, review layers and limits on the way.
 order: 2
 sources:
   - README.md
@@ -32,7 +32,7 @@ sources:
   - internal/flow/learning.go
   - internal/stage/learn.go
   - internal/stage/memory.go
-  - internal/flow/budget.go
+  - internal/flow/cap.go
   - internal/flow/checkslock.go
   - internal/flow/testsconflict.go
   - internal/flow/environment.go
@@ -57,7 +57,7 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: e88c11c5034ff1545cfb6c76d4b05f91e5d55df0
+syncedFrom: c2130008209d3db4362841d9a5274a0e05a72b0f
 verified: 2026-12-19
 ---
 
@@ -91,7 +91,7 @@ The team rule `unattended: true` (default `false`) lets the team key land every 
 - A `critical` change still waits for your sign-off. A reviewer can raise the risk to `critical`, and an unknown risk class waits too.
 - The size and scope limits below still apply. `high` has no line limit by default: set one with `review.max_diff_lines`, for example `review: {max_diff_lines: {high: 800}}`.
 - A change whose final review did not run on the reviewed code waits for your sign-off.
-- A question of the team, such as a used-up budget or a plan, still stops the change until you answer.
+- A question of the team, such as a plan, still stops the change until you answer.
 
 Turn it on with a team-rule change, which needs your approval. ADS reads it only from the config on the trunk. `ads audit verify` checks each landing with the config of the trunk commit it landed on. The rest of this page describes the default, with `unattended` off.
 
@@ -101,7 +101,7 @@ After your `ok <code>`, the change is signed with your key. If the change moved 
 
 Each `ads work` on a change that waits for your sign-off runs the checks again on the current trunk. The report then shows the notes the team learned, so you see them before you sign off. If the trunk moved and the change now conflicts with it, or a check fails, the change goes back to the team instead of showing ready.
 
-To change a change that waits for your sign-off, say "change X" in the session instead of approving. Claude Code passes your words with `--answer`, the team runs one more round with them, and the change then shows ready again with the new code. That round counts against the rounds budget like any other. When the change has used all its rounds, ADS first asks whether to spend one more budget.
+To change a change that waits for your sign-off, say "change X" in the session instead of approving. Claude Code passes your words with `--answer`, the team runs one more round with them, and the change then shows ready again with the new code. The tokens of that round count toward the token cap of the change. When the change already used its cap, the request ends the change ([Limits of a change](#limits-of-a-change)).
 
 Only a request in the session starts this round. A comment on the pull request of a waiting change does not: comments steer only rounds that are running. Until the requested round has run, the sign-off waits. `ads ask signoff` and `ads signoff` say `a change request waits: run ads work first, then sign off the new code`. If you ask for a change while the change is landing, ADS stops the landing and runs the round first. If an older ADS ignored a request on a waiting change, that request runs at the next `ads work` on the change after you upgrade.
 
@@ -147,7 +147,7 @@ Recommended  I fixed it, run the checks again
 Answer       say what to do in your own words, for example by repeating an option
 ```
 
-Fix the environment, then answer `I fixed it, run the checks again`: ADS runs the checks again on the same code, with no new round and no budget spent. To give up, stop the change.
+Fix the environment, then answer `I fixed it, run the checks again`: ADS runs the checks again on the same code, with no new round. To give up, stop the change.
 
 ## Tests of a change
 
@@ -163,7 +163,7 @@ A test file must load in the test runner. A file with a syntax error, or one tha
 
 Before it freezes the tests of a `bug` or `feature` change, ADS runs them on the base, without the change, and they must fail there. For a `feature` change in Go, ADS looks at each test function: a new test may not pass on the base, and at least one new or changed test must fail. A test method of a suite, such as `func (s *S) TestX`, counts as a test function. A test whose code did not change still counts as changed when a declaration that it uses changed, for example a top-level table of cases that got a new row. ADS judges each test by its folder and its name, so two tests with the same name in two folders each get their own result. An old test may pass, also when the test author changed it, for example to add a new item to a test that lists every item. The `Ready for sign-off` report then lists each changed old test that passed, one on each line under `Old tests    passed on the base:`, as the file path and the test name, for example `calc/calc_test.go: TestAdd`. The sign-off question lists the same tests under `Changed old tests that pass on the base too (check they were not weakened):`, so you can check that the change did not make them weaker.
 
-When a new Go test of a `feature` change passes on the current code, ADS first sends the tests back to the test author, once, in the same try, with no question. The test author gets the name of each such test and the rule: every test must fail on the current code, so a check of current behaviour goes inside a test that fails on the base, or the test is dropped. This second run of the test author counts against the budget of the change. Only when the new tests have the same problem again does ADS ask you, and a `Sent back` line under the question says that it already sent them back:
+When a new Go test of a `feature` change passes on the current code, ADS first sends the tests back to the test author, once, in the same try, with no question. The test author gets the name of each such test and the rule: every test must fail on the current code, so a check of current behaviour goes inside a test that fails on the base, or the test is dropped. This second run of the test author counts toward the token cap of the change. Only when the new tests have the same problem again does ADS ask you, and a `Sent back` line under the question says that it already sent them back:
 
 ```text
 Waiting for you: #20 Add a half-up mode to ApplyFee
@@ -206,7 +206,7 @@ The test author gets the test files to judge, the reason of the implementer when
 
 In a `bug` or `feature` change, a new test file and a file of the first frozen tests must still fail on the base after a repair. An existing test file that was not in the first frozen tests may pass on the base, as long as another frozen test still fails there. An example is a list that must name each new field. A repair that deletes a frozen test is refused when no remaining test fails on the base.
 
-The run goes on with no question. The call of the test author counts against the budget of the change. When a repair after two same rounds changes or deletes a frozen test, the change becomes at least `high` risk, so you sign it off: ADS, not the implementer, asked for that test change. The `Risk` line then gives the reason `a no_progress test repair changed frozen tests:` with the test files.
+The run goes on with no question. The call of the test author counts toward the token cap of the change. When a repair after two same rounds changes or deletes a frozen test, the change becomes at least `high` risk, so you sign it off: ADS, not the implementer, asked for that test change. The `Risk` line then gives the reason `a no_progress test repair changed frozen tests:` with the test files.
 
 The report shows one `Tests` line for each repair, for example `Tests        changed after the lock: p/n_test.go (new), p/c_test.go (changed) · reason: …`, or `kept after a request: p/k_test.go · reason: …` when the test author kept the tests that the implementer asked for. A repair that ADS started itself and that kept the tests says `kept:`. The report shows at most 2 repairs, then `+N more`. The sign-off question lists every test file changed after the lock ([Approvals, undo, pause and stop](/ads/docs/approvals-and-undo/#the-approval-block)).
 
@@ -280,7 +280,7 @@ A change of type `docs` has no test author: a test of a docs change passes befor
 
 ```text
 …
-#14  Plan   implementer, 1 review layer · at most 3 rounds · 1M tokens · 3600 s
+#14  Plan   implementer, 1 review layer · at most 60M tokens
 …
 Proof        docs only, no test · checks pass
 ```
@@ -426,31 +426,31 @@ When a reviewer raised the risk, the line reads `found by the sweep, a reviewer 
 
 The text of an account without write access on the repository is untrusted. `ads work` drops its comments, so they never reach the agents. An issue that such an account opened needs your `ok <code>` before the team reads it ([Approvals, undo, pause and stop](/ads/docs/approvals-and-undo/#an-issue-from-another-account)). Its fix files no follow-up issues. It lands by the same risk rules as any other change.
 
-## Budgets
+## Limits of a change
 
-Each change has a budget, so a stuck run stops and asks you before it spends more. By default:
+A change has three fixed limits. No setting changes them, and ADS never asks for more:
 
 <div class="table-wrap">
 
-| Risk | Rounds | Seconds | Tokens |
-|---|---|---|---|
-| trivial | 3 | 3600 | 1M |
-| low | 3 | 3600 | 1.5M |
-| medium | 3 | 3600 | 3M |
-| high | 3 | 3600 | 8M |
-| critical | 3 | 3600 | 8M |
+| Limit | Value |
+|---|---|
+| Tokens of one change, over all its tries | 60 million |
+| Steps of one try, landing tries not counted | 64 |
+| Time of one agent call | 60 minutes |
 
 </div>
 
-Tokens count every kind, cache reads included. The seconds count only the time while a stage runs: the time between two runs, a wait for your answer and a pause between runs are not counted. The time of the checks does not count either: ADS takes the time of each check off the run that ran it, so a slow computer makes a change slower but does not use up its time budget. Ctrl-C on `ads work` ends the running stage cleanly, and a run that was killed counts up to the last thing it recorded, at most about 5 minutes back. A change has no dollar limit by default. The assessor has a dollar limit of $1.00 per call. A `claude` agent gets the dollar limit of its call as `--max-budget-usd`, together with the adapter's `max_budget_usd`: the smaller one applies. A call that reaches it fails, and its cost still counts. When a change uses up its budget, it stops with a question that shows what the attempt spent against each limit, for example `The attempt used its token budget for low risk. Spent on this attempt: 1.5M of 1.5M tokens, 2 of 3 rounds, 1250 of 3600 seconds. Spend one more budget?` ADS recommends `stop` once a granted budget let work run, or when the last two rounds made no progress (see below). Otherwise it recommends `spend one more budget`. One more budget needs your approval. It sets the limit to what the attempt has spent so far plus one budget, so one grant always lets work go on. A later grant counts the spend only up to the limit of the grant before it. When the budget runs out in the middle of a review, ADS keeps the verdicts of the review layers that finished. After a grant, the review goes on with the layers that did not finish on the same code, and does not pay for the finished ones again.
+Tokens count every kind, cache reads included. ADS checks the cap before each agent call, so the last call can go over it. A call that runs 60 minutes is stopped and tried once more; when that call runs 60 minutes too, the change ends. ADS does not count the tokens of a call that it stopped, because the agent reports them only at its end.
 
-The changes of one clone take turns at their checks: only one runs its checks at a time, before the review and again before the landing. Two full test runs at once slow each other down until both reach their time limit. The agents of other changes keep working meanwhile. A change that waits for its turn prints `another change runs its checks now: this change waits for its turn. The wait uses none of its time budget.` once. The wait counts neither in its seconds nor in the 3-hour window of a sign-off. A pause or a stop ends the wait within 30 seconds, and Ctrl-C ends it at once.
+A change that reaches a limit ends. ADS closes its pull request with its branch, as for a stop, and prints its report with the reason, for example `this change used its 60 million tokens`. The log of the change stays. To try again, say "work on #12" (`ads work 12`): it starts a new change with a new count. The queue leaves such an issue out until you do that. A change that passed its review has no limit any more, because its landing needs no agent.
 
-Before the checks compute the risk of a change, its attempt gets the budget of its declared risk, or of the risk that its scope gets from the team rules when that is higher, not the default budget. A risk with no budget of its own falls back to the default.
+The calls of a fix have no dollar limit. The assessor call has a limit of $1.00 and 10 minutes. Claude Code gets a dollar limit as `--max-budget-usd`. A call that reaches it fails, and its cost still counts. Ctrl-C on `ads work` ends the running stage cleanly, and a run that was killed counts up to the last thing it recorded, at most about 5 minutes back.
 
-The team rule `budget_auto_grants`, a whole number from 0 to 3 and 0 by default, lets ADS grant that many budgets to an attempt by itself, with no question. ADS prints one line for each such grant, for example `ads granted one more budget by itself (automatic grant 1 of 2, budget_auto_grants): the attempt used its token budget.`, and records it in the signed log apart from a grant of yours. An undo never gets an automatic grant. To set your own budgets, change the team rules, for example "raise the budget for medium changes".
+An older ADS had a budget for each risk and asked for one more budget. Such a question can only be stopped now: `this change waits on a budget question of an older ads: stop it, then start it again`. The settings `budgets`, `budget_auto_grants` and `adapters.<name>.max_budget_usd` are gone. ADS ignores them on the trunk, `ads doctor` names them in a `Removed settings` warning, and a team-rule change whose config still holds one is refused with `budgets is not a setting any more: remove it`. The limits of a [sweep](/ads/docs/find-work/) stay.
 
-When the last two failed rounds made the same change and the checks gave the same results, the change makes no progress. ADS then stops before another round, asks one question and offers no extra budget:
+The changes of one clone take turns at their checks: only one runs its checks at a time, before the review and again before the landing. Two full test runs at once slow each other down until both reach their time limit. The agents of other changes keep working meanwhile. A change that waits for its turn prints `another change runs its checks now: this change waits for its turn.` once. The wait does not count in the 3-hour window of a sign-off. A pause or a stop ends the wait within 30 seconds, and Ctrl-C ends it at once.
+
+When the last two failed rounds made the same change and the checks gave the same results, the change makes no progress. ADS then stops before another round and asks one question:
 
 ```text
 Waiting for you: #12 ApplyFee truncates instead of rounding
@@ -462,9 +462,9 @@ Recommended  Round the fee half to even in ApplyFee and keep the truncation in F
 Answer       say what to do in your own words, for example by repeating an option
 ```
 
-When the frozen tests are among the checks that still fail, ADS first calls the test author for a test repair, with no question ([Tests of a change](#tests-of-a-change)). It asks only for a `docs` change or an undo, when the test author kept the same tests before, or when the try has used its 3 test repairs. When ADS knows the cause, the question names it, for example a check that fails on the base too at a risk that does not accept that. An agent writes the first option ([the answers of an agent](#answers-for-a-stuck-change)). When it wrote none, the options are `try a different change` and `stop`, and ADS recommends `stop`. To try again, pick an answer, or say what the implementer must do differently. A `Proposed` line shows what the implementer said about its last round. A change in the diff or in any check result never triggers this question, and the count starts again after your answer or a test repair. An automatic budget grant does not start the count again, so two equal rounds stop the change also when ADS granted a budget between them.
+When the frozen tests are among the checks that still fail, ADS first calls the test author for a test repair, with no question ([Tests of a change](#tests-of-a-change)). It asks only for a `docs` change or an undo, when the test author kept the same tests before, or when the try has used its 3 test repairs. When ADS knows the cause, the question names it, for example a check that fails on the base too at a risk that does not accept that. An agent writes the first option ([the answers of an agent](#answers-for-a-stuck-change)). When it wrote none, the options are `try a different change` and `stop`, and ADS recommends `stop`. To try again, pick an answer, or say what the implementer must do differently. A `Proposed` line shows what the implementer said about its last round. A change in the diff or in any check result never triggers this question, and the count starts again after your answer or a test repair.
 
-A fix can also go round in circles while each round changes the code: the frozen tests and one other check fail in turn. One round only the frozen tests fail, the next round only the other check fails, then only the frozen tests again. The two tests likely contradict each other, so another round would only flip them again. After three such failed rounds, ADS stops before another round, asks one question and offers no extra budget:
+A fix can also go round in circles while each round changes the code: the frozen tests and one other check fail in turn. One round only the frozen tests fail, the next round only the other check fails, then only the frozen tests again. The two tests likely contradict each other, so another round would only flip them again. After three such failed rounds, ADS stops before another round and asks one question:
 
 ```text
 Waiting for you: #12 ApplyFee truncates instead of rounding
@@ -474,23 +474,23 @@ Recommended  stop
 Answer       say what to do in your own words, for example by repeating an option
 ```
 
-Each quote is one failing line from the output of that check. The second option gives the implementer another round. An agent replaces it with a specific answer when it finds one ([the answers of an agent](#answers-for-a-stuck-change)). `rewrite the tests` ends this try and starts a fresh one: a new test author gets your answer, the question and the output of the checks that failed. Rounds where both checks fail together, or where only one of them fails each time, never trigger this question. As above, the count starts again after your answer or a test repair, and an automatic budget grant does not start it again.
+Each quote is one failing line from the output of that check. The second option gives the implementer another round. An agent replaces it with a specific answer when it finds one ([the answers of an agent](#answers-for-a-stuck-change)). `rewrite the tests` ends this try and starts a fresh one: a new test author gets your answer, the question and the output of the checks that failed. Rounds where both checks fail together, or where only one of them fails each time, never trigger this question. As above, the count starts again after your answer or a test repair.
 
-A budget can count only what the agents report. An `exec` agent must report each amount that the budget of its call limits, or ADS refuses its answer:
+ADS can count only what the agents report. An `exec` agent must report each amount that a limit of its call counts, or ADS refuses its answer:
 
-- With a token limit, its `cost` reports at least one of `tokens_in`, `tokens_out`, `tokens_cache_write` and `tokens_cache_read`. Every budget in the table above has one, and so does the assessor.
+- With a token limit, its `cost` reports at least one of `tokens_in`, `tokens_out`, `tokens_cache_write` and `tokens_cache_read`. Every call of a fix has one, the assessor call too.
 - With a dollar limit, its `cost` reports `usd`. The assessor always has one, so an `exec` assessor always reports `usd`.
 - A field that is `null` counts as missing. A reported `0` is accepted.
 
-The error names what is missing, for example `exec adapter: the cost has no usd and no tokens, but the budget limits them`. A `claude` agent fails the same way when its call has a dollar limit and Claude Code reports no cost: `claude adapter: output has no total_cost_usd, but the budget limits usd`.
+The error names what is missing, for example `exec adapter: the cost has no usd and no tokens, but a limit of the call counts them`. A `claude` agent fails the same way when its call has a dollar limit and Claude Code reports no cost: `claude adapter: output has no total_cost_usd, but a limit of the call counts usd`.
 
-An `exec` adapter can declare in its `facts` block which amounts its agent reports, for example `facts: {cost: [tokens]}`. `cost` lists `tokens`, `usd`, both, or none (`[]`). An amount that the list leaves out is declared as not reported. Without `cost`, ADS checks each answer against the budget of its call, as above.
+An `exec` adapter can declare in its `facts` block which amounts its agent reports, for example `facts: {cost: [tokens]}`. `cost` lists `tokens`, `usd`, both, or none (`[]`). An amount that the list leaves out is declared as not reported. Without `cost`, ADS checks each answer against the limits of its call, as above.
 
-- After each call, an answer that leaves out an amount the list promises fails, also when no budget limits it. The error then ends in `or the adapter facts promise them`, for example `exec adapter: the cost has no usd, but the budget limits them or the adapter facts promise them`.
-- When the config loads, ADS refuses a budget that limits an amount the list leaves out, because each call would fail after its spend. For example `adapters.codex: facts.cost says the agent does not report usd, but budgets.high.usd limits usd for the implementer: add usd to facts.cost`.
-- A limit that the config does not set is marked `(built in)`, for example `budgets.default.tokens (built in)`. For the `escalate_to` adapter of the implementer, the error says `for the implementer (escalate_to of <implementer adapter>)`.
-- Every budget in the table has a token limit, and so does the sweep, so a role adapter with a `cost` list must list `tokens`. The assessor budget limits both amounts, $1.00 and 200,000 tokens per call, so an `exec` assessor with a `cost` list must list `tokens` and `usd`. Its error names `the assessor budget ($1.00 per call)` or `the assessor budget (200,000 tokens per call)`.
-- A trunk config that already has such a budget still reads, so a team-rule change can repair it. `ads doctor` shows the error as an `Adapter costs` warning ([Getting started](/ads/docs/getting-started/#check-ads-doctor)).
+- After each call, an answer that leaves out an amount the list promises fails, also when no limit counts it. The error then ends in `or the adapter facts promise them`, for example `exec adapter: the cost has no usd, but a limit of the call counts them or the adapter facts promise them`.
+- When the config loads, ADS refuses a `cost` list that leaves out an amount with a limit, because each call would fail after its spend. For example `adapters.codex: facts.cost says the agent does not report tokens, but the fixed token cap of a change limits tokens for the implementer: add tokens to facts.cost`. For the `escalate_to` adapter of the implementer, the error says `for the implementer (escalate_to of <implementer adapter>)`.
+- Every role has a token limit, so a role adapter with a `cost` list must list `tokens`. The assessor also has the limit of $1.00 per call, so an `exec` assessor with a `cost` list must list `tokens` and `usd`. The same holds for the adapter that `needs_design_adapter` names, which makes a second assessor call. For it the error says `for the assessor (needs_design_adapter)`.
+- A limit of the sweep that the config does not set is marked `(built in)`, for example `sweep.budget.tokens (built in)`.
+- A trunk config that already has such a list still reads, so a team-rule change can repair it. `ads doctor` shows the error as an `Adapter costs` warning ([Getting started](/ads/docs/getting-started/#check-ads-doctor)).
 
 ### Answers for a stuck change
 
@@ -502,9 +502,9 @@ Before ADS asks about a stuck change, an agent reads the code, the failures, the
 - The frozen tests and another check contradict each other.
 - ADS refused the new tests.
 
-The answer you pick goes to the next agent with its details. You can always type your own answer. The text comes from an agent, so an answer of it never approves anything: it adds no budget, allows no file outside the request and approves no plan.
+The answer you pick goes to the next agent with its details. You can always type your own answer. The text comes from an agent, so an answer of it never approves anything: it allows no file outside the request and approves no plan.
 
-The call uses the adapter of the implementer and can only read. It takes at most 3 minutes and counts against the budget of the change. When the call fails, or when the budget is used up, the question offers general answers, such as `try a different change`.
+The call uses the adapter of the implementer and can only read. It takes at most 3 minutes and counts toward the token cap of the change. When the call fails, the question offers general answers, such as `try a different change`.
 
 ## Example: the same fix, two outcomes
 

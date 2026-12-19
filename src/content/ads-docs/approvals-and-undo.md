@@ -51,17 +51,17 @@ sources:
   - internal/cli/signoff.go
   - internal/cli/status.go
   - internal/inbox/room.go
-syncedFrom: e88c11c5034ff1545cfb6c76d4b05f91e5d55df0
+syncedFrom: c2130008209d3db4362841d9a5274a0e05a72b0f
 verified: 2026-12-19
 ---
 
-This page answers: what needs my approval, how do I give it, and what is the difference between undo, pause and stop? These actions wait for you: a sign-off, an undo, a stop, one more budget, a change of the team rules or of the team notes, a learned note that the team holds for you, forgetting or resetting learned notes, and work on an issue that an account without write access opened. A pause does not, because it loses nothing. Neither does dropping a waiting note or dismissing a reviewer flag on your computer ([Team notes](/ads/docs/team-notes/)).
+This page answers: what needs my approval, how do I give it, and what is the difference between undo, pause and stop? These actions wait for you: a sign-off, an undo, a stop, a change of the team rules or of the team notes, a learned note that the team holds for you, forgetting or resetting learned notes, and work on an issue that an account without write access opened. A pause does not, because it loses nothing. Neither does dropping a waiting note or dismissing a reviewer flag on your computer ([Team notes](/ads/docs/team-notes/)).
 
 A fix of an issue that `ads sweep` filed needs your sign-off from risk `medium` up, even after a clean run. Its text is untrusted, so its fix files no follow-up issues ([How a change lands](/ads/docs/how-changes-land/#sweep-issues)).
 
 ## The approval block
 
-When an action needs you, Claude Code shows one block. Every block ends with the same short tail: `ads needs your approval:` and what ADS asks to do, one indented line with its cost or effect, a blank line, and last the line to reply with. A sign-off, a team-rule change, a note question or an issue from another account shows every detail in full above the tail. A budget, stop or undo question is the 4 lines of the tail alone, except an undo whose runbook path does not fit on the effect line: the path then goes on its own line above the tail. Every line of the block but the last ends with ` |`, so the parts stay apart when Claude Code removes the line breaks. Claude Code shows the block in the `PostToolUse:Bash says:` line under the `ads ask` command. That line can sit inside a collapsed "Ran N shell commands" group: expand it to read the question and the code at its end.
+When an action needs you, Claude Code shows one block. Every block ends with the same short tail: `ads needs your approval:` and what ADS asks to do, one indented line with its cost or effect, a blank line, and last the line to reply with. A sign-off, a team-rule change, a note question or an issue from another account shows every detail in full above the tail. A stop or undo question is the 4 lines of the tail alone, except an undo whose runbook path does not fit on the effect line: the path then goes on its own line above the tail. Every line of the block but the last ends with ` |`, so the parts stay apart when Claude Code removes the line breaks. Claude Code shows the block in the `PostToolUse:Bash says:` line under the `ads ask` command. That line can sit inside a collapsed "Ran N shell commands" group: expand it to read the question and the code at its end.
 
 **Situation.** #13 adds a target to the `Makefile`, which a path rule makes high risk. The report says `Ready for sign-off`.
 
@@ -152,7 +152,7 @@ The log hides secrets. `input` is the command, path or pattern of the call. ADS 
 | Action | You say | Needs approval | Loses work | Can still land |
 |---|---|---|---|---|
 | undo | `undo #12` | yes | no: a signed revert takes the change off the trunk, and its history stays | it has landed; the revert is reviewed before it lands |
-| pause | `pause #12` | no | no: the pull request, the branch, the tests and the budget used stay | yes: the step that runs when you pause can still land it |
+| pause | `pause #12` | no | no: the pull request, the branch, the tests and the count of tokens used stay | yes: the step that runs when you pause can still land it |
 | stop | `stop #12` | yes | yes: the work ends, the pull request is closed and its branch deleted | no |
 
 </div>
@@ -253,22 +253,9 @@ To try again, run ads work 14 --answer "<what to change>".
 
 After a stop, Claude Code can make the fix by hand, but only after your explicit yes in the chat. That yes is a plain answer, not an `ok <code>`. Claude Code makes the fix on a new branch from the trunk, with a name outside `ads/`, pushes only that branch, and opens its pull request into the trunk. It never pushes to the trunk and never merges the pull request: you review it and merge it. It never starts a hand fix while the change is not stopped.
 
-## One more budget
+## Stop a change without an issue
 
-When a change uses up its budget, it stops with a question. Spending more needs your approval.
-
-```text
-ads needs your approval: spend one more budget on #12 "ApplyFee truncates instead of rounding"
-  One more budget: 1.5M tokens. Spent on this change so far: 1.5M tokens. Risk: low.
-
-To approve, reply:   ok 5a03
-```
-
-`Spent on this change so far` counts every attempt of the change. After your `ok <code>`, the limit becomes what the attempt has spent plus one budget of the same size, so the team can go on. With the team rule `budget_auto_grants` set, ADS grants up to that many budgets by itself before it asks you. [How a change lands](/ads/docs/how-changes-land/) lists the budgets.
-
-## Stop or budget for a change without an issue
-
-A change that you started from a plain description has no issue number. For its stop and budget questions, Claude Code asks with the change id, for example `ads ask stop CDR-0042` or `ads ask budget CDR-0042`. It finds the id with `ads cdr list`, and asks you when it cannot tell which change is yours. Claude Code shows a question only when the `ads ask` command holds none of `| ; & < > $ ( )`, a backtick or a line break outside quotes, and no `$` or backtick inside double quotes. A description often holds one, and is safe in single quotes. The approval holds for that change only. After your `ok <code>`, Claude Code runs the stop or the budget answer with the description, as before.
+A change that you started from a plain description has no issue number. For its stop question, Claude Code asks with the change id, for example `ads ask stop CDR-0042`. It finds the id with `ads cdr list`, and asks you when it cannot tell which change is yours. Claude Code shows a question only when the `ads ask` command holds none of `| ; & < > $ ( )`, a backtick or a line break outside quotes, and no `$` or backtick inside double quotes. A description often holds one, and is safe in single quotes. The approval holds for that change only. After your `ok <code>`, Claude Code runs the stop with the description, as before.
 
 In a terminal, `ads work` and `ads status` take the change id too, so you need not repeat the description: for example `ads status CDR-0042`, `ads work CDR-0042 --stop` or `ads work CDR-0042 --answer "<your words>"`. A change id stands alone: `a change id takes no other issue or change id`. An id that matches no change is refused with `no change has the id CDR-0042`. When a change moved during a sign-off, `ads signoff` names the next commands by the change id: `Next: ads status CDR-0042, then ads work CDR-0042`.
 

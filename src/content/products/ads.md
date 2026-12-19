@@ -27,8 +27,8 @@ the change, and a short `ok <code>` from you, which signs it with your key.
 Every step is a signed event in git, and every landed change can be undone
 with a signed revert.
 
-Each change has a budget of rounds, seconds and tokens for its risk, and asks
-before it spends more. You can pause, stop or undo a change by saying so. The
+Each change has one fixed token cap. A change that reaches it ends with a
+report and never asks for more. You can pause, stop or undo a change by saying so. The
 approval guard is a text filter that runs as your user, not an OS sandbox,
 and `ads` needs Claude Code. It is in beta, and the repository is private
 for now.

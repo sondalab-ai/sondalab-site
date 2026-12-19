@@ -45,7 +45,7 @@ sources:
   - internal/onboard/commitkey.go
   - internal/sign/commitkey.go
   - internal/cli/sessionsign.go
-syncedFrom: e88c11c5034ff1545cfb6c76d4b05f91e5d55df0
+syncedFrom: c2130008209d3db4362841d9a5274a0e05a72b0f
 verified: 2026-12-19
 ---
 
@@ -129,7 +129,7 @@ On a new repository, `ads init` picks the agents that `.ads/config.yaml` gets, s
 
 - **Claude Code is installed.** When the `claude` CLI is on your `PATH`, `ads init` asks whether to use the claude agents for every role. The default is yes, and with `--yes` or without a terminal it takes yes. Then `claude-opus` implements, and `claude-sonnet` writes the tests, reviews, settles disputes, assesses the requests and sweeps the trunk ([Find work](/ads/docs/find-work/)).
 - **No Claude Code, or you say no.** Every role gets the `fake` adapter, which does no work, and a first change stops at the assessor. Install Claude Code if it is missing, then ask its session to "use the claude agents for every role". That is a team-rule change, so it needs your approval (see [Approvals, undo, pause and stop](/ads/docs/approvals-and-undo/)).
-- **Your own agent command.** An adapter of kind `exec` runs a command you name. It must report the cost of each call, or ADS refuses its answer ([How a change lands](/ads/docs/how-changes-land/#budgets)). An optional `facts` block says what the agent does, because ADS cannot see it: `cost` lists the amounts each answer reports (`tokens`, `usd`, both, or `[]`), `schema` is `native` when the agent enforces the result schema itself (the default is `validated`), and `sessions: false` says that it keeps no session files.
+- **Your own agent command.** An adapter of kind `exec` runs a command you name. It must report the cost of each call, or ADS refuses its answer ([How a change lands](/ads/docs/how-changes-land/#limits-of-a-change)). An optional `facts` block says what the agent does, because ADS cannot see it: `cost` lists the amounts each answer reports (`tokens`, `usd`, both, or `[]`), `schema` is `native` when the agent enforces the result schema itself (the default is `validated`), and `sessions: false` says that it keeps no session files.
 
 **You see**, with Claude Code installed:
 
@@ -149,7 +149,7 @@ $ ads init
     Try: install Claude Code, then ask its session: use the claude agents for every role
 ```
 
-Each kind reads only its own keys. Every kind reads `kind`, `allowed_tools` and `escalate_to`. Besides those, `fake` reads only `script`, `exec` reads only `command` and `facts`, and `claude` reads only `model`, `max_budget_usd`, `permission_mode` and `bare`. ADS refuses any other key when the config loads, also when it holds an empty value such as `bare: false`, for example `adapters.x: kind exec does not read model: remove the key`. A trunk config that already has such a key still reads, so a team-rule change can remove it.
+Each kind reads only its own keys. Every kind reads `kind`, `allowed_tools` and `escalate_to`. Besides those, `fake` reads only `script`, `exec` reads only `command` and `facts`, and `claude` reads only `model`, `permission_mode` and `bare`. ADS refuses any other key when the config loads, also when it holds an empty value such as `bare: false`, for example `adapters.x: kind exec does not read model: remove the key`. A trunk config that already has such a key still reads, so a team-rule change can remove it.
 
 Where an agent runs depends on its kind. An `exec` adapter runs under the sandbox driver (`sandbox.driver`, default `none`). With `none` it runs on your machine as you, with your `HOME` and no file isolation, so its command can read any of your files, for example the gh login in `~/.config/gh/hosts.yml`. Use driver `container` to isolate it: the command then runs in a container with no network, a read-only root, and only the work directory and a scratch `/tmp`. A `claude` adapter always runs on your machine, for its login. ADS limits it through Claude Code: Claude Code gets the tools of `allowed_tools` (by default `Read(./**)`, plus `Edit(./**)` and `Write(./**)` for the test author and the implementer), with those allow rules, no MCP server and no `Bash`. In the `dontAsk` mode (the default), a role that may read also gets `Glob` and `Grep` with no allow rule, so it can find files by name or content. Claude Code then refuses a search outside the work directory, or the search finds nothing there. In the `dontAsk` mode, Claude Code lets a role that may read read every file in the work directory, so a `Read` rule narrower than `./**` does not narrow it. The config refuses `Bash`, `Glob`, `Grep` (in any letter case), an entry that holds more than one rule, a `Read`, `Edit` or `Write` rule that is not scoped to the work directory, and a `permission_mode` such as `bypassPermissions`: it allows only `manual`, `acceptEdits`, `plan` and `dontAsk`. ADS does not check other tools that the team adds to `allowed_tools`, such as `WebFetch`, and it does not isolate the claude process from your files.
 
@@ -166,7 +166,8 @@ It also checks the agents and their config. The adapters of the roles count, and
 - `Agent login (<adapter>)` runs the login check of the adapter with your shell environment: `claude auth status` for a `claude` adapter. An `exec` or `fake` adapter has no login check and no line. The line warns when the CLI is missing, when the check fails, or when it does not finish in 15s.
 - `Agent facts (<adapter>)` says who checks the result schema and whether the agent keeps session files, for every adapter other than `fake`. It warns when the agent keeps session files, because they hold the change and its code outside the worktree. An `exec` adapter keeps them by default. For an `exec` adapter each fact says `(declared)` when the `facts` block sets it, and `(default)` otherwise.
 - An `Adapter keys` warning shows the first key that the kind of an adapter does not read, with the fix `remove the key with a team-rule change`.
-- An `Adapter costs` warning shows a budget that limits an amount which an adapter declares it does not report, with the fix `change facts.cost or the budget with a team-rule change` ([How a change lands](/ads/docs/how-changes-land/#budgets)).
+- An `Adapter costs` warning shows a limit on an amount which an adapter declares it does not report, with the fix `change facts.cost with a team-rule change` ([How a change lands](/ads/docs/how-changes-land/#limits-of-a-change)).
+- A `Removed settings` warning names settings that ADS has no more and ignores, such as `budgets`, with the fix `remove them with a team-rule change`.
 
 `ads work` refuses a config with an `Adapter keys` or an `Adapter costs` warning.
 

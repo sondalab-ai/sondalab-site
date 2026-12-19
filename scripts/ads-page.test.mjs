@@ -23,7 +23,7 @@ test('the repo notice shows until the repository is public, then the link does',
 });
 
 test('the benefit sections come in the agreed order, after four steps', () => {
-  assert.deepEqual(ADS_BENEFITS.map((b) => b.id), ['talk', 'risk', 'signed', 'control', 'budget']);
+  assert.deepEqual(ADS_BENEFITS.map((b) => b.id), ['talk', 'risk', 'signed', 'control', 'limits']);
   assert.equal(ADS_STEPS.length, 4);
 });
 
@@ -64,16 +64,14 @@ test('every recipe link is a docs path with the trailing slash', () => {
 // Every number on the page was checked against the ADS code at 29fbba3; a new
 // one must be checked too, so the test lists the ones that were.
 const VERIFIED = new Set([
-  '1', // internal/config/config.go:524 trivial 1M tokens, and low 1.5M (the regex stops at the dot)
-  '3', // internal/config/config.go:517 Rounds: 3
-  '60', // internal/approve/approve.go:31 TTL = 60 * time.Minute
+  '60', // internal/approve/approve.go:31 TTL = 60 * time.Minute; internal/config/config.go TokenCap = 60_000_000; internal/agent/timeout.go MaxCallSeconds = 3600
+  '64', // internal/flow/cap.go maxAttemptSteps = 64
   '12', // example: issue #12, as in the ADS README table
   '13', // example: issue #13, as in internal/report/view_test.go
   '20', // internal/config/config.go:587 trivial 20 lines
   '200', // internal/config/config.go:587 low 200 lines
   '400', // internal/config/config.go:587 medium 400 lines
   '2.38', // scripts/install.sh:38 git 2.38 or newer
-  '3600', // internal/config/config.go:517 Seconds: 3600
 ]);
 
 test('the copy states no number that was not verified', () => {
@@ -81,17 +79,15 @@ test('the copy states no number that was not verified', () => {
   for (const n of found) assert.ok(VERIFIED.has(n), `unverified number ${n}`);
 });
 
-// The number regex reads 1.5M as 1 and 3M as nothing, so the budget table is
-// checked cell by cell (internal/config/config.go:517, 524-525).
-test('the budget table holds the built-in budgets', () => {
-  const budget = ADS_BENEFITS.find((b) => b.id === 'budget');
-  assert.deepEqual(budget.table.head, ['Risk', 'Rounds', 'Seconds', 'Tokens']);
-  assert.deepEqual(budget.table.rows, [
-    ['trivial', '3', '3600', '1M'],
-    ['low', '3', '3600', '1.5M'],
-    ['medium', '3', '3600', '3M'],
-    ['high', '3', '3600', '8M'],
-    ['critical', '3', '3600', '8M'],
+// The fixed limits, cell by cell (ADS internal/config/config.go TokenCap,
+// internal/flow/cap.go maxAttemptSteps, internal/agent/timeout.go MaxCallSeconds).
+test('the limits table holds the fixed limits', () => {
+  const limits = ADS_BENEFITS.find((b) => b.id === 'limits');
+  assert.deepEqual(limits.table.head, ['Limit', 'Value']);
+  assert.deepEqual(limits.table.rows, [
+    ['Tokens of one change, over all its tries', '60 million'],
+    ['Steps of one try, landing tries not counted', '64'],
+    ['Time of one agent call', '60 minutes'],
   ]);
 });
 
@@ -144,12 +140,12 @@ test('the talk table shows the team-rule row of the README', () => {
   assert.ok(talk.table.rows.some((r) => r[0] === '“be stricter on payment/”'), 'no payment/ row');
 });
 
-// The landing and the docs state the same budgets and size limits, read from
+// The landing and the docs state the same fixed limits and size limits, read from
 // the docs page that the drift check ties to ADS internal/config/config.go.
-test('the landing budgets and size limits equal how-changes-land', () => {
+test('the landing limits and size limits equal how-changes-land', () => {
   const doc = readFileSync(new URL('../src/content/ads-docs/how-changes-land.md', import.meta.url), 'utf8');
-  const budget = ADS_BENEFITS.find((b) => b.id === 'budget');
-  for (const row of budget.table.rows) assert.ok(doc.includes(`| ${row.join(' | ')} |`), `docs miss budget row ${row.join(', ')}`);
+  const limits = ADS_BENEFITS.find((b) => b.id === 'limits');
+  for (const row of limits.table.rows) assert.ok(doc.includes(`| ${row.join(' | ')} |`), `docs miss limit row ${row.join(', ')}`);
   const docLimits = Object.fromEntries([...doc.matchAll(/^- `(trivial|low|medium)`: at most (\d+)/gm)].map((m) => [m[1], m[2]]));
   const risk = ADS_BENEFITS.find((b) => b.id === 'risk').body.join(' ');
   const m = risk.match(/(\d+) changed lines for trivial, (\d+) for low, (\d+) for medium/);
