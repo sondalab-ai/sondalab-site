@@ -111,8 +111,8 @@ const tail = ADS_BENEFITS.length;
         </ol>
         <ul class="exits" aria-label="How step 4 ends">
           {ADS_EXITS.map((x, i) => (
-            <li class:list={['exit', i === 0 ? 'exit--lands' : 'exit--waits']}>
-              <span class="exit__when">{x.when}</span>
+            <li class:list={['sl-card', 'exit', 'sl-art-wash', 'sl-art-wash--tide', 'sl-art-wash--subtle', i === 0 ? 'exit--lands' : 'exit--waits']} data-sl-art-seed={`ads-exit-${i + 1}`}>
+              <span class="exit__when"><i class="exit__dot" aria-hidden="true"></i>{x.when}</span>
               <span class="exit__then">{ticks(x.then).map((p) => (p.code ? <code>{p.text}</code> : p.text))}</span>
             </li>
           ))}
@@ -328,9 +328,9 @@ const tail = ADS_BENEFITS.length;
       left: 25%;
       right: 25%;
       height: var(--sl-space-4);
-      border: 2px dashed var(--slc-accent-text);
+      border: 1px solid color-mix(in srgb, var(--slc-accent-text) 42%, transparent);
       border-bottom: 0;
-      opacity: 0.55;
+      border-radius: var(--sl-radius-sm) var(--sl-radius-sm) 0 0;
     }
     .exits::after {
       content: '';
@@ -338,21 +338,49 @@ const tail = ADS_BENEFITS.length;
       top: 0;
       left: 75%;
       height: var(--sl-space-5);
-      border-left: 2px dashed var(--slc-accent-text);
-      opacity: 0.55;
+      border-left: 1px solid color-mix(in srgb, var(--slc-accent-text) 42%, transparent);
     }
   }
   .exit {
+    position: relative;
     display: grid;
-    gap: var(--sl-space-1);
-    padding: var(--sl-space-3) var(--sl-space-4);
-    border: 1px solid var(--slc-border-subtle);
-    border-inline-start: 4px solid var(--slc-accent-text);
-    border-radius: var(--sl-radius-md);
+    gap: var(--sl-space-2);
+    padding: var(--sl-space-4) var(--sl-space-5);
+    overflow: hidden;
   }
-  .exit--waits { border-inline-start-style: dashed; }
-  .exit__when { font-family: var(--sl-font-mono); font-size: 0.85rem; color: var(--slc-text-secondary); }
-  .exit__then { font-weight: 600; }
+  /* Delicate top optical hairline (Sondalab specular language, never a thick left stripe). */
+  .exit::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: var(--sl-space-4) 36%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--_exit-tone), transparent);
+    pointer-events: none;
+  }
+  .exit--lands { --_exit-tone: var(--slc-success-text, var(--slc-success)); }
+  .exit--waits { --_exit-tone: var(--slc-accent-text); }
+  .exit__when {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sl-space-2);
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-xs);
+    letter-spacing: 0.04em;
+    color: var(--slc-text-secondary);
+  }
+  .exit__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--_exit-tone);
+  }
+  .exit--waits .exit__dot {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--_exit-tone);
+  }
+  .exit__then { font-weight: 600; color: var(--slc-text); }
 
   /* A wide table scrolls in its own box, never the page. */
   .table-wrap { overflow-x: auto; max-width: 100%; }
