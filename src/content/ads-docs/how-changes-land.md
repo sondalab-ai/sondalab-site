@@ -57,8 +57,8 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: ad1c02ca18fb84e7b8fa5e7cc033c0145b348457
-verified: 2026-12-18
+syncedFrom: 2d8a9e436951aa290458fa8b7903ffbfa93e8fe3
+verified: 2026-12-19
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
@@ -84,6 +84,16 @@ Agents cannot lower the risk below the path rules. The risk decides who signs th
 </div>
 
 The team key signs only once `ads init` has set up the team key and listed it as trusted in `.ads/allowed_signers`. Until then `ads work` does not start, so no change runs or lands.
+
+The team rule `unattended: true` (default `false`) lets the team key land every risk below `critical`:
+
+- A `high` change lands by itself. So does a `medium` change after a dispute or a stall, and a fix of a sweep issue at `medium` or `high`.
+- A `critical` change still waits for your sign-off. A reviewer can raise the risk to `critical`, and an unknown risk class waits too.
+- The size and scope limits below still apply. `high` has no line limit by default: set one with `review.max_diff_lines`, for example `review: {max_diff_lines: {high: 800}}`.
+- A change whose final review did not run on the reviewed code waits for your sign-off.
+- A question of the team, such as a used-up budget or a plan, still stops the change until you answer.
+
+Turn it on with a team-rule change, which needs your approval. ADS reads it only from the config on the trunk. `ads audit verify` checks each landing with the config of the trunk commit it landed on. The rest of this page describes the default, with `unattended` off.
 
 A report that starts with `Ready for sign-off` waits for you. Its `Sign-off` line says `read the code with ads diff 13, then approve` (the issue number, or the change id when there is no issue). Claude Code runs `ads diff 13` for you, then asks for your approval in the same turn. `ads diff` is read-only and pushes nothing. In a Claude Code session it lists the changed files, then opens the code in the tool git names in `diff.guitool` when that is set. Else it says `Read it in ads inbox: select #13 and press d.`: `ads inbox` shows the code over its list, and a sign-off approval there shows `Approve` under the code ([Approve in the dashboard](/ads/docs/approvals-and-undo/#approve-in-the-dashboard)). In a terminal it opens `diff.tool` or `diff.guitool`, else the ADS viewer in place. Next to the code, the ADS viewer shows the implementer's summary of each round and its notes on the lines it calls significant ([One more round](/ads/docs/everyday-use/#one-more-round)).
 

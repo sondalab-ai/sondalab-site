@@ -45,8 +45,8 @@ sources:
   - internal/onboard/commitkey.go
   - internal/sign/commitkey.go
   - internal/cli/sessionsign.go
-syncedFrom: ad1c02ca18fb84e7b8fa5e7cc033c0145b348457
-verified: 2026-12-18
+syncedFrom: 2d8a9e436951aa290458fa8b7903ffbfa93e8fe3
+verified: 2026-12-19
 ---
 
 This page answers: what do I need, how do I install `ads`, what does the setup ask, and what does my first change look like? You run the install and the setup once, in a terminal. After that you work by talking to Claude Code.
