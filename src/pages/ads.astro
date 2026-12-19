@@ -67,9 +67,41 @@ const tail = ADS_BENEFITS.length;
           {ADS_STEPS.map((s, i) => (
             <li class="step">
               <div class="step__node" aria-hidden="true">
-                <span class="step__num sl-px">{String(i + 1).padStart(2, '0')}</span>
+                <span class="step__art sl-art-wash sl-art-wash--bloom sl-art-wash--vivid" data-sl-art-seed={`ads-node-${i + 1}`}>
+                  {i === 0 && (
+                    <svg viewBox="0 0 36 36" fill="none" class="step__glyph">
+                      <circle cx="18" cy="18" r="11" stroke="currentColor" stroke-width="1.25" stroke-opacity="0.35" stroke-dasharray="2.5 2.5" />
+                      <path d="M18 5v6M18 25v6M5 18h6M25 18h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                      <path d="M13 18.5l3.2 3.2L23.5 14" stroke="var(--slc-accent-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  )}
+                  {i === 1 && (
+                    <svg viewBox="0 0 36 36" fill="none" class="step__glyph">
+                      <path d="M8 26A14 14 0 0 1 22 12v14H8Z" fill="var(--slc-accent-depth)" fill-opacity="0.28" />
+                      <path d="M14 26A12 12 0 0 1 26 14" stroke="var(--slc-accent-text)" stroke-width="2" stroke-linecap="round" />
+                      <polygon points="10,10 19,10 10,19" fill="currentColor" fill-opacity="0.82" />
+                      <circle cx="25" cy="24" r="3" fill="var(--slc-accent-text)" />
+                    </svg>
+                  )}
+                  {i === 2 && (
+                    <svg viewBox="0 0 36 36" fill="none" class="step__glyph">
+                      <polygon points="18,7 29,12.5 18,18 7,12.5" fill="var(--slc-accent-text)" fill-opacity="0.30" stroke="var(--slc-accent-text)" stroke-width="1.4" stroke-linejoin="round" />
+                      <polyline points="7,18 18,23.5 29,18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85" />
+                      <polyline points="7,23.5 18,29 29,23.5" stroke="var(--slc-accent-depth)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  )}
+                  {i === 3 && (
+                    <svg viewBox="0 0 36 36" fill="none" class="step__glyph">
+                      <path d="M18 7v9m0 0l-7.5 7.5M18 16l7.5 7.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.75" />
+                      <rect x="14.5" y="4.5" width="7" height="7" rx="1.5" transform="rotate(45 18 8)" fill="var(--slc-accent-text)" />
+                      <circle cx="10.5" cy="24.5" r="3.2" fill="var(--slc-accent-depth)" />
+                      <circle cx="25.5" cy="24.5" r="3.2" stroke="var(--slc-accent-text)" stroke-width="1.6" />
+                    </svg>
+                  )}
+                </span>
+                <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
               </div>
-              <div class="sl-card step__card">
+              <div class="sl-card step__card sl-art-wash sl-art-wash--canopy sl-art-wash--subtle" data-sl-art-seed={`ads-${i + 1}`}>
                 <p class={markClass(i + 1)}>{s.who}</p>
                 <h3>{s.title}</h3>
                 <p class="sl-prose">{s.body}</p>
@@ -79,8 +111,8 @@ const tail = ADS_BENEFITS.length;
         </ol>
         <ul class="exits" aria-label="How step 4 ends">
           {ADS_EXITS.map((x, i) => (
-            <li class:list={['exit', i === 0 ? 'exit--lands' : 'exit--waits']}>
-              <span class="exit__when">{x.when}</span>
+            <li class:list={['sl-card', 'exit', 'sl-art-wash', 'sl-art-wash--tide', 'sl-art-wash--subtle', i === 0 ? 'exit--lands' : 'exit--waits']} data-sl-art-seed={`ads-exit-${i + 1}`}>
+              <span class="exit__when"><i class="exit__dot" aria-hidden="true"></i>{x.when}</span>
               <span class="exit__then">{ticks(x.then).map((p) => (p.code ? <code>{p.text}</code> : p.text))}</span>
             </li>
           ))}
@@ -193,30 +225,59 @@ const tail = ADS_BENEFITS.length;
   .sec-body { display: grid; gap: var(--sl-space-3); max-width: 62ch; margin-bottom: clamp(1.6rem, 3vw, 2.4rem); }
   .sec-body p { margin: 0; }
 
-  /* The four steps on one rail: a pixel numeral on a node, the rail running
-     through the nodes, and the card under it. Narrow: the rail runs down the
-     left edge instead. Step 4 ends in a fork of two exits. */
+  /* The four steps on one rail: a hand-washed watercolor art medallion and
+     crisp geometric emblem for each phase, linked by a subtle Solaris optical
+     thread. Narrow: the rail runs down the left edge instead. */
   .steps { display: grid; gap: var(--sl-space-5); margin: 0; padding: 0; list-style: none; }
   .step { position: relative; display: grid; grid-template-columns: auto 1fr; gap: var(--sl-space-4); min-width: 0; }
-  .step__node { position: relative; display: flex; justify-content: center; }
+  .step__node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sl-space-2);
+  }
+  .step__art {
+    position: relative;
+    z-index: 1;
+    display: inline-grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--slc-surface);
+    border: 1px solid var(--slc-edge-control);
+    box-shadow: var(--slc-depth-island);
+    color: var(--slc-text);
+    flex: none;
+  }
+  .step__glyph {
+    width: 2.1rem;
+    height: 2.1rem;
+    display: block;
+  }
   .step__num {
     position: relative;
     z-index: 1;
-    display: inline-block;
-    font-size: var(--sl-text-px-4);
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    color: var(--slc-accent-text);
     line-height: 1;
-    padding: var(--sl-space-2) var(--sl-space-2) var(--sl-space-1);
-    background: var(--slc-canvas);
   }
-  /* The rail: down from each node to the next one. */
+  /* The rail: a crisp gradient thread down from each medallion to the next. */
   .step:not(:last-child) .step__node::after {
     content: '';
     position: absolute;
-    top: var(--sl-space-8);
-    bottom: calc(-1 * var(--sl-space-5));
-    left: 50%;
-    border-left: 2px dashed var(--slc-accent-text);
-    opacity: 0.55;
+    top: calc(3.5rem + var(--sl-space-5));
+    bottom: calc(-1 * var(--sl-space-4));
+    left: calc(50% - 1px);
+    width: 2px;
+    background: linear-gradient(180deg, var(--slc-accent-text), color-mix(in srgb, var(--slc-accent-depth) 45%, transparent));
+    opacity: 0.62;
   }
   .step__card { display: grid; align-content: start; gap: var(--sl-space-2); min-width: 0; }
   .step__card h3 { margin: 0; font-size: 1.25rem; }
@@ -225,14 +286,20 @@ const tail = ADS_BENEFITS.length;
   @media (min-width: 900px) {
     .steps { grid-template-columns: repeat(4, 1fr); gap: var(--sl-space-4); }
     .step { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: var(--sl-space-3); }
-    .step__node { justify-content: start; }
+    .step__node {
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--sl-space-3);
+    }
     .step:not(:last-child) .step__node::after {
-      top: 50%;
+      top: calc(50% - 1px);
       bottom: auto;
-      left: var(--sl-space-8);
-      right: calc(-1 * var(--sl-space-4));
-      border-left: 0;
-      border-top: 2px dashed var(--slc-accent-text);
+      left: calc(3.5rem + 2.4rem);
+      right: calc(-1 * var(--sl-space-3));
+      width: auto;
+      height: 2px;
+      background: linear-gradient(90deg, var(--slc-accent-text), color-mix(in srgb, var(--slc-accent-depth) 55%, transparent) 70%, transparent);
     }
   }
 
@@ -244,8 +311,9 @@ const tail = ADS_BENEFITS.length;
     list-style: none;
   }
   @media (min-width: 900px) {
-    /* The fork hangs under step 4: a stub down from the card's centre (75% of
-       this box), a bar across, and a drop into each exit (25% and 75%). */
+    /* The fork hangs under step 4: one straight 3px rail down from step 4's
+       centre (75%) into the right exit, and a rounded left branch meeting it
+       flush at the T-junction (no gap, no double-painted corner). */
     .exits {
       position: relative;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -258,34 +326,63 @@ const tail = ADS_BENEFITS.length;
       content: '';
       position: absolute;
       top: var(--sl-space-5);
-      left: 25%;
-      right: 25%;
+      left: calc(25% - 1.5px);
+      right: calc(25% + 1.5px);
       height: var(--sl-space-4);
-      border: 2px dashed var(--slc-accent-text);
-      border-bottom: 0;
-      opacity: 0.55;
+      border-top: 3px solid color-mix(in srgb, var(--slc-accent-text) 48%, transparent);
+      border-left: 3px solid color-mix(in srgb, var(--slc-accent-text) 48%, transparent);
+      border-top-left-radius: var(--sl-radius-md);
     }
     .exits::after {
       content: '';
       position: absolute;
       top: 0;
-      left: 75%;
-      height: var(--sl-space-5);
-      border-left: 2px dashed var(--slc-accent-text);
-      opacity: 0.55;
+      left: calc(75% - 1.5px);
+      width: 3px;
+      height: calc(var(--sl-space-5) + var(--sl-space-4));
+      background: color-mix(in srgb, var(--slc-accent-text) 48%, transparent);
     }
   }
   .exit {
+    position: relative;
     display: grid;
-    gap: var(--sl-space-1);
-    padding: var(--sl-space-3) var(--sl-space-4);
-    border: 1px solid var(--slc-border-subtle);
-    border-inline-start: 4px solid var(--slc-accent-text);
-    border-radius: var(--sl-radius-md);
+    gap: var(--sl-space-2);
+    padding: var(--sl-space-4) var(--sl-space-5);
+    overflow: hidden;
   }
-  .exit--waits { border-inline-start-style: dashed; }
-  .exit__when { font-family: var(--sl-font-mono); font-size: 0.85rem; color: var(--slc-text-secondary); }
-  .exit__then { font-weight: 600; }
+  /* Delicate top optical hairline (Sondalab specular language, never a thick left stripe). */
+  .exit::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: var(--sl-space-4) 36%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--_exit-tone), transparent);
+    pointer-events: none;
+  }
+  .exit--lands { --_exit-tone: var(--slc-success-text, var(--slc-success)); }
+  .exit--waits { --_exit-tone: var(--slc-accent-text); }
+  .exit__when {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sl-space-2);
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-xs);
+    letter-spacing: 0.04em;
+    color: var(--slc-text-secondary);
+  }
+  .exit__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--_exit-tone);
+  }
+  .exit--waits .exit__dot {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--_exit-tone);
+  }
+  .exit__then { font-weight: 600; color: var(--slc-text); }
 
   /* A wide table scrolls in its own box, never the page. */
   .table-wrap { overflow-x: auto; max-width: 100%; }

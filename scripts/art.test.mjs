@@ -13,9 +13,12 @@ const walk = (dir) => readdirSync(new URL(`../${dir}`, import.meta.url), { withF
 
 test('no page or component wears a kit poster or a kit horizon', () => {
   // The design-system page draws the kit's own specimens from its catalog;
-  // those are documentation of the kit, not the site's art.
+  // those are documentation of the kit, not the site's art. Since ui-kit 0.49
+  // pages may wear subtle watercolor washes (.sl-art-wash + data-sl-art-seed)
+  // driven by mountArt() in Base.astro, while kit posters and horizons stay
+  // out of marketing pages so the site's commissioned prints remain sovereign.
   for (const file of walk('src').filter((f) => /\.(astro|ts|css)$/.test(f))) {
-    assert.doesNotMatch(read(file), /sl-art-poster|sl-art-horizon(?!\[)|data-sl-art-seed|mountArt/, `${file} wears a kit picture`);
+    assert.doesNotMatch(read(file), /sl-art-poster|sl-art-horizon(?!\[)/, `${file} wears a kit picture`);
   }
 });
 

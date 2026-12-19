@@ -31,7 +31,7 @@ const SIZES = '(min-width: 1240px) 1160px, 100vw';
   <article
     class="spexr"
     data-product
-    style={`--acc-light:${acc.light};--acc-dark:${acc.dark};--acc-fill-light:${acc.fill.light};--acc-fill-dark:${acc.fill.dark}`}
+    style={`--acc-light:${acc.light};--acc-dark:${acc.dark};--acc-fill-light:${acc.fill.light};--acc-fill-dark:${acc.fill.dark};--acc-depth-light:${acc.depth.light};--acc-depth-dark:${acc.depth.dark}`}
   >
     <header class="hero">
       <PrintHero print={heroPrint} ground={heroGround}>
@@ -76,7 +76,7 @@ const SIZES = '(min-width: 1240px) 1160px, 100vw';
               </figure>
             ))}
             {section.aside && (
-              <aside class="sl-card aside">
+              <aside class="sl-card aside sl-art-wash sl-art-wash--bloom sl-art-wash--subtle" data-sl-art-seed={`spexr-${section.id}`}>
                 <h3>{section.aside.h3}</h3>
                 <p class="sl-prose">{section.aside.p}</p>
               </aside>
@@ -110,6 +110,7 @@ const SIZES = '(min-width: 1240px) 1160px, 100vw';
   [data-product] {
     --sl-accent-default: var(--acc-dark);
     --slc-accent: var(--acc-dark);
+    --slc-accent-depth: var(--acc-depth-dark);
     --slc-accent-fill: var(--acc-fill-dark);
     --slc-accent-hover: color-mix(in srgb, var(--slc-accent) 80%, white);
     --slc-accent-subtle: color-mix(in srgb, var(--slc-accent) 12%, transparent);
@@ -119,6 +120,7 @@ const SIZES = '(min-width: 1240px) 1160px, 100vw';
   :root[data-sl-theme='light'] [data-product] {
     --sl-accent-default: var(--acc-light);
     --slc-accent: var(--acc-light);
+    --slc-accent-depth: var(--acc-depth-light);
     --slc-accent-fill: var(--acc-fill-light);
     --slc-accent-hover: color-mix(in srgb, var(--slc-accent) 89%, black);
   }
