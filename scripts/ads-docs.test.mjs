@@ -88,14 +88,14 @@ test('every page has at least two example blocks', () => {
 });
 
 // Every number on the pages was checked against ADS 29fbba3; a new one must
-// be checked too. 1.5M reads as 1.5M and 8M as 8M, so a token budget is
+// be checked too. 1.2M reads as 1.2M and 60M as 60M, so a token count is
 // checked whole. Dates and timestamps are example values, not claims, and
 // are left out.
 const VERIFIED = new Set([
   '0', // exit code 0 (docs/guides/setup.md:131); counts of 0 in pinned output (init_rerun.txtar:66, report_test.go landedGolden); FORCE_COLOR 0 (README.md:120); ads sweep exits 0 (ADS 6846133 internal/cli/root.go run); sweep budget usd 0 (internal/config/config.go:218); 0 9 of the crontab line (docs/guides/setup.md:160)
   '1', // exit code 1 (setup.md:131); 1 round, 1 review layer, 1 frozen test, 1 warn in pinned output; schema_version 1 (docs/guides/api.md); SONDALAB_ASCII=1 (README.md:121); option 1; ads sweep exits 1 (internal/cli/sweep.go newSweepCmd, internal/cli/root.go run); Filed #1 (cmd/ads/testdata/script/sweep_file.txtar:41)
   '2', // exit code 2 (setup.md:131); 2 new tests (report_test.go landedGolden); option 2; round 2 of an example; 2 files gain protection (trust_risk_rule.txtar:22); ads doctor overdue after 2 days daily (internal/cli/doctor.go:239); 2 issues filed with 8 open: room = min(maxFiled, maxOpen-open) (internal/sweep/file.go:133 Plan) with the defaults of internal/config/config.go:217
-  '3', // internal/config/config.go:517 Rounds: 3; option 3; the patch of Go 1.27.3; 3 files lose protection (internal/flow/trustlist_test.go:71); max_findings_per_category 3 (internal/config/config.go:217); calc.go:3 (sweep_dry_run.txtar:25)
+  '3', // option 3; the patch of Go 1.27.3; 3 files lose protection (internal/flow/trustlist_test.go:71); max_findings_per_category 3 (internal/config/config.go:217); calc.go:3 (sweep_dry_run.txtar:25)
   '4', // internal/approve/approve.go:63 the code is 4 hex characters; +4 lines and seq 4 in examples (api.md:36); Read 4 files (sweep_dry_run.txtar:23)
   '6', // internal/config/config.go:569-573 high and critical have 6 review layers (store.ReviewLayers)
   '8', // UTF-8 (README.md:121); 8 days weekly (internal/cli/doctor.go:241); 8 open sweep issues in the cap example (internal/sweep/file.go:133 Plan)
@@ -117,18 +117,14 @@ const VERIFIED = new Set([
   '200', // internal/config/config.go:587 low 200 lines; max_open at most 200 (internal/config/schema/config.schema.json:155)
   '400', // internal/config/config.go:587 medium 400 lines
   '1200000', // example: tokens of the status document in docs/guides/api.md:23
-  '3600', // internal/config/config.go:517 Seconds: 3600
   '0.21', // example: $0.21 in internal/report/report_test.go landedGolden
   '0.48', // example: usd of the status document in docs/guides/api.md:23
   '1.27', // go.mod:3 go 1.27.3
   '2.38', // scripts/install.sh:38 git 2.38 or newer
   '2.46', // README.md:14 git 2.46 or newer is better
   '123k', // example: 123k tokens (internal/report/view_test.go:65)
-  '1M', // internal/config/config.go:524 trivial 1M tokens
   '1.2M', // example: 1.2M tokens in internal/report/report_test.go landedGolden
-  '1.5M', // internal/config/config.go:524 low 1.5M tokens
-  '3M', // internal/config/config.go:525 medium 3M tokens
-  '8M', // internal/config/config.go:525 high and critical 8M tokens
+  '60M', // internal/config/config.go TokenCap = 60_000_000, as the plan line shows it (internal/report/view.go)
   // ads sweep, checked against ADS 6846133.
   '1k', // example: 1k tokens (cmd/ads/testdata/script/sweep_dry_run.txtar:24)
   '40', // internal/config/config.go:217 MaxFiles: 40; example calc.go:40 (sweep_dry_run.txtar:26)
@@ -144,9 +140,8 @@ const VERIFIED = new Set([
   '2.50', // README.md:16 gh 2.50 or newer; ads doctor GitHub CLI version (internal/onboard/ghversion.go:15-16 ghMinMinor, ghVersionFix)
   // Numbers already on the pages that the list missed, checked against ADS b64742e.
   '1.00', // internal/config/config.go:791 AssessBudget USD: 1.00 (the assessor's $1.00 per call)
-  '000', // internal/config/config.go:791 AssessBudget Tokens: 200_000, written 200,000 (the regex reads 200 and 000)
   '21', // example: issue #21 of the outsider question on approvals-and-undo
-  '60', // internal/flow/stranger.go:159 shownRunes = 60
+  '60', // internal/flow/stranger.go:159 shownRunes = 60; 60 million is internal/config/config.go TokenCap; 60 minutes of a call is internal/agent/timeout.go MaxCallSeconds
   '79', // example: the 79 characters of the two-line body in the outsider question (internal/flow/stranger.go:198 Body size)
   '256', // internal/flow/stranger.go:206 shasum -a 256
   // Team notes, checked against ADS b64742e. 2 (internal/memory/flag.go:22 MaxFlagsPerResult), 3
@@ -155,13 +150,12 @@ const VERIFIED = new Set([
   // (internal/flow/trustnotes.go:13 maxNoteItems, internal/flow/memoryheld.go:27 maxKeepItems,
   // internal/cli/memory.go:138 forget) are in the list above; 16 KiB is internal/memory/filter.go:36.
   '7', // internal/store/learned.go:30 MemoryWindow = 7 * 24 * time.Hour
-  '64', // internal/memory/filter.go:35 MaxNotes = 64
+  '64', // internal/memory/filter.go:35 MaxNotes = 64; internal/flow/cap.go maxAttemptSteps = 64
   '140', // internal/memory/filter.go:30 MaxNoteRunes = 140
   '100', // internal/flow/memoryreminder.go:34 maxIssueLines = 100
   '0042', // example: CDR-0042 (docs/guides/api.md learnings_waiting entry, docs/guides/setup.md)
   // Sguardo retro epic, checked against ADS 154c220.
   '300', // internal/cli/doctorchecks.go:27 doctorCheckTimeout = 300 (ads doctor trunk checks)
-  '1250', // example: seconds spent in the budget question (internal/flow/budget.go:226 "%.0f of %d seconds")
   '0002', // example: refs/ads/attempts/CDR-0002/A1 of the Branch line (internal/report/view_test.go:233)
   // Guard refusal log, checked against ADS c2ff02e.
   '0600', // internal/hooks/refusallog.go openLog: the log file mode is 0o600
@@ -202,16 +196,15 @@ test('the pages state no number that was not verified', () => {
   }
 });
 
-// The built-in budgets, cell by cell (ADS internal/config/config.go:517-525).
-test('how a change lands holds the built-in budgets', () => {
+// The fixed limits, cell by cell (ADS internal/config/config.go TokenCap,
+// internal/flow/cap.go maxAttemptSteps, internal/agent/timeout.go MaxCallSeconds).
+test('how a change lands holds the fixed limits', () => {
   const body = page('how-changes-land').body;
   for (const row of [
-    '| trivial | 3 | 3600 | 1M |',
-    '| low | 3 | 3600 | 1.5M |',
-    '| medium | 3 | 3600 | 3M |',
-    '| high | 3 | 3600 | 8M |',
-    '| critical | 3 | 3600 | 8M |',
-  ]) assert.ok(body.includes(row), `missing budget row ${row}`);
+    '| Tokens of one change, over all its tries | 60 million |',
+    '| Steps of one try, landing tries not counted | 64 |',
+    '| Time of one agent call | 60 minutes |',
+  ]) assert.ok(body.includes(row), `missing limit row ${row}`);
 });
 
 test('how a change lands shows the 12-line fix example', () => {

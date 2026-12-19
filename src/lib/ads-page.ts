@@ -1,7 +1,7 @@
 /**
  * The /ads/ page's content: the copy, the transcripts and the tables. Facts
- * come from the ADS repo, branch epic/ads-v1 at commit d7e7189: budgets and
- * size limits from internal/config/config.go, the approval window from
+ * come from the ADS repo, branch epic/ads-v1 at commit d7e7189: the token
+ * cap and size limits from internal/config/config.go, the approval window from
  * internal/approve/approve.go, landing rules and the "You say" table from
  * README.md. The live lines copy the formats of internal/report/view.go
  * (FollowPlan, FollowStep, FollowEnd) and the cases of view_test.go; the
@@ -104,7 +104,7 @@ export const ADS_STEPS: readonly AdsStep[] = [
   {
     who: 'implementer',
     title: 'The change',
-    body: 'An implementer makes the change until the frozen tests and the checks pass, in at most 3 rounds by default.',
+    body: 'An implementer makes the change until the frozen tests and the checks pass, or until the change reaches a fixed limit.',
   },
   {
     who: 'reviewers',
@@ -132,7 +132,7 @@ export const ADS_BENEFITS: readonly AdsBenefit[] = [
         ['“fix #12”', 'The team works on issue 12 in the background. You get a short report, or one question.'],
         ['“work the queue”', 'The team works the open issues labeled `ads`, one at a time, and ends with what waits for you.'],
         ['“sweep the codebase”', 'Sweeper agents read part of the trunk and file what they find as issues labeled `ads`. “what would a sweep find?” shows the findings and files nothing.'],
-        ['“what is waiting for me?”', 'A list of the changes that need you: a sign-off, a question, a budget, or a paused change.'],
+        ['“what is waiting for me?”', 'A list of the changes that need you: a sign-off, a question, or a paused change.'],
         ['“change X”', 'After a report: the team makes one more round with your words.'],
         ['“be stricter on payment/”', 'The session proposes a change of the team rules and shows it in plain words, with the files that gain or lose protection. After your approval, it lands signed with your key.'],
         ['“update the team notes”', 'The session proposes facts from MxM as team notes for the agents. After your approval, they land signed with your key.'],
@@ -178,28 +178,26 @@ export const ADS_BENEFITS: readonly AdsBenefit[] = [
     kicker: 'Stop, pause, undo',
     h2: 'Stop, pause or undo at any time.',
     body: [
-      '`pause #12` stops the team after its current step and keeps everything: the pull request, the branch, the tests and the budget used. It needs no approval, and the current step can still land the change.',
+      '`pause #12` stops the team after its current step and keeps everything: the pull request, the branch, the tests and the count of tokens used. It needs no approval, and the current step can still land the change.',
       '`stop #12` ends the work and closes the pull request, after your approval. Only a stop keeps a change from landing.',
       '`undo #12` reverts a landed change with a signed commit, after your approval.',
       'An approval is your `ok <code>` in the session, within 60 minutes. A plain “ok” with no code approves nothing.',
     ],
   },
   {
-    id: 'budget',
-    kicker: 'A budget per change',
-    h2: 'Each change has a budget, and asks before it spends more.',
+    id: 'limits',
+    kicker: 'One token cap per change',
+    h2: 'Each change has fixed limits, and never asks for more.',
     body: [
-      'By default a change gets at most 3 rounds and 3600 seconds, and a token budget for its risk. Tokens count every kind, cache reads included. The seconds count only the time while a stage runs, not a wait for your answer or a pause. There is no dollar limit by default.',
-      'Going over asks you for one more budget, with an approval. You can set your own budgets per risk in `.ads/config.yaml`.',
+      'A change can use at most 60 million tokens, over all its tries. Tokens count every kind, cache reads included. The calls of a fix have no dollar limit.',
+      'A change that reaches a limit ends with a report, and its pull request is closed. To try again, say “work on #12”: it starts a new change.',
     ],
     table: {
-      head: ['Risk', 'Rounds', 'Seconds', 'Tokens'],
+      head: ['Limit', 'Value'],
       rows: [
-        ['trivial', '3', '3600', '1M'],
-        ['low', '3', '3600', '1.5M'],
-        ['medium', '3', '3600', '3M'],
-        ['high', '3', '3600', '8M'],
-        ['critical', '3', '3600', '8M'],
+        ['Tokens of one change, over all its tries', '60 million'],
+        ['Steps of one try, landing tries not counted', '64'],
+        ['Time of one agent call', '60 minutes'],
       ],
     },
   },
