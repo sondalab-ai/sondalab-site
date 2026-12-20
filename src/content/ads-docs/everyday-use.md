@@ -58,8 +58,8 @@ sources:
   - internal/inbox/room_log.go
   - internal/flow/steplog.go
   - internal/flow/live.go
-syncedFrom: c2130008209d3db4362841d9a5274a0e05a72b0f
-verified: 2026-12-19
+syncedFrom: a479ff1519d20c5134881bd8c7b9760188908ad6
+verified: 2026-12-20
 ---
 
 This page answers: what do I say to Claude Code for the common jobs, and what comes back? After setup you never type an `ads` command yourself. Claude Code runs `ads` for you and shows its output as it is. Each recipe below starts with what it gets you.
@@ -233,7 +233,7 @@ Recent:
 | Group | What is in it |
 |---|---|
 | `READY TO LAND` | changes that wait for your sign-off |
-| `BLOCKED` | changes that stopped on the tests, the environment, no progress or tests that contradict each other; a stuck change, whose last try failed while no try is open; and a change whose landing stopped in the middle |
+| `BLOCKED` | changes that stopped on the tests, the environment, no progress or tests that contradict each other; a stuck change, whose last try failed while no try is open; a change whose run stopped in the middle of a step, for example after a crash or a closed terminal; and a change whose landing stopped in the middle |
 | `PLANS TO APPROVE` | plans of a change that has not started yet |
 | `QUESTIONS` | every other question |
 | `RUNNING` | paused changes, and running changes with no new step for 12 hours or more |
@@ -392,9 +392,10 @@ You see what each change at work does right now, stage by stage, and you can pau
 
 Changes that wait for you come first, then the running ones, then the paused, the quiet and the stale ones, each oldest first. A lane changes its fourth line when the change is not running:
 
-- **It waits for you:** it lies on a faint amber ground, its amber left bar pulses gently, and the line says `WAITS FOR YOU · sign-off`, or `question`, `stuck` (the last try failed and no try is open) or `landing stopped` (the landing stopped in the middle). `enter` on it closes the control room and selects its task in the list.
+- **It waits for you:** it lies on a faint amber ground, its amber left bar pulses gently, and the line says `WAITS FOR YOU · sign-off`, or `question`, `stuck` (the last try failed and no try is open, or the run stopped in the middle of a step) or `landing stopped` (the landing stopped in the middle). `enter` on it closes the control room and selects its task in the list.
 - **Paused:** `Paused · p to resume`.
 - **Quiet:** no new step for 15 minutes: `quiet for 22 min`, or in hours after an hour. The lane stops moving.
+- **Starting:** a run that has no change yet, because ADS still reads the request, says `Starting`. The lane goes away when the change exists or the run ends.
 - **Stale:** no new step for 12 hours: `stale · nothing has run for 13 h`, in amber.
 
 A running lane moves: comets run along the track out of the running stage, and a dot sweeps under it. A new change grows in, a finished stage flashes green, and a change that goes back to implement for a new round sends a `◀` back along its track, with a banner in the top line for 4 seconds, for example `◆ #412 back to implement · round 2 of 3`. A change that lands sends a green wave along its track, and a toast says `✓ Landed · #412 · agentic-dev-system`. A change that is stopped or undone fades away with `Stopped · #412 · agentic-dev-system` or `Undone · #412 · agentic-dev-system`. When motion is off, for example with `SONDALAB_REDUCED_MOTION=1`, nothing moves and every change shows at once; the banner and the toasts still show.
@@ -411,7 +412,7 @@ A running lane moves: comets run along the track out of the running stage, and a
 
 `l` on a lane opens its step log full screen: every step of every agent from the change's log, grouped by try and round (`Try 1 · Round 2`), each with its time, who did it, a line in plain words such as `Checks: 1 of 2 passed`, and its details (the plan, each round's summary, the failed checks and the end of their output, each finding with its place). A question shows in amber with who asked, why, the full question and its options, and your answers show as `You answered: …`. The log follows new steps while you are at the bottom, and says `new steps below` when you scrolled up. `↑` `↓` (or `j` `k`), `space`, `g` and `G` scroll it, as does the mouse wheel; `esc` or `l` goes back to the room. It holds only what the log records: the agents' own transcripts are not kept.
 
-`p` pauses the selected change only while a try is open, or resumes it when it is paused or stale; it is not offered on a stuck change, a stopped landing or a change with no open try. `x` stops it, but not a stopped landing, which waits for `ads resume`. A confirm opens first, for example `Pause #412? It stops after the current step.`, `Resume #412?` or `Stop #412? The pull request closes and the work is dropped.` Only `y` runs it; `n` or `esc` cancels. The action runs in the background, as in the list, and a toast reports the result. Unless a fetch just confirmed the task, `p` and `x` fetch first, and nothing runs when the fetch fails or the change moved. The confirm closes by itself, and nothing runs, when its change leaves the control room or changes while it is open. A lane whose log does not verify shows only `a change whose log does not verify`. It offers no `p` and no `x`, and neither does a lane whose issue or description ADS no longer knows.
+`p` pauses the selected change only while a try is open, or resumes it when it is paused, stale, or stuck because its run stopped; it is not offered on a change whose last try failed, a stopped landing, a change with no open try or a `Starting` lane. `x` stops it, but not a stopped landing, which waits for `ads resume`. A confirm opens first, for example `Pause #412? It stops after the current step.`, `Resume #412?` or `Stop #412? The pull request closes and the work is dropped.` Only `y` runs it; `n` or `esc` cancels. The action runs in the background, as in the list, and a toast reports the result. Unless a fetch just confirmed the task, `p` and `x` fetch first, and nothing runs when the fetch fails or the change moved. The confirm closes by itself, and nothing runs, when its change leaves the control room or changes while it is open. A lane whose log does not verify shows only `a change whose log does not verify`. It offers no `p` and no `x`, and neither does a lane whose issue or description ADS no longer knows.
 
 <div class="table-wrap">
 
