@@ -146,7 +146,7 @@ export const ADS_BENEFITS: readonly AdsBenefit[] = [
     h2: 'The risk of a change decides who signs it.',
     body: [
       'The risk is the highest of three: the risk the team declares, the path rules in `.ads/config.yaml`, and the risk a reviewer raises. Agents cannot lower it below the path rules.',
-      'A change lands by itself only within a size limit: 20 changed lines for trivial, 200 for low, 400 for medium. A binary file, or a file outside the request, makes it wait for your sign-off.',
+      'A change lands by itself only within a size limit: 20 changed lines for trivial, 200 for low, 400 for medium. A binary file, or a sensitive file outside the plan, makes it wait for your sign-off.',
     ],
     table: {
       head: ['Risk', 'Lands', 'Signed by'],
