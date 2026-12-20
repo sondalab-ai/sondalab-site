@@ -57,8 +57,8 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: c2130008209d3db4362841d9a5274a0e05a72b0f
-verified: 2026-12-19
+syncedFrom: a479ff1519d20c5134881bd8c7b9760188908ad6
+verified: 2026-12-20
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
@@ -242,6 +242,10 @@ Answer with how the tests must change. ADS ends this try and starts a fresh one:
 When ADS refuses the tests before it freezes them, it asks how to write them, and your answer goes to the test author of the same try. If the trunk moved after that try started, for example with a fix that lets the tests compile, ADS ends the try and starts a fresh one on the new trunk instead. Its test author gets the question and your answer.
 
 A change that an older ADS left stuck, with its last try failed and no try open, no longer stops every run. `ads work` on it names the cause, and an answer starts a fresh try whose test author gets your answer. A stop ends it too, after your `ok <code>` ([Approvals, undo, pause and stop](/ads/docs/approvals-and-undo/#stop-a-change)).
+
+Only one run works on a change, or on a request, at a time. A second `ads work` on it, from another session or from `ads inbox`, is refused at once with `A run is already running on #12: wait for it to end, or pause or stop it. Nothing was started and no answer was recorded.` While a run works on an answer, the question is no longer offered in the other place.
+
+When a run ends in the middle of a step, for example after a crash or a closed terminal, `ads status` shows the change as stuck once its claim has expired, for example `stuck: the run stopped in the review of round 2 (last step 2026-12-20 10:15 UTC) and nothing works on it; to resume it, run ads work 12`. `ads work 12` resumes it from that step.
 
 For a change of type `refactor`, `chore` or `docs`, each acceptance criterion names what stays the same, for example "MONOREPO_ROOT still resolves to the same path", and the new text goes in the intent. So a comment-only change in a code file is a `chore`, and its tests check that the code still behaves the same, never the text of the comment. The intent also names the files and the functions that hold the code to change, so the implementer starts at the right place. A repository that keeps its own `.ads/prompts/assessor.md` or `.ads/prompts/test_author.md` does not get these rules.
 
