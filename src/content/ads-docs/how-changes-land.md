@@ -57,7 +57,7 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: fe234507113b9dd40d6378cf0583f655461774c5
+syncedFrom: dce0db3ac1a5544b6be6ba4b9266664fc16c4c1a
 verified: 2026-12-20
 ---
 
@@ -121,13 +121,30 @@ A change to `.claude/**`, `.mcp.json`, `CLAUDE.md`, `**/CLAUDE.md`, `AGENTS.md`,
 
 ## Size limits
 
-Even within its risk, a change lands by itself only when it is small. The limit counts added plus deleted lines, without the frozen tests and the tests that the test author deletes:
+Even within its risk, a change lands by itself only when it is small. The limit counts added plus deleted lines, without the new frozen tests. An edit or a deletion of an existing test counts, and so do the files outside the plan ([below](#files-outside-the-plan)):
 
 - `trivial`: at most 20 changed lines;
 - `low`: at most 200;
 - `medium`: at most 400.
 
-A binary file, or a change to a file outside what the request allows, also makes the change wait for your sign-off.
+A binary file also makes the change wait for your sign-off.
+
+## Files outside the plan
+
+The assessor writes a plan that names the files of a change. The team may change other files when the fix needs them. The report and the sign-off question list them under `Extra files`: at most 8, then `+N more`. They do not make the change wait for your sign-off. They count for the risk and for the size limit.
+
+A sensitive file outside the plan is different. It is a path in `checks.sensitive_paths`, a path that a path rule puts at `high` or `critical`, or a CI file such as `.github/**` or `.gitlab-ci.yml`. No config makes a CI file a plain one. The implementer first gets one round to do the work without it. When the file is still there, the team asks you:
+
+```text
+The change touches sensitive files outside the plan: .github/workflows/ci.yml.
+Options      1. allow these files (the change then waits for your sign-off)
+             2. fix it without these files
+             3. stop
+```
+
+After you allow it, the change waits for your sign-off, also with `unattended: true`. The change keeps the higher risk of that file, also when the implementer removes it later. A sensitive test outside the plan that the test author edits or deletes raises no question, but the change waits for your sign-off too.
+
+The sign-off question shows each sensitive changed file in full. It lists at most 32 of them. With more, or with a path too long for one line, the question is refused: split the change into smaller changes.
 
 ## Checks
 
@@ -506,9 +523,22 @@ Before ADS asks about a stuck change, an agent reads the code, the failures, the
 - The frozen tests and another check contradict each other.
 - ADS refused the new tests.
 
-The answer you pick goes to the next agent with its details. You can always type your own answer. The text comes from an agent, so an answer of it never approves anything: it allows no file outside the request and approves no plan.
+The answer you pick goes to the next agent with its details. You can always type your own answer. The text comes from an agent, so an answer of it never approves anything: it allows no file outside the plan and approves no plan.
 
 The call uses the adapter of the implementer and can only read. It takes at most 3 minutes and counts toward the token cap of the change. When the call fails, the question offers general answers, such as `try a different change`.
+
+## Open changes after an update of ads
+
+Update ADS on every computer of the team at the same time. An older ADS refuses a change that has files outside the plan.
+
+When a new ADS changes the rules of a change, each open change starts again once, at the next `ads work` on it. The new try begins from the current code, and its agents get your earlier answers. The old branch stays.
+
+- The new try lands by its own checks only. A dispute, a question or the higher risk of the old try does not make it wait for your sign-off. This does not hold when an older ADS started the old try after a try of the new ADS.
+- ADS can ask again for a sensitive file that you allowed before the restart, because the new try starts with no allowed files.
+- A change that already passed its review does not start again. It keeps its old rules.
+- A change that waits on a budget question of an older ADS does not start again by itself. Stop it first, then start it again ([Limits of a change](#limits-of-a-change)).
+
+Land or finish the open changes that you do not want to restart before you update.
 
 ## Example: the same fix, two outcomes
 

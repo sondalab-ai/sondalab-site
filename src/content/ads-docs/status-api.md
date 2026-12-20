@@ -22,7 +22,7 @@ sources:
   - internal/flow/status.go
   - internal/flow/triage.go
   - internal/flow/closed.go
-syncedFrom: fe234507113b9dd40d6378cf0583f655461774c5
+syncedFrom: dce0db3ac1a5544b6be6ba4b9266664fc16c4c1a
 verified: 2026-12-20
 ---
 
@@ -143,6 +143,14 @@ A `checks` step has `effective_risk`: the risk at which the checks of that round
 Every change has `proposal`: the approved plan of a change ([How a change lands](/ads/docs/how-changes-land/#the-plan-of-a-feature-change)). It holds `approach`, `choices` (each with `title`, `chosen`, `why` and `rejected`, a list of `option` and `why`), `files` (each with `path` and `why`) and `tests` (each with `name` and `covers`). Every value is agent text. A change with no plan has an empty `approach` and `null` lists. It is a new field, so `schema_version` stays `1`.
 
 ADS reads `proposal` from the signed change log, where the first try of the change records the approved plan, so a running or finished change shows it too. `approved` is `true` once the log holds the approval of the plan, and is left out before. The log keeps no reason for a choice, a file or a test, so `why` and `covers` are empty there. A plan too large for one log entry is cut: a text longer than 2000 bytes ends with ` [cut]`, and when whole items are left out, `approach` ends with how many, for example ` [3 plan items cut to fit the log]`.
+
+Every change has `gates`, the numbers of the last check before the landing:
+
+- `gates.lines` is the size that counts for the limit. It leaves out the new frozen tests and counts the lines of an existing test that the change edits or deletes.
+- `gates.extra_files` is the count of the changed files outside the plan ([How a change lands](/ads/docs/how-changes-land/#files-outside-the-plan)). It leaves out the tests that the test author wrote, edited or deleted. It is 0 when an older ADS wrote the numbers.
+- `gates.out_of_scope` lists at most 20 of these files.
+
+`gates.extra_files` is a new field, so `schema_version` stays `1`.
 
 A test repair ([How a change lands](/ads/docs/how-changes-land/#tests-of-a-change)) adds two step kinds. A `repair_started` step marks the start of a repair: its `repair` has the `trigger` (`test_edit`, `test_request`, `no_progress` or `frozen_load`) and the requested test `paths`. A `repaired` step marks its end: `repair.decision` is `changed` or `kept`. A changed repair lists the frozen test files it `added`, `changed` and `deleted`, and a kept one lists the requested `paths`. `reason` is the reason of the test author, `refused` the reason ADS refused its new tests, and `repeat` marks a request that ADS answered with an earlier reason and no new call. Every path and reason is agent text. Other steps leave `repair` out. While a repair runs, `current` is `test author repairing the tests`. The step kinds and the field are new, so `schema_version` stays `1`.
 

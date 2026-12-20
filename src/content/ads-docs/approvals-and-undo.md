@@ -51,7 +51,7 @@ sources:
   - internal/cli/signoff.go
   - internal/cli/status.go
   - internal/inbox/room.go
-syncedFrom: fe234507113b9dd40d6378cf0583f655461774c5
+syncedFrom: dce0db3ac1a5544b6be6ba4b9266664fc16c4c1a
 verified: 2026-12-20
 ---
 
@@ -106,6 +106,8 @@ When the test author changed or kept tests after they were frozen ([How a change
 ```
 
 Each file says `(new)`, `(changed)` or `(deleted)`, or starts with `kept:`. The reason of the test author follows, and `refused:` when ADS refused its new tests. A long reason goes on over more lines. A test file path too long for one line refuses the question: `a test path changed after the lock is too long to show in full in the question: rename the test file in a new change`.
+
+The question also lists the files outside the plan, under `Extra files, outside the plan:`, at most 8 and then `and N more`. They do not need a sign-off by themselves. A sensitive changed file shows in full under `Changed files:`, at most 32 of them. With more, the question is refused: `the change touches too many sensitive files, or one with a path too long, to approve in one question: split it into smaller changes`.
 
 To change the code instead of signing it off, say "change X". The team runs one more round, and then you get a new report and a new sign-off question. Until that round has run, the sign-off waits: `a change request waits: run ads work first, then sign off the new code`.
 
