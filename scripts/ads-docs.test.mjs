@@ -126,6 +126,7 @@ const VERIFIED = new Set([
   '1.2M', // example: 1.2M tokens in internal/report/report_test.go landedGolden
   '60M', // internal/config/config.go TokenCap = 60_000_000, as the plan line shows it (internal/report/view.go)
   // ads sweep, checked against ADS 6846133.
+  '500', // internal/event/event.go MaxTestEditReason = 500 bytes (reason of a test edit)
   '1k', // example: 1k tokens (cmd/ads/testdata/script/sweep_dry_run.txtar:24)
   '40', // internal/config/config.go:217 MaxFiles: 40; example calc.go:40 (sweep_dry_run.txtar:26)
   '50', // internal/config/schema/config.schema.json:154 max_filed maximum 50

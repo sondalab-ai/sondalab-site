@@ -22,8 +22,8 @@ sources:
   - internal/flow/status.go
   - internal/flow/triage.go
   - internal/flow/closed.go
-syncedFrom: dce0db3ac1a5544b6be6ba4b9266664fc16c4c1a
-verified: 2026-12-20
+syncedFrom: 14cc6c9137e64bd3a144408438032caa5f83e0c7
+verified: 2026-12-21
 ---
 
 This page answers: how can a script, a dashboard or another agent read what ADS does, and how do I change how its output looks? The status API is the same view that `ads status` prints, as JSON, from the command line. There is no server, no port and no new credential.
@@ -149,6 +149,16 @@ Every change has `gates`, the numbers of the last check before the landing:
 - `gates.lines` is the size that counts for the limit. It leaves out the new frozen tests and counts the lines of an existing test that the change edits or deletes.
 - `gates.extra_files` is the count of the changed files outside the plan ([How a change lands](/ads/docs/how-changes-land/#files-outside-the-plan)). It leaves out the tests that the test author wrote, edited or deleted. It is 0 when an older ADS wrote the numbers.
 - `gates.out_of_scope` lists at most 20 of these files.
+
+`test_edits` lists the review answers on the test edits of the last head, sorted by path ([How a change lands](/ads/docs/how-changes-land/#review-of-test-edits)). Each entry has `path`, `change`, `by`, `accepted`, `weakened`, `missing` and `reason`:
+
+- `change` is `modified` or `deleted`, and `by` is the agent that made the edit: `implementer` or `test_author`.
+- `accepted` is `false` when the reviewer rejected the edit.
+- `weakened` is `true` when the reviewer, the final look or the agent that made the edit says the tests now catch less than before.
+- `missing` is `true` when the reviewer gave no answer, also when asked a second time. The edit then counts as accepted and weakened, and `reason` holds the reason of the final look or of the editing agent, or is empty.
+- `path` and `reason` are untrusted text ([Untrusted text](#untrusted-text)).
+
+A change with no test edit, or whose head has no answers yet, leaves `test_edits` out. The field is new, so `schema_version` stays 1. The answers are information only: they do not change what lands.
 
 `gates.extra_files` is a new field, so `schema_version` stays `1`.
 

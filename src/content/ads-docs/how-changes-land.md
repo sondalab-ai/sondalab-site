@@ -57,8 +57,8 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: dce0db3ac1a5544b6be6ba4b9266664fc16c4c1a
-verified: 2026-12-20
+syncedFrom: 14cc6c9137e64bd3a144408438032caa5f83e0c7
+verified: 2026-12-21
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
@@ -282,6 +282,18 @@ Each layer is a separate reviewer. The more risk, the more layers:
 </div>
 
 A finding blocks the change only from severity `major`, and only with a reproducer: a test that fails on the change. A finding without both does not block the change.
+
+## Review of test edits
+
+ADS finds each edit or deletion of a test or test support file from git, never from an agent report. A file counts when it existed on the base, or when the test author wrote it. A symlink, a gitlink and a mode change count, and the match of a path ignores letter case.
+
+The agent that made the edit, the implementer or the test author, gives a reason of at most 500 bytes and says if the tests now catch less than before. The correctness reviewer then answers on each edit: accept or reject, whether it is weakened, and a reason. It runs at every risk level when the change has test edits. The reviewer gets the version before and after of each file. A version above 64 KiB is cut, and the cut is visible. A binary file shows its size only.
+
+A missing answer is asked once more. A path that still has no answer counts as accepted and weakened, and its reason says `the reviewer gave no answer`. The final look can also mark an edit as weakened. After a rebase, a test that only the trunk changed is no edit. After a test repair, the edits of the implementer stay its own, with their weakened marks.
+
+A test path that the log cannot record, for example `x\y_test.go`, stops the review with a clear reason before any reviewer call. A change with too many test edits to record stops with `too many test edits to record: split the change`.
+
+The answers are information only. They do not change the risk, what lands or when, and the frozen tests stay locked. The report lists the edits: a `Test edits` line starts with `rejected:` for a rejected edit, a `Weakened` line shows a weakened one, both in full, and every other edit has one `Test edits` line. The sign-off question lists them first, as `Rejected test edits:`, `Weakened tests:` and `Edited tests:` ([Approvals](/ads/docs/approvals-and-undo/#the-approval-block)). `ads diff` lists the files in the same order. `ads status --json` has them in `change.test_edits` ([Status API](/ads/docs/status-api/#one-change)).
 
 ## Team notes in a change
 
@@ -529,7 +541,7 @@ The call uses the adapter of the implementer and can only read. It takes at most
 
 ## Open changes after an update of ads
 
-Update ADS on every computer of the team at the same time. An older ADS refuses a change that has files outside the plan.
+Update ADS on every computer of the team at the same time. An older ADS refuses a change that has files outside the plan, and a change whose log holds the event `tests.edits_reviewed` of the review of test edits.
 
 When a new ADS changes the rules of a change, each open change starts again once, at the next `ads work` on it. The new try begins from the current code, and its agents get your earlier answers. The old branch stays.
 
