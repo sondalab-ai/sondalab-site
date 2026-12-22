@@ -58,8 +58,8 @@ sources:
   - internal/inbox/room_log.go
   - internal/flow/steplog.go
   - internal/flow/live.go
-syncedFrom: dce0db3ac1a5544b6be6ba4b9266664fc16c4c1a
-verified: 2026-12-20
+syncedFrom: 6a8f48d3f18fa48ca8a99c5a49526dc22cefbce3
+verified: 2026-12-21
 ---
 
 This page answers: what do I say to Claude Code for the common jobs, and what comes back? After setup you never type an `ads` command yourself. Claude Code runs `ads` for you and shows its output as it is. Each recipe below starts with what it gets you.
@@ -459,6 +459,8 @@ Sign-off     read the code with ads diff 13, then approve
 After a report that starts with `Ready for sign-off`, Claude Code shows the report, runs `ads diff 13` to show the changed files, and asks for your sign-off in the same turn. You do not have to say "sign off #13" first, but it still works. Say "show the code of #13" to read the code alone: Claude Code runs `ads diff 13` and asks for nothing.
 
 `ads diff` is read-only and pushes nothing. Like `ads status`, it uses a fetch that is less than 30 seconds old. Give it an issue number, a change id or `--text "<description>"`. In a Claude Code session it lists the changed files, then opens the code in the tool git names in `diff.guitool` when that is set, without waiting for it. Else it ends with `Read it in ads inbox: select #13 and press d.` (the change id when you gave no issue number): the inbox opens the code in the ADS viewer, over the list. In a terminal it opens `diff.tool` or `diff.guitool`, else the ADS viewer in place. When you send its output to a pipe or a file, it lists the changed files and says how to read the code. A diff tool that you set in git always comes first.
+
+When the change edits or deletes tests, `ads diff` lists their files first: the rejected test edits, then the weakened ones, then the other edited tests, then the rest of the files. The sign-off question and the report list the edits in the same order ([Approvals](/ads/docs/approvals-and-undo/#the-approval-block)).
 
 The ADS viewer shows a file tree on the left and the code of every file on the right, with line numbers and the changed words marked. Long lines wrap, and a wide window shows the old and the new code side by side. Its title bar names the repository, the title of the change and its issue number, then the change id, so you can tell several viewers apart. In a narrow window the names are cut or left out. You approve in the session or in `ads inbox`, not in the viewer that `ads diff` opens.
 
