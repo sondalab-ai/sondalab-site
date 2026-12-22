@@ -51,8 +51,8 @@ sources:
   - internal/cli/signoff.go
   - internal/cli/status.go
   - internal/inbox/room.go
-syncedFrom: 6a8f48d3f18fa48ca8a99c5a49526dc22cefbce3
-verified: 2026-12-21
+syncedFrom: 2e3986b30c623326e320f25c337b58ad85c1bf3c
+verified: 2026-12-22
 ---
 
 This page answers: what needs my approval, how do I give it, and what is the difference between undo, pause and stop? These actions wait for you: a sign-off, an undo, a stop, a change of the team rules or of the team notes, a learned note that the team holds for you, forgetting or resetting learned notes, and work on an issue that an account without write access opened. A pause does not, because it loses nothing. Neither does dropping a waiting note or dismissing a reviewer flag on your computer ([Team notes](/ads/docs/team-notes/)).
@@ -95,7 +95,7 @@ When the test author deleted old tests, the question lists each one, never cut:
     - calc/legacy_test.go
 ```
 
-When the test author changed or kept tests after they were frozen ([How a change lands](/ads/docs/how-changes-land/#tests-of-a-change)), the question lists every such test file under `Tests changed after the lock:`, never cut:
+In a change that an older ADS started, when the test author changed or kept tests after they were frozen ([How a change lands](/ads/docs/how-changes-land/#changes-that-an-older-ads-started)), the question lists every such test file under `Tests changed after the lock:`, never cut:
 
 ```text
   Tests changed after the lock:
@@ -107,7 +107,7 @@ When the test author changed or kept tests after they were frozen ([How a change
 
 Each file says `(new)`, `(changed)` or `(deleted)`, or starts with `kept:`. The reason of the test author follows, and `refused:` when ADS refused its new tests. A long reason goes on over more lines. A test file path too long for one line refuses the question: `a test path changed after the lock is too long to show in full in the question: rename the test file in a new change`.
 
-When the change edits or deletes a test that existed before, or one that the test author wrote, the review of each edit comes first in the question, above the `Risk` line. Each line gives the path and the reason:
+When the change edits or deletes a test that existed before, or one that the test author wrote, or adds a test file of the implementer, the review of each edit comes first in the question, above the `Risk` line. Each line gives the path and the reason:
 
 ```text
   Rejected test edits: calc/round_test.go: the new case hides the bug
@@ -115,7 +115,7 @@ When the change edits or deletes a test that existed before, or one that the tes
   Edited tests: calc/add_test.go: a new case for negative numbers
 ```
 
-`Rejected test edits:` comes first, then `Weakened tests:`, then `Edited tests:`. Rejected and weakened edits are never cut. `Edited tests:` shows at most 8 edits, then one line `Edited tests: and N more`. When the reviewer gave no answer on an edit, the reason starts with `the reviewer gave no answer`, and the edit counts as accepted and weakened. These lines are information only. They do not change what lands or when, and the frozen tests stay locked ([How a change lands](/ads/docs/how-changes-land/#review-of-test-edits)).
+`Rejected test edits:` comes first, then `Weakened tests:`, then `Edited tests:`. Rejected and weakened edits are never cut. `Edited tests:` shows at most 8 edits, then one line `Edited tests: and N more`. When the reviewer gave no answer on an edit, the reason starts with `the reviewer gave no answer`, and the edit counts as accepted and weakened. A change with a rejected or weakened edit, or an edit with no answer, waits for your sign-off at every risk, also with `unattended: true`, and this question is where you see why. Read those tests before you approve. In a change that an older ADS started, these lines are information only ([How a change lands](/ads/docs/how-changes-land/#review-of-test-edits)).
 
 The question also lists the files outside the plan, under `Extra files, outside the plan:`, at most 8 and then `and N more`. They do not need a sign-off by themselves. A sensitive changed file shows in full under `Changed files:`, at most 32 of them. With more, the question is refused. It is also refused when the rejected and weakened test edits together are more than 32: `the change touches too many sensitive files, or one with a path too long, or has too many rejected or weakened test edits, to approve in one question: split it into smaller changes`.
 

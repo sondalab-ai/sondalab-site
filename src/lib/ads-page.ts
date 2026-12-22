@@ -99,12 +99,12 @@ export const ADS_STEPS: readonly AdsStep[] = [
   {
     who: 'test author',
     title: 'Tests first',
-    body: 'A test author writes tests for the request, and they are frozen. For a bug or a feature, they must fail before the change. A docs-only change has none: a test would pass before and after it.',
+    body: 'A test author writes tests for the request. For a bug or a feature, at least one must fail before the change. A docs-only change has none: a test would pass before and after it.',
   },
   {
     who: 'implementer',
     title: 'The change',
-    body: 'An implementer makes the change until the frozen tests and the checks pass, or until the change reaches a fixed limit.',
+    body: 'An implementer makes the change until the tests and the checks pass, or until the change reaches a fixed limit. It may edit tests too, and a reviewer judges each such edit: a test that now catches less waits for your sign-off.',
   },
   {
     who: 'reviewers',
@@ -146,7 +146,7 @@ export const ADS_BENEFITS: readonly AdsBenefit[] = [
     h2: 'The risk of a change decides who signs it.',
     body: [
       'The risk is the highest of three: the risk the team declares, the path rules in `.ads/config.yaml`, and the risk a reviewer raises. Agents cannot lower it below the path rules.',
-      'A change lands by itself only within a size limit: 20 changed lines for trivial, 200 for low, 400 for medium. A binary file, or a sensitive file outside the plan, makes it wait for your sign-off.',
+      'A change lands by itself only within a size limit: 20 changed lines for trivial, 200 for low, 400 for medium, without test files. A binary file, or a sensitive file outside the plan, makes it wait for your sign-off.',
     ],
     table: {
       head: ['Risk', 'Lands', 'Signed by'],
