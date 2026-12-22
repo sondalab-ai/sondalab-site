@@ -31,7 +31,7 @@ sources:
   - internal/agent/kinds/kinds.go
   - internal/onboard/launchdhome.go
   - internal/stage/evidence.go
-syncedFrom: 14cc6c9137e64bd3a144408438032caa5f83e0c7
+syncedFrom: 6a8f48d3f18fa48ca8a99c5a49526dc22cefbce3
 verified: 2026-12-21
 ---
 
