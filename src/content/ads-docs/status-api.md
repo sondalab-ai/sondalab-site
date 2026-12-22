@@ -22,8 +22,8 @@ sources:
   - internal/flow/status.go
   - internal/flow/triage.go
   - internal/flow/closed.go
-syncedFrom: 6a8f48d3f18fa48ca8a99c5a49526dc22cefbce3
-verified: 2026-12-21
+syncedFrom: f471b03c356451ea32ac064e1595a206bcbee0af
+verified: 2026-12-22
 ---
 
 This page answers: how can a script, a dashboard or another agent read what ADS does, and how do I change how its output looks? The status API is the same view that `ads status` prints, as JSON, from the command line. There is no server, no port and no new credential.
@@ -146,23 +146,23 @@ ADS reads `proposal` from the signed change log, where the first try of the chan
 
 Every change has `gates`, the numbers of the last check before the landing:
 
-- `gates.lines` is the size that counts for the limit. It leaves out the new frozen tests and counts the lines of an existing test that the change edits or deletes.
-- `gates.extra_files` is the count of the changed files outside the plan ([How a change lands](/ads/docs/how-changes-land/#files-outside-the-plan)). It leaves out the tests that the test author wrote, edited or deleted. It is 0 when an older ADS wrote the numbers.
+- `gates.lines` is the size that counts for the limit. It leaves out the test files. A change that an older ADS started also leaves out the new frozen tests and counts the lines of an existing test that the change edits or deletes.
+- `gates.extra_files` is the count of the changed files outside the plan ([How a change lands](/ads/docs/how-changes-land/#files-outside-the-plan)). It leaves out the test files. It is 0 when an older ADS wrote the numbers.
 - `gates.out_of_scope` lists at most 20 of these files.
 
 `test_edits` lists the review answers on the test edits of the last head, sorted by path ([How a change lands](/ads/docs/how-changes-land/#review-of-test-edits)). Each entry has `path`, `change`, `by`, `accepted`, `weakened`, `missing` and `reason`:
 
-- `change` is `modified` or `deleted`, and `by` is the agent that made the edit: `implementer` or `test_author`.
+- `change` is `modified`, `deleted` or `added` (a test file that the implementer added), and `by` is the agent that made the edit: `implementer` or `test_author`.
 - `accepted` is `false` when the reviewer rejected the edit.
-- `weakened` is `true` when the reviewer, the final look or the agent that made the edit says the tests now catch less than before.
+- `weakened` is `true` when the reviewer, the final look or the agent that made the edit says the tests now catch less than before. It is also `true` for an edit that you kept with `keep the edit`, and for an edit that undoes or removes a change of the test author.
 - `missing` is `true` when the reviewer gave no answer, also when asked a second time. The edit then counts as accepted and weakened, and `reason` holds the reason of the final look or of the editing agent, or is empty.
 - `path` and `reason` are untrusted text ([Untrusted text](#untrusted-text)).
 
-A change with no test edit, or whose head has no answers yet, leaves `test_edits` out. The field is new, so `schema_version` stays 1. The answers are information only: they do not change what lands.
+A change with no test edit, or whose head has no answers yet, leaves `test_edits` out. The field is new, so `schema_version` stays 1. In a change that started under rules 3, a weakened or rejected edit, or an edit with no answer, makes the change wait for your sign-off at every risk. In a change that an older ADS started, the answers are information only.
 
 `gates.extra_files` is a new field, so `schema_version` stays `1`.
 
-A test repair ([How a change lands](/ads/docs/how-changes-land/#tests-of-a-change)) adds two step kinds. A `repair_started` step marks the start of a repair: its `repair` has the `trigger` (`test_edit`, `test_request`, `no_progress` or `frozen_load`) and the requested test `paths`. A `repaired` step marks its end: `repair.decision` is `changed` or `kept`. A changed repair lists the frozen test files it `added`, `changed` and `deleted`, and a kept one lists the requested `paths`. `reason` is the reason of the test author, `refused` the reason ADS refused its new tests, and `repeat` marks a request that ADS answered with an earlier reason and no new call. Every path and reason is agent text. Other steps leave `repair` out. While a repair runs, `current` is `test author repairing the tests`. The step kinds and the field are new, so `schema_version` stays `1`.
+A test repair adds two step kinds. Only a log that an older ADS wrote has them: ADS no longer repairs tests inside a try, since the implementer may edit tests itself ([How a change lands](/ads/docs/how-changes-land/#tests-of-a-change)). A `repair_started` step marks the start of a repair: its `repair` has the `trigger` (`test_edit`, `test_request`, `no_progress` or `frozen_load`) and the requested test `paths`. A `repaired` step marks its end: `repair.decision` is `changed` or `kept`. A changed repair lists the frozen test files it `added`, `changed` and `deleted`, and a kept one lists the requested `paths`. `reason` is the reason of the test author, `refused` the reason ADS refused its new tests, and `repeat` marks a request that ADS answered with an earlier reason and no new call. Every path and reason is agent text. Other steps leave `repair` out. While a repair runs, `current` is `test author repairing the tests`. The step kinds and the field are new, so `schema_version` stays `1`.
 
 ## Notes that wait or changed
 

@@ -58,8 +58,8 @@ sources:
   - internal/inbox/room_log.go
   - internal/flow/steplog.go
   - internal/flow/live.go
-syncedFrom: 6a8f48d3f18fa48ca8a99c5a49526dc22cefbce3
-verified: 2026-12-21
+syncedFrom: f471b03c356451ea32ac064e1595a206bcbee0af
+verified: 2026-12-22
 ---
 
 This page answers: what do I say to Claude Code for the common jobs, and what comes back? After setup you never type an `ads` command yourself. Claude Code runs `ads` for you and shows its output as it is. Each recipe below starts with what it gets you.
