@@ -60,8 +60,8 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: f471b03c356451ea32ac064e1595a206bcbee0af
-verified: 2026-12-22
+syncedFrom: e87d4a7cdeaacbf82b3ab7680b66fbd3516f84de
+verified: 2026-12-23
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
@@ -88,15 +88,14 @@ Agents cannot lower the risk below the path rules. The risk decides who signs th
 
 The team key signs only once `ads init` has set up the team key and listed it as trusted in `.ads/allowed_signers`. Until then `ads work` does not start, so no change runs or lands.
 
-The team rule `unattended: true` (default `false`) lets the team key land every risk below `critical`:
+The team rule `unattended: true` (default `false`) lets the team key sign a `medium`-risk change after a dispute or a stall, unless a sweep filed it:
 
-- A `high` change lands by itself. So does a `medium` change after a dispute or a stall, and a fix of a sweep issue at `medium` or `high`.
-- A `critical` change still waits for your sign-off. A reviewer can raise the risk to `critical`, and an unknown risk class waits too.
-- The size and scope limits below still apply. `high` has no line limit by default: set one with `review.max_diff_lines`, for example `review: {max_diff_lines: {high: 800}}`.
+- `high` and `critical` changes, and fixes of sweep issues at `medium` or higher, still wait for your sign-off even with `unattended: true`. A reviewer can raise the risk to `critical`, and an unknown risk class counts as `critical`.
+- The size and scope limits below still apply. `high` and `critical` have no default line limit because they require human sign-off regardless of size; `review.max_diff_lines` overrides the defaults for other classes.
 - A change whose final review did not run on the reviewed code waits for your sign-off.
 - A question of the team, such as a plan, still stops the change until you answer.
 
-Turn it on with a team-rule change, which needs your approval. ADS reads it only from the config on the trunk. `ads audit verify` checks each landing with the config of the trunk commit it landed on. The rest of this page describes the default, with `unattended` off.
+Turn it on with a team-rule change, which needs your approval. ADS reads it only from the config on the trunk. New landings always apply rules 4 (`SigningPolicyRules = 4`, reserving rules 3 for unlocked tests). `ads audit verify` replays historical unattended signatures under rules 0, 2 and 3 against the trusted config of the trunk commit they landed on. The rest of this page describes the default, with `unattended` off.
 
 A report that starts with `Ready for sign-off` waits for you. Its `Sign-off` line says `read the code with ads diff 13, then approve` (the issue number, or the change id when there is no issue). Claude Code runs `ads diff 13` for you, then asks for your approval in the same turn. `ads diff` is read-only and pushes nothing. In a Claude Code session it lists the changed files, then opens the code in the tool git names in `diff.guitool` when that is set. Else it says `Read it in ads inbox: select #13 and press d.`: `ads inbox` shows the code over its list, and a sign-off approval there shows `Approve` under the code ([Approve in the dashboard](/ads/docs/approvals-and-undo/#approve-in-the-dashboard)). In a terminal it opens `diff.tool` or `diff.guitool`, else the ADS viewer in place. Next to the code, the ADS viewer shows the implementer's summary of each round and its notes on the lines it calls significant ([One more round](/ads/docs/everyday-use/#one-more-round)).
 
@@ -172,7 +171,7 @@ Fix the environment, then answer `I fixed it, run the checks again`: ADS runs th
 
 ## Tests of a change
 
-A new change starts under rules 3: its tests are not frozen. The test author writes new test files first, from the request, before any code exists. Their names carry the change tag, for example `split_cdr0007_test.go`, or `split.cdr0007.test.ts` in the usual JavaScript and TypeScript form. From then on the implementer may add, change, move and delete test files and test data, also the files of the test author, for example to add a case or to move a table out of a test file. It may never touch `.ads/`. ADS does not call the test author back during a try, and it has no test repair and no question about the tests of a try: a reviewer judges each test edit ([Review of test edits](#review-of-test-edits)).
+A new change starts under rules 4 (which includes unlocked tests from rules 3): its tests are not frozen. The test author writes new test files first, from the request, before any code exists. Their names carry the change tag, for example `split_cdr0007_test.go`, or `split.cdr0007.test.ts` in the usual JavaScript and TypeScript form. From then on the implementer may add, change, move and delete test files and test data, also the files of the test author, for example to add a case or to move a table out of a test file. It may never touch `.ads/`. ADS does not call the test author back during a try, and it has no test repair and no question about the tests of a try: a reviewer judges each test edit ([Review of test edits](#review-of-test-edits)).
 
 The test author can also write the files that `checks.test_support_paths` names, for example Go `testdata/` snapshot files that a test compares against. They need no change tag, they are not given to the test runner, and they are test files like the others. A `bug` or `feature` change still needs at least one test file from the test author: support files alone fail with `test author wrote no tests`.
 
@@ -204,7 +203,7 @@ The team can delete files, for example in a cleanup. The implementer deletes fil
 
 ### Changes that an older ADS started
 
-A change that an older ADS started and that still has work to do starts again from the current code, under rules 3 ([Open changes after an update of ads](#open-changes-after-an-update-of-ads)). A change that already passed its review lands or waits under its old rules. Only an old change asks the questions of the frozen-test rules: `Could not load the frozen test`, `The implementer asked again to change the tests` and `The test path check refused the commit`. An answer to one of them starts a fresh try, as before. An old log keeps its test repair steps, and `ads audit verify` reads them ([Status API](/ads/docs/status-api/#one-change)).
+A change that an older ADS started and that still has work to do starts again from the current code, under rules 4 ([Open changes after an update of ads](#open-changes-after-an-update-of-ads)). A change that already passed its review keeps its old rules, though any new landing enforces the current human sign-off policy. Only an old change asks the questions of the frozen-test rules: `Could not load the frozen test`, `The implementer asked again to change the tests` and `The test path check refused the commit`. An answer to one of them starts a fresh try, as before. An old log keeps its test repair steps, and `ads audit verify` reads them ([Status API](/ads/docs/status-api/#one-change)).
 
 A change that an older ADS left stuck, with its last try failed and no try open, no longer stops every run. `ads work` on it names the cause, and an answer starts a fresh try whose test author gets your answer. A stop ends it too, after your `ok <code>` ([Approvals, undo, pause and stop](/ads/docs/approvals-and-undo/#stop-a-change)).
 
@@ -230,6 +229,8 @@ Each layer is a separate reviewer. The more risk, the more layers:
 </div>
 
 A finding blocks the change only from severity `major`, and only with a reproducer: a test that fails on the change. A finding without both does not block the change.
+
+For the default `security`, `concurrency` and `api` review layers (when no custom or override layer prompt is configured and no memory call is running), ADS omits `frozen_tests` from the reviewer inputs when the changed-file list and diff are untruncated and no changed path appears in `frozen_tests`.
 
 ## Review of test edits
 
@@ -440,7 +441,9 @@ A change has three fixed limits. No setting changes them, and ADS never asks for
 
 Tokens count every kind, cache reads included. ADS checks the cap before each agent call, so the last call can go over it. A call that runs 60 minutes is stopped and tried once more; when that call runs 60 minutes too, the change ends. ADS does not count the tokens of a call that it stopped, because the agent reports them only at its end.
 
-A change that reaches a limit ends. ADS closes its pull request with its branch, as for a stop, and prints its report with the reason, for example `this change used its 60 million tokens`. The log of the change stays. To try again, say "work on #12" (`ads work 12`): it starts a new change with a new count. The queue leaves such an issue out until you do that. A change that passed its review has no limit any more, because its landing needs no agent.
+When a change reaches a limit it ends. ADS closes its pull request with its branch, as for a stop, and prints its report with the reason, for example `this change used its 60 million tokens`. The log of the change stays. To try again, say "work on #12" (`ads work 12`): it starts a new change with a new count. The queue leaves such an issue out until you do that. A change that passed its review has no limit any more, because its landing needs no agent.
+
+By contrast, when a provider reports a limit (`PROVIDER_WAIT`) or a batch run exhausts its `--batch-tokens` allowance (`BATCH_LIMIT`), the current stage stays open for a later run, keeps its spend and finished review layers, and `ads run --all` / `ads work --queue` exits with code `2`. Change limits take precedence. `ads run --all` accepts `--parallel N` (default `1`), `--per-profile N` (default `1`, simultaneous calls per named profile across models) and `--batch-tokens N` (default `0`, no limit), all requiring `--all`; when `--batch-tokens` is positive, it prints `Batch usage: <spent> / <limit> reported tokens including cache` to stderr.
 
 The calls of a fix have no dollar limit. The assessor call has a limit of $1.00 and 10 minutes. Claude Code gets a dollar limit as `--max-budget-usd`. A call that reaches it fails, and its cost still counts. Ctrl-C on `ads work` ends the running stage cleanly, and a run that was killed counts up to the last thing it recorded, at most about 5 minutes back.
 
@@ -504,7 +507,7 @@ The call uses the adapter of the implementer and can only read. It takes at most
 
 ## Open changes after an update of ads
 
-Update ADS on every computer of the team at the same time. An older ADS refuses a change that has files outside the plan, a change whose log holds the event `tests.edits_reviewed` of the review of test edits, and a change that started under rules 3 (unlocked tests).
+Update ADS on every computer of the team at the same time. An older ADS refuses a change that has files outside the plan, a change whose log holds the event `tests.edits_reviewed` of the review of test edits, a change that started under rules 3 (unlocked tests), and a change that started under rules 4 (`SigningPolicyRules`, which reserves rules 3 for unlocked tests). `ads audit verify` replays historical unattended signatures under rules 0, 2 and 3.
 
 When a new ADS changes the rules of a change, each open change starts again once, at the next `ads work` on it. The new try begins from the current code, and its agents get your earlier answers. The old branch stays.
 
