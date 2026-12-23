@@ -22,8 +22,8 @@ sources:
   - internal/flow/status.go
   - internal/flow/triage.go
   - internal/flow/closed.go
-syncedFrom: f471b03c356451ea32ac064e1595a206bcbee0af
-verified: 2026-12-22
+syncedFrom: 1f5999afc0cd283643fef0708b7ac87933b921c0
+verified: 2026-12-23
 ---
 
 This page answers: how can a script, a dashboard or another agent read what ADS does, and how do I change how its output looks? The status API is the same view that `ads status` prints, as JSON, from the command line. There is no server, no port and no new credential.
@@ -158,7 +158,7 @@ Every change has `gates`, the numbers of the last check before the landing:
 - `missing` is `true` when the reviewer gave no answer, also when asked a second time. The edit then counts as accepted and weakened, and `reason` holds the reason of the final look or of the editing agent, or is empty.
 - `path` and `reason` are untrusted text ([Untrusted text](#untrusted-text)).
 
-A change with no test edit, or whose head has no answers yet, leaves `test_edits` out. The field is new, so `schema_version` stays 1. In a change that started under rules 3, a weakened or rejected edit, or an edit with no answer, makes the change wait for your sign-off at every risk. In a change that an older ADS started, the answers are information only.
+A change with no test edit, or whose head has no answers yet, leaves `test_edits` out. The field is new, so `schema_version` stays 1. In a change that started under rules 3 or later, a weakened or rejected edit, or an edit with no answer, makes the change wait for your sign-off at every risk. In a change that an older ADS started, the answers are information only.
 
 `gates.extra_files` is a new field, so `schema_version` stays `1`.
 

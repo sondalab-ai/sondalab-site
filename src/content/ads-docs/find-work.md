@@ -31,8 +31,8 @@ sources:
   - internal/agent/kinds/kinds.go
   - internal/onboard/launchdhome.go
   - internal/stage/evidence.go
-syncedFrom: f471b03c356451ea32ac064e1595a206bcbee0af
-verified: 2026-12-22
+syncedFrom: 1f5999afc0cd283643fef0708b7ac87933b921c0
+verified: 2026-12-23
 ---
 
 This page answers: how does ADS find work on its own, what does it file, and how do I run it on a schedule? A sweep reads part of the trunk with read-only agents. It files what they find as GitHub issues labeled `ads`. It never fixes anything by itself. You start the fixes when you say "work the queue".
@@ -168,7 +168,7 @@ When `gh` fails, the sweep waits 2 seconds and asks once more. When `gh` still c
 A sweep issue holds text that a model wrote after it read trunk code. Anyone who lands code can plant text there, so ADS treats it as untrusted:
 
 - Its fix lands by itself only at risk `trivial` or `low`.
-- From `medium` up, its fix waits for your `ok <code>`, even after a clean run. Only the team rule `unattended: true` lets a fix below `critical` land by itself ([How a change lands](/ads/docs/how-changes-land/)).
+- From `medium` up, its fix waits for your `ok <code>`, even after a clean run and even when `unattended: true` is set under rules 4 ([How a change lands](/ads/docs/how-changes-land/)). Historical rules versions below 4 keep the earlier unattended audit semantics.
 - Its fix files no follow-up issues, so text planted in the code never turns into more issues.
 - When the trunk already does what it asks, ADS never closes it by itself. It asks you with the options `close as already done` and `keep it open` ([How a change lands](/ads/docs/how-changes-land/#already-done)).
 
@@ -216,7 +216,7 @@ ads sweep unschedule
 
 The sweep runs daily at 09:00 local time by default. A weekly sweep runs on Monday. Name another time with `--at`, for example `--at 07:30`. Say "stop the daily sweep" to run `ads sweep unschedule`.
 
-Before it writes anything, `ads sweep schedule` runs the checks that a scheduled sweep would fail on later: `gh repo view` on the remote, `gh auth status`, a sweeper that is not `fake`, and the login check of the sweeper adapter: `claude auth status` for a `claude` sweeper. An `exec` sweeper has no login check, so it needs no claude login. It refuses on the first one that fails.
+Before it writes anything, `ads sweep schedule` runs the checks that a scheduled sweep would fail on later: `gh repo view` on the remote, `gh auth status`, a sweeper that is not `fake`, and the login check of the sweeper adapter: `claude auth status` for a `claude` sweeper. When the sweeper adapter sets a named `profile`, ADS checks that profile's login without the ambient shell's provider selectors. An `exec` sweeper has no login check, so it needs no claude login. It refuses on the first one that fails.
 
 `gh auth status` and, for a `claude` sweeper, `claude auth status` run with only the job's variables: `PATH`, `HOME`, `USER`, `XDG_CONFIG_HOME` and `GH_CONFIG_DIR`, each when set. A `claude` sweeper also gets `CLAUDE_CONFIG_DIR` when it is set. A login that works only through a token variable of your shell would fail every scheduled run, so ADS refuses it: `GH_TOKEN`, `GITHUB_TOKEN`, `GH_ENTERPRISE_TOKEN` or `GITHUB_ENTERPRISE_TOKEN` for gh, and, for a `claude` sweeper, `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` or `CLAUDE_CODE_OAUTH_TOKEN` for claude. The refusal lists the job variables that are set, names the token variables your shell sets (never their values), and gives the error of the check. ADS never writes a token into the plist or the crontab line. Log in with `gh auth login` or `claude auth login`.
 

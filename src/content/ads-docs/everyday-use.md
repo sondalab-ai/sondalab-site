@@ -58,8 +58,8 @@ sources:
   - internal/inbox/room_log.go
   - internal/flow/steplog.go
   - internal/flow/live.go
-syncedFrom: f471b03c356451ea32ac064e1595a206bcbee0af
-verified: 2026-12-22
+syncedFrom: 1f5999afc0cd283643fef0708b7ac87933b921c0
+verified: 2026-12-23
 ---
 
 This page answers: what do I say to Claude Code for the common jobs, and what comes back? After setup you never type an `ads` command yourself. Claude Code runs `ads` for you and shows its output as it is. Each recipe below starts with what it gets you.
@@ -169,7 +169,7 @@ QUESTIONS
   #14 "Split loses the remainder": a question: Keep the remainder on the last share?
 ```
 
-**What happens.** Claude Code runs `ads work --queue` in the background. It works the open issues labeled `ads`, then the follow-ups the team filed, one at a time. It ends with what waits for you, the same way as `ads status` ([What's waiting](#whats-waiting)): the most urgent decision in full, a summary line, then each other one on one line under the heading of its group. Each decision shows once. Claude Code then takes up to 4 waiting decisions together, in the order the list shows them. When the trunk already does what an issue asks, the run can print `Closed #N "title" as already done. Reopening it puts it back in the queue.` instead of a report ([How a change lands](/ads/docs/how-changes-land/#already-done)). Issues that `ads sweep` filed carry the `ads` label too, so the queue works them like the others. The queue skips an issue that an account without write access opened, with `skipped #N: opened by an account without write access`: say "fix #N" to work on it after your approval.
+**What happens.** Claude Code runs `ads work --queue` in the background. It works the open issues labeled `ads`, then the follow-ups the team filed, one at a time by default. From a terminal, `--parallel N` (default `1`) works up to `N` issues at once, `--per-profile N` (default `1`) caps simultaneous calls per named profile across models, and `--batch-tokens N` (default `0`, no limit) shares a reported token allowance across the batch and prints `Batch usage: <spent> / <limit> reported tokens including cache` to stderr; all three flags require `--queue`. When a provider hits a rate or quota limit (`PROVIDER_WAIT`) or the batch allowance runs out (`BATCH_LIMIT`), the open stage stays open for a later run and `ads work` exits with code `2`. The run ends with what waits for you, the same way as `ads status` ([What's waiting](#whats-waiting)): the most urgent decision in full, a summary line, then each other one on one line under the heading of its group. Each decision shows once. Claude Code then takes up to 4 waiting decisions together, in the order the list shows them. When the trunk already does what an issue asks, the run can print `Closed #N "title" as already done. Reopening it puts it back in the queue.` instead of a report ([How a change lands](/ads/docs/how-changes-land/#already-done)). Issues that `ads sweep` filed carry the `ads` label too, so the queue works them like the others. The queue skips an issue that an account without write access opened, with `skipped #N: opened by an account without write access`: say "fix #N" to work on it after your approval.
 
 ## Sweep the codebase
 

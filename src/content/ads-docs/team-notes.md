@@ -38,8 +38,8 @@ sources:
   - internal/flow/memoryheld_test.go
   - internal/flow/memoryflags_test.go
   - internal/flow/ask.go
-syncedFrom: f471b03c356451ea32ac064e1595a206bcbee0af
-verified: 2026-12-22
+syncedFrom: 1f5999afc0cd283643fef0708b7ac87933b921c0
+verified: 2026-12-23
 ---
 
 This page answers: how do the agents learn from past work in the repository, and what do I approve on the way? The notes are short lines on the trunk. A person approves every team note. The team adds learned notes when a fix lands, and the ones that touch a guard wait for your `ok <code>`. Memory is on by default: with no `memory` block in `.ads/config.yaml`, the assessor and the reviewers read the notes and the team learns from its fixes. `memory: {roles: []}` turns it off.
@@ -106,7 +106,7 @@ To approve, reply:   ok 6b0d
 
 **What happens.** Claude Code runs `ads memory propose`. It reads the current `core` facts of the MxM stores of the main checkout and every other worktree of the clone, with a limit of 5 seconds per `mxm` call. It skips the facts already in the notes, and drops the ones that break a note rule: later runs skip them too. One run adds at most 8 notes. After your `ok <code>`, `ads trust apply` lands them on the trunk, signed with your key. When more facts wait, the output says so, and the session runs it again. The warning shows unless `gh` says that the repository is private. ADS counts the repository as private only when the push URL of the remote names the same repository as its fetch URL. The other note questions follow the same rule.
 
-Without `mxm` on your `PATH`, `ads memory propose` fails. Write the notes in `.ads/memory/notes.md` by hand and land them with `ads trust apply` from a terminal.
+Without `mxm` on your `PATH`, `ads memory propose` fails. Write the notes in `.ads/memory/notes.md` by hand and land them with `ads trust apply` from a terminal. When a caller reads a bound MxM store explicitly, ADS only accepts an absolute path to a regular file directly inside a `stores` directory (not a symlink), runs `mxm` with `MXM_HOME` set to that store's parent, `PYTHONSAFEPATH=1`, `PYTHONDONTWRITEBYTECODE=1` and `NO_COLOR=1` and a 2-second limit, checks that the reported store matches, keeps only active `core` facts, and hides raw diagnostics on error.
 
 ## When MxM changes a fact
 
