@@ -46,7 +46,7 @@ sources:
   - internal/onboard/commitkey.go
   - internal/sign/commitkey.go
   - internal/cli/sessionsign.go
-syncedFrom: 64fafc91b412d0475d363f84020d98052100a19a
+syncedFrom: 970c917f360842c49c0216c80898a3e92806801b
 verified: 2026-12-26
 ---
 
@@ -151,7 +151,7 @@ $ ads init
     Try: install Claude Code, then ask its session: use the claude agents for every role
 ```
 
-For OpenCode, both `model` and `effort` are optional. ADS combines them as `provider/model#variant`. With only `effort`, ADS looks up the default model in the task directory. If no model is available, set `model` explicitly. With neither setting, OpenCode chooses the model.
+For OpenCode, both `model` and `effort` are optional. ADS combines them as `provider/model#variant`. With only `effort`, ADS asks OpenCode for the default model in the task directory. If OpenCode returns `null` while its catalog loads, ADS checks the configured default with `opencode --standalone debug config`. Your `effort` replaces any variant on that default. If neither source provides a usable model, set `model` explicitly. With neither setting, OpenCode chooses the model.
 
 ADS starts a private OpenCode server with project config disabled. It requests scoped file access and allows web tools only when both the tool list and network permission allow them. Managed settings can override these rules. The sandbox provides isolation. OpenCode can save sessions, and ADS checks the final JSON answer.
 
