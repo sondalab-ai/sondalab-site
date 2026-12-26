@@ -51,8 +51,8 @@ sources:
   - internal/cli/signoff.go
   - internal/cli/status.go
   - internal/inbox/room.go
-syncedFrom: e87d4a7cdeaacbf82b3ab7680b66fbd3516f84de
-verified: 2026-12-23
+syncedFrom: 043f5177af62f16db6993ba6d9a963c115c3d5bd
+verified: 2026-12-26
 ---
 
 This page answers: what needs my approval, how do I give it, and what is the difference between undo, pause and stop? These actions wait for you: a sign-off, an undo, a stop, a change of the team rules or of the team notes, a learned note that the team holds for you, forgetting or resetting learned notes, and work on an issue that an account without write access opened. A pause does not, because it loses nothing. Neither does dropping a waiting note or dismissing a reviewer flag on your computer ([Team notes](/ads/docs/team-notes/)).
@@ -124,6 +124,7 @@ To change the code instead of signing it off, say "change X". The team runs one 
 ## How to answer
 
 - Reply `ok <code>` within 60 minutes. After that the question expires: ask again. The approved action must also start within 60 minutes of your approval. A sign-off can then wait behind other landings: it signs at most 3 hours after its own landing starts its checks, and signs nothing when that landing starts more than 24 hours after your approval. It then says `the approval expired: ask again`. The integration commit records the landing start in an `ADS-Landing` trailer, and `ads audit verify` checks the same limits. The team rule `approval_ttl_minutes` changes the limit for a repository, as a whole number of minutes from 1 to 10080 (7 days). ADS reads it from the team rules on the trunk, never from a file in your working tree.
+- If approval to keep team notes expires while ADS waits for the landing slot, request a new code. ADS tells you how long it waited.
 - A plain "ok" with no code approves nothing. A reply with anything besides `ok` and the code approves nothing either.
 - The fifth wrong code drops the question: ask again.
 - If the change moved after you approved, the action does not happen, and Claude Code says so.
