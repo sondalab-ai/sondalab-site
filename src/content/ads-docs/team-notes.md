@@ -38,8 +38,8 @@ sources:
   - internal/flow/memoryheld_test.go
   - internal/flow/memoryflags_test.go
   - internal/flow/ask.go
-syncedFrom: e87d4a7cdeaacbf82b3ab7680b66fbd3516f84de
-verified: 2026-12-23
+syncedFrom: 64fafc91b412d0475d363f84020d98052100a19a
+verified: 2026-12-26
 ---
 
 This page answers: how do the agents learn from past work in the repository, and what do I approve on the way? The notes are short lines on the trunk. A person approves every team note. The team adds learned notes when a fix lands, and the ones that touch a guard wait for your `ok <code>`. Memory is on by default: with no `memory` block in `.ads/config.yaml`, the assessor and the reviewers read the notes and the team learns from its fixes. `memory: {roles: []}` turns it off.
@@ -176,6 +176,8 @@ A held learning waits 7 days after its fix landed. Every clone sees the same lis
 ## The reminder issue
 
 On a GitHub repository, one open issue with the label `ads-learning` lists the waiting notes, so you hear of them outside the session. It has one line per note: the fix with a link, the note id such as `CDR-0042#2`, why it waits, and the date its 7 days end. It never shows the note text, and it ends with `To approve, say "show waiting notes" in your ads session.` The issue has no approval power: ADS never reads its comments, and never reads its body or its state as an approval or as the list of waiting notes.
+
+If approval expires while `ads memory keep` waits for the landing slot, ADS reports how long it waited. Ask again for a new approval code.
 
 A run that lands a fix, `ads memory keep`, `ads memory forget` and `ads memory reset` update the issue. The run that lands a fix also posts one comment per new waiting note. The body lists at most 100 notes. When no note waits, ADS closes the issue with `No learned notes wait any more.` An issue that you close stays closed while the same notes wait, in every clone. When a new note waits, ADS reopens the issue that closed last and rewrites its body, so the history stays in one issue. It opens a new issue only when no closed issue exists. A closed issue hides a note only when it lists the note and closed after the fix of the note landed. When GitHub cannot be reached, `ads status` and `ads doctor` say that the issue is out of date.
 

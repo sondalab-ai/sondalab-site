@@ -28,6 +28,7 @@ sources:
   - internal/agent/exec.go
   - internal/agent/claude.go
   - internal/agent/kinds/kinds.go
+  - internal/agent/opencode.go
   - internal/flow/stranger.go
   - internal/flow/learning.go
   - internal/stage/learn.go
@@ -60,8 +61,8 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: e87d4a7cdeaacbf82b3ab7680b66fbd3516f84de
-verified: 2026-12-23
+syncedFrom: 64fafc91b412d0475d363f84020d98052100a19a
+verified: 2026-12-26
 ---
 
 This page answers: will this change land by itself, or wait for me, and why? The answer depends on the risk of the change, its size, and what the review found. The rules below are the defaults that `ads init` writes, or that apply when `.ads/config.yaml` sets none.
@@ -476,6 +477,8 @@ Answer       say what to do in your own words, for example by repeating an optio
 ```
 
 Each quote is one failing line from the output of that check. `say how to fix it` gives your words to the implementer. An agent replaces that option with a specific answer when it finds one ([the answers of an agent](#answers-for-a-stuck-change)). Rounds where both checks fail together, or where only one of them fails each time, never trigger this question. As above, the count starts again after your answer. A change that an older ADS started still gets the older question about the frozen check, with the options `rewrite the tests`, `try a change that passes the frozen tests and the other tests` and `stop`.
+
+An `opencode` adapter adds up usage across steps. Reasoning tokens count as output. ADS checks the final JSON answer and the reported spend after the call. If any step omits a token count or dollar cost required by a limit, ADS rejects the answer. A reported zero counts.
 
 ADS can count only what the agents report. An `exec` agent must report each amount that a limit of its call counts, or ADS refuses its answer:
 

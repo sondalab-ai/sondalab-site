@@ -31,8 +31,8 @@ sources:
   - internal/agent/kinds/kinds.go
   - internal/onboard/launchdhome.go
   - internal/stage/evidence.go
-syncedFrom: e87d4a7cdeaacbf82b3ab7680b66fbd3516f84de
-verified: 2026-12-23
+syncedFrom: 64fafc91b412d0475d363f84020d98052100a19a
+verified: 2026-12-26
 ---
 
 This page answers: how does ADS find work on its own, what does it file, and how do I run it on a schedule? A sweep reads part of the trunk with read-only agents. It files what they find as GitHub issues labeled `ads`. It never fixes anything by itself. You start the fixes when you say "work the queue".
@@ -92,7 +92,7 @@ ADS drops a finding when:
 - its confidence is below `min_confidence`;
 - its text holds an ADS marker.
 
-The sweepers use the `sweeper` role. A config without that role uses the assessor adapter. When the sweeper uses the `fake` adapter, `ads sweep` refuses to run.
+The sweepers use the `sweeper` role. You can assign an [OpenCode adapter](/ads/docs/getting-started/#the-agents) to this role. A config without that role uses the assessor adapter. When the sweeper uses the `fake` adapter, `ads sweep` refuses to run.
 
 ## Settings
 
