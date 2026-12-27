@@ -22,7 +22,7 @@ sources:
   - internal/flow/status.go
   - internal/flow/triage.go
   - internal/flow/closed.go
-syncedFrom: c0fb1a2b4276333a482b8e2aee67621dac369b79
+syncedFrom: 6cd8d51f2f9dd20457aaccb937b76d89356b437f
 verified: 2026-12-27
 ---
 
@@ -138,7 +138,7 @@ The lines it reads (shortened):
 
 A `change` on a follower line is the view at the time of the poll that found the event, so it can already hold later steps. An `end` line with a `note` says that the follower stopped following the change for that reason, not that the change ended.
 
-A `checks` step has `effective_risk`: the risk at which the checks of that round were judged. A check that fails the same way on the base (outcome `preexisting`) lets the change go on only up to `medium`, so this field tells you whether that failure blocked the round. Other steps leave the field out, and so does a log with no risk computed before the checks. It is a new field, so `schema_version` stays `1`.
+A `checks` step has `effective_risk`: the risk at which the checks of that round were judged. A check that fails the same way on the base (outcome `preexisting`) lets the change go on only up to `medium`, so this field tells you whether that failure blocked the round. Other steps leave the field out, and so does a log with no risk computed before the checks. It is a new field, so `schema_version` stays `1`. While checks are in flight locally, `current` distinguishes active check progress (`round N · checks running (<check> i/n · <elapsed>)`) from checks-lock waits (`round N · waiting for checks lock (<CDR> running · <elapsed>)`).
 
 Every change has `proposal`: the approved plan of a change ([How a change lands](/ads/docs/how-changes-land/#the-plan-of-a-feature-change)). It holds `approach`, `choices` (each with `title`, `chosen`, `why` and `rejected`, a list of `option` and `why`), `files` (each with `path` and `why`) and `tests` (each with `name` and `covers`). Every value is agent text. A change with no plan has an empty `approach` and `null` lists. It is a new field, so `schema_version` stays `1`.
 
