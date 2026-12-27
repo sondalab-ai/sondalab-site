@@ -46,7 +46,7 @@ sources:
   - internal/onboard/commitkey.go
   - internal/sign/commitkey.go
   - internal/cli/sessionsign.go
-syncedFrom: 5353893d6398b5487ac2f0b628403a83fbdb638d
+syncedFrom: c3b7c3b7c270f4b40412476af1d9064a81f1a263
 verified: 2026-12-27
 ---
 
