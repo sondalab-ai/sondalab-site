@@ -61,7 +61,7 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: 2168bd3f2442c415f347752e6a24e07d4ac01685
+syncedFrom: 4595b586b3ac3511ece3711ddfc508ce0f4eda4d
 verified: 2026-12-27
 ---
 
@@ -478,7 +478,11 @@ Answer       say what to do in your own words, for example by repeating an optio
 
 Each quote is one failing line from the output of that check. `say how to fix it` gives your words to the implementer. An agent replaces that option with a specific answer when it finds one ([the answers of an agent](#answers-for-a-stuck-change)). Rounds where both checks fail together, or where only one of them fails each time, never trigger this question. As above, the count starts again after your answer. A change that an older ADS started still gets the older question about the frozen check, with the options `rewrite the tests`, `try a change that passes the frozen tests and the other tests` and `stop`.
 
+**OpenCode limits**
+
 An `opencode` adapter adds up usage across steps. Reasoning tokens count as output. ADS checks the final JSON answer and the reported spend after the call. If any step omits a token count or dollar cost required by a limit, ADS rejects the answer. A reported zero counts.
+
+For named routes, ADS can try the next listed OpenCode adapter after a recognized provider rate, quota, free-tier or model budget limit. The limit must arrive before any output, tool use or completed step. ADS checks each role grant and keeps the same sandbox driver, tool permissions and remaining budget. An HTTP status alone cannot trigger a retry. Authentication failures, configuration errors and partial work stop the call. If no reset time is known, ADS applies a one-minute cooldown.
 
 If OpenCode reports a provider error, ADS shows the recognized error type and HTTP error status when available. For `provider.invalid-request`, check the endpoint and model ID. For `provider.free-limit`, check the free usage allowance. ADS leaves out raw provider messages, response bodies and stderr because they can contain credentials.
 

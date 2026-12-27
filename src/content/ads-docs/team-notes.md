@@ -38,7 +38,7 @@ sources:
   - internal/flow/memoryheld_test.go
   - internal/flow/memoryflags_test.go
   - internal/flow/ask.go
-syncedFrom: 2168bd3f2442c415f347752e6a24e07d4ac01685
+syncedFrom: 4595b586b3ac3511ece3711ddfc508ce0f4eda4d
 verified: 2026-12-27
 ---
 
@@ -62,6 +62,8 @@ Each line is one note of at most 140 characters:
 The bracket says where the note comes from: an MxM fact, a person, or a fix. A file holds at most 64 notes and 16 KiB. A note with a link, an e-mail address, a secret, hidden or mixed-script characters, or a repeat of another note is refused, and so is the whole file.
 
 ## Who reads the notes
+
+An OpenCode profile grant authorizes a role in one repository. The role’s access to team notes follows the same memory settings on primary and fallback routes.
 
 `memory.roles` in `.ads/config.yaml` names the roles that read the notes: `assessor`, `reviewer`, or both. The default is `[assessor, reviewer]`, so memory is on when the config has no `memory` block. Set `memory: {roles: []}` to turn memory off: then no agent gets a note and the team learns nothing. With `reviewer`, the review layers get the notes, but the final look and the environment layer never do. To change who reads them, change the team rules, for example "let only the reviewers read the team notes". The team-rule question then says `The reviewers read the team notes`. Adding `memory: {roles: []}` to a config with no `memory` block shows in the question as turning memory off, and removing it as turning memory on. `ads init` writes a comment in the config that says how to turn memory off.
 

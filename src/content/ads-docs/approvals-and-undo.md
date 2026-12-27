@@ -51,8 +51,8 @@ sources:
   - internal/cli/signoff.go
   - internal/cli/status.go
   - internal/inbox/room.go
-syncedFrom: 64fafc91b412d0475d363f84020d98052100a19a
-verified: 2026-12-26
+syncedFrom: 4595b586b3ac3511ece3711ddfc508ce0f4eda4d
+verified: 2026-12-27
 ---
 
 This page answers: what needs my approval, how do I give it, and what is the difference between undo, pause and stop? These actions wait for you: a sign-off, an undo, a stop, a change of the team rules or of the team notes, a learned note that the team holds for you, forgetting or resetting learned notes, and work on an issue that an account without write access opened. A pause does not, because it loses nothing. Neither does dropping a waiting note or dismissing a reviewer flag on your computer ([Team notes](/ads/docs/team-notes/)).
@@ -273,6 +273,8 @@ A change that you started from a plain description has no issue number. For its 
 In a terminal, `ads work` and `ads status` take the change id too, so you need not repeat the description: for example `ads status CDR-0042`, `ads work CDR-0042 --stop` or `ads work CDR-0042 --answer "<your words>"`. A change id stands alone: `a change id takes no other issue or change id`. An id that matches no change is refused with `no change has the id CDR-0042`. When a change moved during a sign-off, `ads signoff` names the next commands by the change id: `Next: ads status CDR-0042, then ads work CDR-0042`.
 
 ## A change of the team rules
+
+Before approving named OpenCode routes, check the primary and fallback profiles for implementation and review. When distinct review is required, the implementer cannot use the same named OpenCode profile as the reviewer or arbiter. Two preset names can share a login. Choose an independent reviewer.
 
 A change of the team rules shows what it does in plain words, so you see what you give up before you approve. For a path rule, ADS checks the files on the trunk and the files that open fixes change, with the old and the new rules. A change of `checks.sensitive_paths` alone shows the same effect, with the rules unchanged. A file that stays under `checks.sensitive_paths` is critical whatever the rules say, so it never counts. The list counts as a set: a change that only reorders or repeats its globs changes no risk, so it shows no effect. An open fix whose head is not in this clone is not counted, and the question says so. The files that lose protection come before the files that gain it.
 
