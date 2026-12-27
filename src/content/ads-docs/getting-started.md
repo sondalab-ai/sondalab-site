@@ -46,7 +46,7 @@ sources:
   - internal/onboard/commitkey.go
   - internal/sign/commitkey.go
   - internal/cli/sessionsign.go
-syncedFrom: c0fb1a2b4276333a482b8e2aee67621dac369b79
+syncedFrom: 5353893d6398b5487ac2f0b628403a83fbdb638d
 verified: 2026-12-27
 ---
 
@@ -93,7 +93,7 @@ Run `ads init` in the repository you work on, in a terminal. Before each step it
 - to set the GitHub rulesets of the trunk, the git hooks, and the Claude Code hooks that make approvals in the session work;
 - to create the GitHub labels that ADS uses, `ads` and `ads-learning`, when they are missing. It never changes a label that exists. Creating a label needs write access, so run `ads init` once as a maintainer. `ads doctor` names each missing label.
 
-The Claude Code hooks are the `PreToolUse`, `PostToolUse`, `UserPromptSubmit` and `SessionStart` entries of the untracked `.claude/settings.local.json`. `SessionStart` shows you, at the start of every session, a one-line reminder of what to say, with "what is ads?" for a short tour. It also tells a new session, in count lines with no note text, when learned notes wait for your ok, when team notes changed in MxM, and when a reviewer flagged team notes. A repository set up before this entry existed needs `ads init` once more. Claude Code reads these hooks when a session starts, so start a new session after `ads init`.
+The Claude Code hooks are the `PreToolUse`, `PostToolUse`, `UserPromptSubmit` and `SessionStart` entries of the untracked `.claude/settings.local.json` (or your user settings under `$CLAUDE_CONFIG_DIR/settings{,.local}.json` or `~/.claude/settings{,.local}.json`, matching either `ads` or `tact` hook commands). `SessionStart` shows you, at the start of every session, a one-line reminder of what to say, with "what is ads?" for a short tour. It also tells a new session, in count lines with no note text, when learned notes wait for your ok, when team notes changed in MxM, and when a reviewer flagged team notes. A repository set up before this entry existed needs `ads init` once more. Claude Code reads these hooks when a session starts, so start a new session after `ads init`.
 
 The git hooks are `pre-commit`, `pre-push` and `reference-transaction` in `.git/hooks`. They refuse a commit, a move or a push of the trunk from Claude Code, Codex, Antigravity and OpenCode agent shells and from the agents, tests and checks that ADS runs, unless ADS itself lands it. You can commit, merge and push on the trunk with plain git from your own terminal. The hooks refuse a commit of yours only when it changes a trust file ([A hand-made commit to a trust file](/ads/docs/approvals-and-undo/#a-hand-made-commit-to-a-trust-file)). `ads status` counts the commits on the trunk that ADS did not make. Hooks that were there keep running before the ADS checks: ADS moves each one to `.git/hooks/<name>.d/`. If your project keeps its hooks in a tracked folder set by `core.hooksPath` (a `setup` script often does this), ADS links those hooks from `.git/hooks` and removes `core.hooksPath`. An edit of a tracked hook then applies at once. Agents cannot change such a hook: the guard refuses it, so ask a person to make that edit. The setup also warns about a line in `package.json`, `.husky/`, `lefthook.yml` or a `Makefile` that sets `core.hooksPath` again. Remove that command, because it turns the ADS hooks off when it runs.
 

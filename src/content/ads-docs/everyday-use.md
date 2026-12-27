@@ -58,7 +58,7 @@ sources:
   - internal/inbox/room_log.go
   - internal/flow/steplog.go
   - internal/flow/live.go
-syncedFrom: c0fb1a2b4276333a482b8e2aee67621dac369b79
+syncedFrom: 5353893d6398b5487ac2f0b628403a83fbdb638d
 verified: 2026-12-27
 ---
 
@@ -389,7 +389,7 @@ You see what each change at work does right now, stage by stage, and you can pau
 - The number and title of the change, its repository, and its round: `r1` is round 1.
 - The stage track: plan, tests, implement, check, review, land. `✓` is done, `▶` is the stage that runs now, with its name in capitals, and `○` is not reached yet. `·` marks a stage the change does not have: only a feature has a plan, and a `docs` change has no tests.
 - What each finished stage gave, under its name: the steps of the plan, the frozen tests, the changed files, and the checks that passed, or `2 of 5 failed` in red. During the review, one light for each review layer: `●` clean, `◑` running, `○` not started, `✕` a finding.
-- One line in plain words that says what the running stage does now, for example `Reviewing: 3 layers, 1 done, no findings so far`. In a later round it names the review findings that the round fixes.
+- One line in plain words that says what the running stage does now, for example `Reviewing: 3 layers, 1 done, no findings so far`. During `check`, it distinguishes active check progress (such as `Checking: go test (2/3) · 1m35s`) from a checks-lock wait (showing `lock wait` under `check` and naming the blocking change and wait reason). In a later round it names the review findings that the round fixes.
 - The tokens used against the [token cap](/ads/docs/how-changes-land/#limits-of-a-change) of a change, as a bar and in numbers, and the time the team worked.
 
 Changes that wait for you come first, then the running ones, then the paused, the quiet and the stale ones, each oldest first. A lane changes its fourth line when the change is not running:

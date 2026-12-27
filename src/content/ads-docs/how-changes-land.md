@@ -61,7 +61,7 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: c0fb1a2b4276333a482b8e2aee67621dac369b79
+syncedFrom: 5353893d6398b5487ac2f0b628403a83fbdb638d
 verified: 2026-12-27
 ---
 
@@ -396,7 +396,7 @@ For a change that is not a feature, the question is `This change has open design
 
 After the approval, the first try of the change records the plan and its approval in the signed change log (`plan.proposed` and `plan.approved`), so `ads audit verify` covers them. An approval from a terminal is signed with your key. An approval from a Claude Code session is recorded by ADS and marked as a session answer: it needs no `ok <code>`. A plan too large for one log entry is cut, with a visible mark, instead of failing. The report, the history in the pull request and `ads status --json` show the approved plan of a running or finished change.
 
-The team rule `plan_gate` is on when the config leaves it out. To start changes with no plan question, change the team rules, for example "turn off the plan gate". By default the assessor decides whether a `bug`, `chore` or `refactor` change needs a plan. The team rule `needs_design_adapter` names another adapter that decides it, in one more agent call.
+The team rule `plan_gate` is on when the config leaves it out. If the assessor omits a plan while `plan_gate` is on, ADS retries the assessor once for a concrete plan and fails cleanly if it still returns none, rather than asking you to approve an empty plan. To start changes with no plan question, change the team rules, for example "turn off the plan gate". By default the assessor decides whether a `bug`, `chore` or `refactor` change needs a plan. The team rule `needs_design_adapter` names another adapter that decides it, in one more agent call.
 
 ## The final look
 
@@ -469,7 +469,7 @@ The calls of a fix and the assessor have no dollar limit. The assessor call has 
 
 An older ADS had a budget for each risk and asked for one more budget. Such a question can only be stopped now: `this change waits on a budget question of an older ads: stop it, then start it again`. The settings `budgets`, `budget_auto_grants` and `adapters.<name>.max_budget_usd` are gone. ADS ignores them on the trunk, `ads doctor` names them in a `Removed settings` warning, and a team-rule change whose config still holds one is refused with `budgets is not a setting any more: remove it`. The limits of a [sweep](/ads/docs/find-work/) stay.
 
-The changes of one clone coordinate their check suites through `checks.max_parallel` slots (default `2` under `sandbox.driver: container` and `1` on the unconfined host `none`). When all slots are busy, the next change waits its turn while other agents keep working, printing `another change runs its checks now: this change waits for its turn.` once. The wait does not count in the 3-hour window of a sign-off. A pause or a stop ends the wait within 30 seconds, and Ctrl-C ends it at once.
+The changes of one clone coordinate their check suites through `checks.max_parallel` slots (default `2` under `sandbox.driver: container` and `1` on the unconfined host `none`). When all slots are busy, the next change waits its turn while other agents keep working, printing `another change runs its checks now: this change waits for its turn.` once. Both `ads status` and the `ads inbox` control room distinguish active check progress (current check, `i/n`, and elapsed time) from checks-lock waits (naming the blocking change(s) and wait reason). The wait does not count in the 3-hour window of a sign-off. A pause or a stop ends the wait within 30 seconds, and Ctrl-C ends it at once.
 
 When the last two failed rounds made the same change and the checks gave the same results, when three consecutive failed rounds produce byte-identical failing check outputs even with code edits (semantic stagnation, after giving early `escalate_to` a round to recover), or when consecutive failed rounds reach the workflow tier's revision round cap (2, 4 or 7), ADS stops before another round and asks one question:
 
