@@ -197,7 +197,7 @@ export const ADS_BENEFITS: readonly AdsBenefit[] = [
       rows: [
         ['Tokens of one change, over all its tries', '60 million'],
         ['Steps of one try, landing tries not counted', '64'],
-        ['Time of one agent call', '60 minutes'],
+        ['Time of one agent call', '20 minutes'],
       ],
     },
   },

@@ -38,7 +38,7 @@ sources:
   - internal/flow/memoryheld_test.go
   - internal/flow/memoryflags_test.go
   - internal/flow/ask.go
-syncedFrom: 6143c19c6a59ab4823f1ba861d68b9ab725515ea
+syncedFrom: 87dfa4e490669222296b0e1f2e4b0fbecd7ba015
 verified: 2026-12-27
 ---
 
@@ -128,7 +128,7 @@ A note whose MxM fact was retracted is one removal item, `Removes a note. MxM re
 
 ## Learned notes
 
-With `memory.learn` on and a role in `memory.roles`, the implementer may propose up to 3 learnings with its change. After the review passes, each review layer that ran, plus `correctness` and `scope`, judges them in a call that gets no notes. When the fix lands, ADS appends the learnings that every judging layer kept to `.ads/memory/learned.md`, in the same commit. The report lists them under `Learned`, each with its state:
+With `memory.learn` on and a role in `memory.roles`, the implementer may propose up to 3 learnings with its change. Fast-tier changes (`trivial`, `docs`, low-risk `chore`, or `simple` low-risk `bug`) skip learning extraction. On `standard` and `deep` changes, after the review passes, each review layer that ran, plus `correctness` and `scope`, judges them concurrently on the shared review checkout in a call that gets no notes. When the fix lands, ADS appends the learnings that every judging layer kept to `.ads/memory/learned.md`, in the same commit. The report lists them under `Learned`, each with its state:
 
 ```text
 Learned      kept: "Fee rounding in billing/ rounds half to even."

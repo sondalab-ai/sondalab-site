@@ -61,7 +61,7 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: 6143c19c6a59ab4823f1ba861d68b9ab725515ea
+syncedFrom: 87dfa4e490669222296b0e1f2e4b0fbecd7ba015
 verified: 2026-12-27
 ---
 
@@ -102,7 +102,7 @@ A report that starts with `Ready for sign-off` waits for you. Its `Sign-off` lin
 
 After your `ok <code>`, the change is signed with your key. If the change moved in the meantime, the sign-off stops and the team gives a new report.
 
-Each `ads work` on a change that waits for your sign-off runs the checks again on the current trunk. The report then shows the notes the team learned, so you see them before you sign off. If the trunk moved and the change now conflicts with it, or a check fails, the change goes back to the team instead of showing ready.
+Each `ads work` on a change that waits for your sign-off checks whether the trunk moved. When the trunk moved, it runs the checks again on the merged tree; when the trunk did not move and the signed `Validate` run already passed every check for the final risk on that head, landing reuses that signed evidence and still recomputes the size, scope and test-edit gates from git. If the trunk moved and the change now conflicts with it, or a check fails, the change goes back to the team instead of showing ready.
 
 To change a change that waits for your sign-off, say "change X" in the session instead of approving. Claude Code passes your words with `--answer`, the team runs one more round with them, and the change then shows ready again with the new code. The tokens of that round count toward the token cap of the change. When the change already used its cap, the request ends the change ([Limits of a change](#limits-of-a-change)).
 
@@ -158,6 +158,8 @@ The checks are the commands under `checks` in `.ads/config.yaml`. `ads init` wri
 
 A check that fails the same way on the base, before the change, is accepted only up to `medium` risk. From `high` up it blocks the round. The report then says `checks fail on base too`, not `checks pass`.
 
+Deterministic compile and lint failures (such as Go `[build failed]`, `golangci-lint` issues, Rust `error[E...]` and TypeScript `error TS...`) fail fast on the first attempt without flaky retries or a base comparison. Two consecutive byte-identical failures also stop further flaky retries early. Under unlocked tests, `proof` runs before the configured `checks.by_risk` suite so a missing proof or broken new test returns to the implementer immediately without waiting on the full test suite.
+
 A check that cannot run proves nothing about the code: a missing tool, packages that are not installed, a Go module that the read-only module cache of a check image does not hold, no test files, or a failed `checks.setup`. The fix then stops with one question about the environment, instead of one more round:
 
 ```text
@@ -170,9 +172,25 @@ Answer       say what to do in your own words, for example by repeating an optio
 
 Fix the environment, then answer `I fixed it, run the checks again`: ADS runs the checks again on the same code, with no new round. To give up, stop the change.
 
+## Workflow tiers
+
+ADS scales loop depth and workflow stages automatically across three tiers derived from the change type, effective risk and optional assessor `complexity` (`simple`, `standard` or `complex`). Path rules, diff size and reviewers can always promote a change to a stricter tier, never demote it:
+
+<div class="table-wrap">
+
+| Tier | When | Workflow adjustments | Revision round cap |
+|---|---|---|---|
+| `fast` | `trivial` risk, `docs`, `revert`, `low`-risk `chore`, or `simple` `low`-risk `bug` | Skips separate `test_author` (implementer writes tests and code together while `proof` and the reviewer still verify them), skips learning extraction, and omits the separate final look for `trivial` and `docs` | 2 |
+| `standard` | `low`/`medium` bugs, features, refactors | Skips separate `test_author` for `chore` and `refactor`; runs review layers concurrently on one shared checkout | 4 |
+| `deep` | `high`/`critical` risk or `complex` | Starts the implementer directly on `escalate_to` when configured; runs all 6 review layers concurrently on one shared checkout | 7 |
+
+</div>
+
+When `checks.test_runner` is configured, Claude implementer turns also receive a sandboxed `verify_tests` MCP tool (capped at 5 targeted calls and 120 seconds per call, validated relative paths only; `Bash` remains forbidden) plus a `round_history` ledger and 6 KiB failure tails so compile and unit-test errors are fixed inside Round 1.
+
 ## Tests of a change
 
-A new change starts under rules 4 (which includes unlocked tests from rules 3): its tests are not frozen. The test author writes new test files first, from the request, before any code exists. Their names carry the change tag, for example `split_cdr0007_test.go`, or `split.cdr0007.test.ts` in the usual JavaScript and TypeScript form. From then on the implementer may add, change, move and delete test files and test data, also the files of the test author, for example to add a case or to move a table out of a test file. It may never touch `.ads/`. ADS does not call the test author back during a try, and it has no test repair and no question about the tests of a try: a reviewer judges each test edit ([Review of test edits](#review-of-test-edits)).
+A new change starts under rules 4 (which includes unlocked tests from rules 3): its tests are not frozen. For `standard` and `deep` bugs and features, the test author writes new test files first, from the request, before any code exists; `fast`-tier changes, `chore`, `refactor`, `docs` and `revert` skip the separate test-author turn. Their names carry the change tag, for example `split_cdr0007_test.go`, or `split.cdr0007.test.ts` in the usual JavaScript and TypeScript form. From then on the implementer may add, change, move and delete test files and test data, also the files of the test author, for example to add a case or to move a table out of a test file. It may never touch `.ads/`. ADS does not call the test author back during a try, and it has no test repair and no question about the tests of a try: a reviewer judges each test edit ([Review of test edits](#review-of-test-edits)).
 
 The test author can also write the files that `checks.test_support_paths` names, for example Go `testdata/` snapshot files that a test compares against. They need no change tag, they are not given to the test runner, and they are test files like the others. A `bug` or `feature` change still needs at least one test file from the test author: support files alone fail with `test author wrote no tests`.
 
@@ -216,7 +234,7 @@ For a change of type `refactor`, `chore` or `docs`, each acceptance criterion na
 
 ## Review layers
 
-Each layer is a separate reviewer. The more risk, the more layers:
+Each layer is a separate reviewer. Independent layers run concurrently on one shared read-only checkout of the candidate head and record their results in deterministic layer order. The more risk, the more layers:
 
 <div class="table-wrap">
 
@@ -436,23 +454,24 @@ A change has three fixed limits. No setting changes them, and ADS never asks for
 |---|---|
 | Tokens of one change, over all its tries | 60 million |
 | Steps of one try, landing tries not counted | 64 |
-| Time of one agent call | 60 minutes |
+| Time of one agent call | 20 minutes |
+| Consecutive failed revision rounds (since last answer) | 2 (`fast`), 4 (`standard`), 7 (`deep`) |
 
 </div>
 
-Tokens count every kind, cache reads included. ADS checks the cap before each agent call, so the last call can go over it. A call that runs 60 minutes is stopped and tried once more; when that call runs 60 minutes too, the change ends. ADS does not count the tokens of a call that it stopped, because the agent reports them only at its end.
+Tokens count every kind, cache reads included. ADS checks the cap before each agent call, so the last call can go over it. A call that runs 20 minutes is stopped and tried once more; when that call runs 20 minutes too, the change ends. ADS does not count the tokens of a call that it stopped, because the agent reports them only at its end.
 
 When a change reaches a limit it ends. ADS closes its pull request with its branch, as for a stop, and prints its report with the reason, for example `this change used its 60 million tokens`. The log of the change stays. To try again, say "work on #12" (`ads work 12`): it starts a new change with a new count. The queue leaves such an issue out until you do that. A change that passed its review has no limit any more, because its landing needs no agent.
 
-By contrast, when a provider reports a limit (`PROVIDER_WAIT`) or a batch run exhausts its `--batch-tokens` allowance (`BATCH_LIMIT`), the current stage stays open for a later run, keeps its spend and finished review layers, and `ads run --all` / `ads work --queue` exits with code `2`. Change limits take precedence. `ads run --all` accepts `--parallel N` (default `1`), `--per-profile N` (default `1`, simultaneous calls per named profile across models) and `--batch-tokens N` (default `0`, no limit), all requiring `--all`; when `--batch-tokens` is positive, it prints `Batch usage: <spent> / <limit> reported tokens including cache` to stderr.
+By contrast, when a provider reports a limit (`PROVIDER_WAIT`) or a batch run exhausts its `--batch-tokens` soft ceiling (`BATCH_LIMIT`), the current stage stays open for a later run, keeps its spend and finished review layers, and `ads run --all` / `ads work --queue` exits with code `2`. Change limits take precedence. `ads run --all` accepts `--parallel N` (default `1`), `--per-profile N` (default `1`, simultaneous calls per named profile across models) and `--batch-tokens N` (default `0`, no limit; stops launching new calls once reported spend reaches `N` without blocking in-flight parallel workers), all requiring `--all`; when `--batch-tokens` is positive, it prints `Batch usage: <spent> / <limit> reported tokens including cache` to stderr.
 
-The calls of a fix have no dollar limit. The assessor call has a limit of $1.00 and 10 minutes. Claude Code gets a dollar limit as `--max-budget-usd`. A call that reaches it fails, and its cost still counts. Ctrl-C on `ads work` ends the running stage cleanly, and a run that was killed counts up to the last thing it recorded, at most about 5 minutes back.
+The calls of a fix and the assessor have no dollar limit. The assessor call has a time limit of 10 minutes and counts toward the change's token cap. Only a sweep with `sweep.budget.usd` passes `--max-budget-usd` to Claude Code. Ctrl-C on `ads work` ends the running stage cleanly, and a run that was killed counts up to the last thing it recorded, at most about 5 minutes back.
 
 An older ADS had a budget for each risk and asked for one more budget. Such a question can only be stopped now: `this change waits on a budget question of an older ads: stop it, then start it again`. The settings `budgets`, `budget_auto_grants` and `adapters.<name>.max_budget_usd` are gone. ADS ignores them on the trunk, `ads doctor` names them in a `Removed settings` warning, and a team-rule change whose config still holds one is refused with `budgets is not a setting any more: remove it`. The limits of a [sweep](/ads/docs/find-work/) stay.
 
-The changes of one clone take turns at their checks: only one runs its checks at a time, before the review and again before the landing. Two full test runs at once slow each other down until both reach their time limit. The agents of other changes keep working meanwhile. A change that waits for its turn prints `another change runs its checks now: this change waits for its turn.` once. The wait does not count in the 3-hour window of a sign-off. A pause or a stop ends the wait within 30 seconds, and Ctrl-C ends it at once.
+The changes of one clone coordinate their check suites through `checks.max_parallel` slots (default `2` under `sandbox.driver: container` and `1` on the unconfined host `none`). When all slots are busy, the next change waits its turn while other agents keep working, printing `another change runs its checks now: this change waits for its turn.` once. The wait does not count in the 3-hour window of a sign-off. A pause or a stop ends the wait within 30 seconds, and Ctrl-C ends it at once.
 
-When the last two failed rounds made the same change and the checks gave the same results, the change makes no progress. ADS then stops before another round and asks one question:
+When the last two failed rounds made the same change and the checks gave the same results, when three consecutive failed rounds produce byte-identical failing check outputs even with code edits (semantic stagnation, after giving early `escalate_to` a round to recover), or when consecutive failed rounds reach the workflow tier's revision round cap (2, 4 or 7), ADS stops before another round and asks one question:
 
 ```text
 Waiting for you: #12 ApplyFee truncates instead of rounding
@@ -489,7 +508,7 @@ If OpenCode reports a provider error, ADS shows the recognized error type and HT
 ADS can count only what the agents report. An `exec` agent must report each amount that a limit of its call counts, or ADS refuses its answer:
 
 - With a token limit, its `cost` reports at least one of `tokens_in`, `tokens_out`, `tokens_cache_write` and `tokens_cache_read`. Every call of a fix has one, the assessor call too.
-- With a dollar limit, its `cost` reports `usd`. The assessor always has one, so an `exec` assessor always reports `usd`.
+- With a dollar limit (for example `sweep.budget.usd`), its `cost` reports `usd`. The assessor has no dollar limit.
 - A field that is `null` counts as missing. A reported `0` is accepted.
 
 The error names what is missing, for example `exec adapter: the cost has no usd and no tokens, but a limit of the call counts them`. A `claude` agent fails the same way when its call has a dollar limit and Claude Code reports no cost: `claude adapter: output has no total_cost_usd, but a limit of the call counts usd`.
@@ -498,7 +517,7 @@ An `exec` adapter can declare in its `facts` block which amounts its agent repor
 
 - After each call, an answer that leaves out an amount the list promises fails, also when no limit counts it. The error then ends in `or the adapter facts promise them`, for example `exec adapter: the cost has no usd, but a limit of the call counts them or the adapter facts promise them`.
 - When the config loads, ADS refuses a `cost` list that leaves out an amount with a limit, because each call would fail after its spend. For example `adapters.codex: facts.cost says the agent does not report tokens, but the fixed token cap of a change limits tokens for the implementer: add tokens to facts.cost`. For the `escalate_to` adapter of the implementer, the error says `for the implementer (escalate_to of <implementer adapter>)`.
-- Every role has a token limit, so a role adapter with a `cost` list must list `tokens`. The assessor also has the limit of $1.00 per call, so an `exec` assessor with a `cost` list must list `tokens` and `usd`. The same holds for the adapter that `needs_design_adapter` names, which makes a second assessor call. For it the error says `for the assessor (needs_design_adapter)`.
+- Every role has a token limit, so a role adapter with a `cost` list must list `tokens`. The assessor and `needs_design_adapter` have no USD limit, so adapters that report only tokens are accepted.
 - A limit of the sweep that the config does not set is marked `(built in)`, for example `sweep.budget.tokens (built in)`.
 - A trunk config that already has such a list still reads, so a team-rule change can repair it. `ads doctor` shows the error as an `Adapter costs` warning ([Getting started](/ads/docs/getting-started/#check-ads-doctor)).
 
