@@ -61,7 +61,7 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: 5353893d6398b5487ac2f0b628403a83fbdb638d
+syncedFrom: 70e2bfd997991be3359296a6f2385cbce4dddf3a
 verified: 2026-12-27
 ---
 
@@ -106,7 +106,7 @@ Each `ads work` on a change that waits for your sign-off checks whether the trun
 
 To change a change that waits for your sign-off, say "change X" in the session instead of approving. Claude Code passes your words with `--answer`, the team runs one more round with them, and the change then shows ready again with the new code. The tokens of that round count toward the token cap of the change. When the change already used its cap, the request ends the change ([Limits of a change](#limits-of-a-change)).
 
-Only a request in the session starts this round. A comment on the pull request of a waiting change does not: comments steer only rounds that are running. Until the requested round has run, the sign-off waits. `ads ask signoff` and `ads signoff` say `a change request waits: run ads work first, then sign off the new code`. If you ask for a change while the change is landing, ADS stops the landing and runs the round first. If an older ADS ignored a request on a waiting change, that request runs at the next `ads work` on the change after you upgrade.
+Only a request in the session starts this round. A comment on the pull request of a waiting change does not: comments steer only rounds that are running (and `tact steer` or the Control Room Agent Thread can queue the same non-blocking steering guidance directly from your terminal). Until the requested round has run, the sign-off waits. `ads ask signoff` and `ads signoff` say `a change request waits: run ads work first, then sign off the new code`. If you ask for a change while the change is landing, ADS stops the landing and runs the round first. If an older ADS ignored a request on a waiting change, that request runs at the next `ads work` on the change after you upgrade.
 
 When the code of a change stays on your machine until your sign-off (high risk, or a CI file), ADS opens its pull request as a draft. The pull request text says that the code stays on this machine, and how to read it: run `ads diff 13` in the clone that ran ADS. When GitHub refuses a draft, ADS opens a normal pull request instead.
 

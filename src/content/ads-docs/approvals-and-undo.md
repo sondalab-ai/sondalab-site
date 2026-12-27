@@ -51,7 +51,7 @@ sources:
   - internal/cli/signoff.go
   - internal/cli/status.go
   - internal/inbox/room.go
-syncedFrom: 5353893d6398b5487ac2f0b628403a83fbdb638d
+syncedFrom: 70e2bfd997991be3359296a6f2385cbce4dddf3a
 verified: 2026-12-27
 ---
 

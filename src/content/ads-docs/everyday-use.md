@@ -58,7 +58,7 @@ sources:
   - internal/inbox/room_log.go
   - internal/flow/steplog.go
   - internal/flow/live.go
-syncedFrom: 5353893d6398b5487ac2f0b628403a83fbdb638d
+syncedFrom: 70e2bfd997991be3359296a6f2385cbce4dddf3a
 verified: 2026-12-27
 ---
 
@@ -414,6 +414,8 @@ A running lane moves: comets run along the track out of the running stage, and a
 
 `l` on a lane opens its step log full screen: every step of every agent from the change's log, grouped by try and round (`Try 1 · Round 2`), each with its time, who did it, a line in plain words such as `Checks: 1 of 2 passed`, and its details (the plan, each round's summary, the failed checks and the end of their output, each finding with its place). A question shows in amber with who asked, why, the full question and its options, and your answers show as `You answered: …`. The log follows new steps while you are at the bottom, and says `new steps below` when you scrolled up. `↑` `↓` (or `j` `k`), `space`, `g` and `G` scroll it, as does the mouse wheel; `esc` or `l` goes back to the room. It holds only what the log records: the agents' own transcripts are not kept.
 
+`i` on a lane (from the control room or the step log) opens the live **Agent Thread** for that change, with a composer at the bottom. Press `Tab` (or prefix `? `) to switch between **Reply/Steer** mode (`STEER` queues signed guidance for the next agent turn without interrupting the active step, `ANSWER` resolves an open question and resumes, and `REVISE` requests another round on ready code) and **Ask (read-only Q&A)** mode, which queries a read-only advisor profile (Claude, Codex, Antigravity or OpenCode) about the issue's live state, log, checks and diff without steering or modifying the run (`Ctrl+C` cancels an in-flight Q&A turn). From inside the thread, `Ctrl+D` opens the embedded diff viewer, `Ctrl+P` pauses or resumes, and `Ctrl+X` stops. You can also steer or ask directly from a terminal with `tact steer <issue|CDR> "<guidance>"`, `tact steer <issue|CDR> --reply "<answer>"`, `tact steer <issue|CDR> --ask "<question>"`, or `tact steer <issue|CDR>` to open that change's Agent Thread directly.
+
 `p` pauses the selected change only while a try is open, or resumes it when it is paused, stale, or stuck because its run stopped; it is not offered on a change whose last try failed, a stopped landing, a change with no open try or a `Starting` lane. `x` stops it, but not a stopped landing, which waits for `ads resume`. A confirm opens first, for example `Pause #412? It stops after the current step.`, `Resume #412?` or `Stop #412? The pull request closes and the work is dropped.` Only `y` runs it; `n` or `esc` cancels. The action runs in the background, as in the list, and a toast reports the result. Unless a fetch just confirmed the task, `p` and `x` fetch first, and nothing runs when the fetch fails or the change moved. The confirm closes by itself, and nothing runs, when its change leaves the control room or changes while it is open. A lane whose log does not verify shows only `a change whose log does not verify`. It offers no `p` and no `x`, and neither does a lane whose issue or description ADS no longer knows.
 
 <div class="table-wrap">
@@ -423,6 +425,7 @@ A running lane moves: comets run along the track out of the running stage, and a
 | `↑` `↓` (or `j` `k`) | moves between the lanes; with the timeline open, scrolls it |
 | `enter` | opens the timeline of a lane at work; on a lane that waits for you, goes to its task in the list |
 | `l` | opens the step log of the lane full screen |
+| `i` | opens the live Agent Thread to steer, answer, ask read-only Q&A, or open diff/pause/stop inline |
 | `p` | pauses the change while a try is open, or resumes it when it is paused or stale |
 | `x` | stops the change, but not a stopped landing |
 | `esc` | closes the step log or the timeline, or else goes back to the list |
