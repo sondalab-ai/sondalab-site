@@ -58,8 +58,8 @@ sources:
   - internal/inbox/room_log.go
   - internal/flow/steplog.go
   - internal/flow/live.go
-syncedFrom: 64fafc91b412d0475d363f84020d98052100a19a
-verified: 2026-12-26
+syncedFrom: 6143c19c6a59ab4823f1ba861d68b9ab725515ea
+verified: 2026-12-27
 ---
 
 This page answers: what do I say to Claude Code for the common jobs, and what comes back? After setup you never type an `ads` command yourself. Claude Code runs `ads` for you and shows its output as it is. Each recipe below starts with what it gets you.
@@ -517,7 +517,7 @@ To approve, reply:   ok 7c1e
 
 **What happens.** Claude Code writes the new `.ads/config.yaml` to a file, proposes it with `ads trust propose`, and asks for your approval. ADS checks the files on the trunk and the files that open fixes change, with the old and the new rules, and says which ones gain or lose protection. A line that counts a file only an open fix has says `on the trunk or in open fixes`. After your `ok <code>`, `ads trust apply` lands the rule on the trunk, signed with your key. Other team rules go the same way, for example "let medium changes land by themselves only up to 200 lines". The question shows at most eight changes, each in one line of at most 160 characters; a larger change is refused with `the team-rule change is too large to approve: split it into smaller changes`. When the change touches the `facts` block of an adapter, the question shows each fact as a sentence, for example `Adapter codex reports tokens, and not usd` or `Adapter codex keeps no session files, as the team declares: ads cannot check it`. Signers and prompts change only from a terminal.
 
-You can use the same team-rule process to [assign OpenCode to a role](/ads/docs/getting-started/#the-agents). The adapter kind is `opencode`.
+You can use the same team-rule process to [assign OpenCode to a role](/ads/docs/getting-started/#the-agents). The adapter kind is `opencode`. To use a named Tact profile, grant it the role for this repository and add its name under `profile` in the signed adapter. Run `tact team` to check the selected profile, model, effort and fallback order.
 
 ## Update the team notes
 

@@ -31,7 +31,7 @@ sources:
   - internal/agent/kinds/kinds.go
   - internal/onboard/launchdhome.go
   - internal/stage/evidence.go
-syncedFrom: 2168bd3f2442c415f347752e6a24e07d4ac01685
+syncedFrom: 6143c19c6a59ab4823f1ba861d68b9ab725515ea
 verified: 2026-12-27
 ---
 
@@ -92,7 +92,7 @@ ADS drops a finding when:
 - its confidence is below `min_confidence`;
 - its text holds an ADS marker.
 
-The sweepers use the `sweeper` role. You can assign an [OpenCode adapter](/ads/docs/getting-started/#the-agents) to this role. A config without that role uses the assessor adapter. When the sweeper uses the `fake` adapter, `ads sweep` refuses to run.
+The sweepers use the `sweeper` role. You can assign an [OpenCode adapter](/ads/docs/getting-started/#the-agents) to this role. A config without that role uses the assessor adapter. If it names an OpenCode profile, grant that profile the `sweeper` role for this repository too. When the sweeper uses the `fake` adapter, `ads sweep` refuses to run.
 
 ## Settings
 
