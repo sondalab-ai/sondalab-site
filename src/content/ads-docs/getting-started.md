@@ -46,8 +46,8 @@ sources:
   - internal/onboard/commitkey.go
   - internal/sign/commitkey.go
   - internal/cli/sessionsign.go
-syncedFrom: 64fafc91b412d0475d363f84020d98052100a19a
-verified: 2026-12-26
+syncedFrom: 2168bd3f2442c415f347752e6a24e07d4ac01685
+verified: 2026-12-27
 ---
 
 This page answers: what do I need, how do I install `ads`, what does the setup ask, and what does my first change look like? You run the install and the setup once, in a terminal. After that you work by talking to Claude Code.
@@ -151,7 +151,7 @@ $ ads init
     Try: install Claude Code, then ask its session: use the claude agents for every role
 ```
 
-For OpenCode, both `model` and `effort` are optional. ADS combines them as `provider/model#variant`. With only `effort`, ADS looks up the default model in the task directory. If no model is available, set `model` explicitly. With neither setting, OpenCode chooses the model.
+For OpenCode, both `model` and `effort` are optional. ADS combines them as `provider/model#variant`. With only `effort`, ADS asks OpenCode for the default model in the task directory. If OpenCode returns `null` while its catalog loads, ADS checks the configured default with `opencode --standalone debug config`. Your `effort` replaces any variant on that default. If neither source provides a usable model, set `model` explicitly. With neither setting, OpenCode chooses the model.
 
 ADS starts a private OpenCode server with project config disabled. It requests scoped file access and allows web tools only when both the tool list and network permission allow them. Managed settings can override these rules. The sandbox provides isolation. OpenCode can save sessions, and ADS checks the final JSON answer.
 
