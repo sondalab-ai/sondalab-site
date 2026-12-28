@@ -204,7 +204,7 @@ test('how a change lands holds the fixed limits', () => {
   for (const row of [
     '| Tokens of one change, over all its tries | 60 million |',
     '| Steps of one try, landing tries not counted | 64 |',
-    '| Time of one agent call | 60 minutes |',
+    '| Time of one agent call | 20 minutes |',
   ]) assert.ok(body.includes(row), `missing limit row ${row}`);
 });
 
