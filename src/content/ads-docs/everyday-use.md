@@ -58,7 +58,7 @@ sources:
   - internal/inbox/room_log.go
   - internal/flow/steplog.go
   - internal/flow/live.go
-syncedFrom: ac71fcad4e26b8a6c1466dbfd5329a2bb0446d42
+syncedFrom: 74dfd90d38536fba2ea535a0e3a3dfdbef4c74b2
 verified: 2026-12-27
 ---
 
