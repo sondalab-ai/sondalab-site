@@ -61,7 +61,7 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: c3b7c3b7c270f4b40412476af1d9064a81f1a263
+syncedFrom: ac71fcad4e26b8a6c1466dbfd5329a2bb0446d42
 verified: 2026-12-27
 ---
 
