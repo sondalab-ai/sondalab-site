@@ -51,8 +51,8 @@ sources:
   - internal/cli/signoff.go
   - internal/cli/status.go
   - internal/inbox/room.go
-syncedFrom: 74dfd90d38536fba2ea535a0e3a3dfdbef4c74b2
-verified: 2026-12-27
+syncedFrom: 088e613bcad6ac342f230ce45dbb6d8817ca7e80
+verified: 2026-12-28
 ---
 
 This page answers: what needs my approval, how do I give it, and what is the difference between undo, pause and stop? These actions wait for you: a sign-off, an undo, a stop, a change of the team rules or of the team notes, a learned note that the team holds for you, forgetting or resetting learned notes, and work on an issue that an account without write access opened. A pause does not, because it loses nothing. Neither does dropping a waiting note or dismissing a reviewer flag on your computer ([Team notes](/ads/docs/team-notes/)).
