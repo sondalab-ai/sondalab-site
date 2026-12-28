@@ -61,7 +61,7 @@ sources:
   - internal/stage/vitestalias.go
   - internal/oracle/oracle.go
   - internal/stage/review.go
-syncedFrom: 70e2bfd997991be3359296a6f2385cbce4dddf3a
+syncedFrom: ac71fcad4e26b8a6c1466dbfd5329a2bb0446d42
 verified: 2026-12-27
 ---
 
@@ -250,6 +250,8 @@ Each layer is a separate reviewer. Independent layers run concurrently on one sh
 A finding blocks the change only from severity `major`, and only with a reproducer: a test that fails on the change. A finding without both does not block the change.
 
 For the default `security`, `concurrency` and `api` review layers (when no custom or override layer prompt is configured and no memory call is running), ADS omits `frozen_tests` from the reviewer inputs when the changed-file list and diff are untruncated and no changed path appears in `frozen_tests`.
+
+When the implementer disputes a confirmed finding, ADS runs a bounded one-turn peer dialogue (`review.peer_dialogue`, enabled by default) before calling the independent arbiter, recorded as signed `agent.message` events (at most 8 messages per round and 1 reviewer reply per finding). If the reviewer withdraws the finding on concrete diff or CDR evidence, the finding moves to `REFUTED` and skips the arbiter call (human-upheld findings can never be withdrawn by peer dialogue). If the reviewer maintains the finding, both the implementer's dispute and the reviewer's reply go to the arbiter. Set `review: {peer_dialogue: false}` to skip peer dialogue and route disputes straight to the arbiter.
 
 ## Review of test edits
 
