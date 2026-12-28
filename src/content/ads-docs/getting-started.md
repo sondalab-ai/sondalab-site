@@ -46,7 +46,7 @@ sources:
   - internal/onboard/commitkey.go
   - internal/sign/commitkey.go
   - internal/cli/sessionsign.go
-syncedFrom: fa91262187f77c954d9b0283c0a343f8f19a6ed9
+syncedFrom: 37b4b83b68995c1c2db74fecf54131f4c5c3712b
 verified: 2026-12-28
 ---
 
@@ -88,7 +88,7 @@ Run `ads init` in the repository you work on, in a terminal. Before each step it
 - on a new repository, to use the claude agents for every role, when it finds the `claude` CLI;
 - to set your signing key, which needs a passphrase (it can create one), and to create the team key;
 - to add both keys as signing keys on GitHub, so the commits they sign show as verified;
-- optionally, to create a commit key, `~/.ssh/ads_commit_ed25519`, with no passphrase, and, after you confirm, to add it to your GitHub account as a signing key. New Claude Code sessions sign their commits with it, so GitHub accepts their pull requests when the rules ask for signed commits. It approves nothing in ADS. A session does not use it when your git config already sets `commit.gpgsign=true`. `ads doctor` warns when the key is missing or not on GitHub;
+- optionally, to create a commit key, `~/.ssh/ads_commit_ed25519`, with no passphrase, and, after you confirm, to add it to your GitHub account as a signing key. New Claude Code sessions sign their commits with it, so GitHub accepts their pull requests when the rules ask for signed commits. It approves nothing in ADS. A session does not use it when your git config already sets `commit.gpgsign=true`. Pass `--no-sign-commits` during `ads init` (or at any time later) to record `ads.signCommits=false` in local git config: `ads doctor` then reports the step cleanly disabled without warning, existing SSH keys are kept, and sessions skip injecting commit-key signing until you run `ads init --sign-commits`. Otherwise `ads doctor` warns when the key is missing or not on GitHub;
 - to make the first signed commit of `.ads/` on the trunk (the main branch, for example `main`), or a join request when `.ads/` already exists;
 - to set the GitHub rulesets of the trunk, the git hooks, and the Claude Code hooks that make approvals in the session work;
 - to create the GitHub labels that ADS uses, `ads` and `ads-learning`, when they are missing. It never changes a label that exists. Creating a label needs write access, so run `ads init` once as a maintainer. `ads doctor` names each missing label.
