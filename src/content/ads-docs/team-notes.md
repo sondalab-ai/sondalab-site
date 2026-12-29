@@ -38,8 +38,8 @@ sources:
   - internal/flow/memoryheld_test.go
   - internal/flow/memoryflags_test.go
   - internal/flow/ask.go
-syncedFrom: 74dfd90d38536fba2ea535a0e3a3dfdbef4c74b2
-verified: 2026-12-27
+syncedFrom: 96d6dd011c0ddff8bf8d9f1bf092c1a418d05b0b
+verified: 2026-12-29
 ---
 
 This page answers: how do the agents learn from past work in the repository, and what do I approve on the way? The notes are short lines on the trunk. A person approves every team note. The team adds learned notes when a fix lands, and the ones that touch a guard wait for your `ok <code>`. Memory is on by default: with no `memory` block in `.ads/config.yaml`, the assessor and the reviewers read the notes and the team learns from its fixes. `memory: {roles: []}` turns it off.

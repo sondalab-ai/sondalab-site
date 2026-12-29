@@ -8,6 +8,11 @@ sources:
   - go.mod
   - scripts/install.sh
   - internal/cli/wizard.go
+  - internal/cli/team_preset.go
+  - internal/cli/team_draft.go
+  - internal/cli/team_editor.go
+  - internal/cli/context.go
+  - internal/onboard/repo.go
   - internal/cli/work.go
   - internal/flow/landing.go
   - internal/report/report.go
@@ -46,8 +51,8 @@ sources:
   - internal/onboard/commitkey.go
   - internal/sign/commitkey.go
   - internal/cli/sessionsign.go
-syncedFrom: 9f9c9306aaf0fa2f8939d9c05f1558125f857366
-verified: 2026-12-28
+syncedFrom: 96d6dd011c0ddff8bf8d9f1bf092c1a418d05b0b
+verified: 2026-12-29
 ---
 
 This page answers: what do I need, how do I install `ads`, what does the setup ask, and what does my first change look like? You run the install and the setup once, in a terminal. After that you work by talking to Claude Code.
@@ -57,7 +62,7 @@ This page answers: what do I need, how do I install `ads`, what does the setup a
 - Go 1.27.3 or newer (the `go` line of the ADS `go.mod`).
 - git 2.38 or newer. With git 2.46 or newer, a sign-off question also shows line counts for a text file that `.gitattributes` marks as binary.
 - OpenSSH: `ssh-keygen` and `ssh-add`.
-- Claude Code. You work through it, and its hooks make approvals in the session work. When the `claude` CLI is on your `PATH`, `ads init` sets the claude agents for every role.
+- Claude Code. You work through it, and its hooks make approvals in the session work. Standard setup offers Claude agents for every role when the `claude` CLI is on your `PATH`.
 - The GitHub CLI, `gh`, 2.50 or newer. It is optional. Without it, run `ads init --no-github`. ADS reads the `stateReason` field of `gh issue list` for the queue, for follow-up issues and for `ads sweep`. Older `gh` versions do not have that field. `make install` and `ads doctor` warn when `gh --version` is older than 2.50 or cannot be read. The install does not fail for the gh version.
 - MxM is optional. Memory is on by default, and `ads memory propose` reads the team notes from MxM ([Team notes](/ads/docs/team-notes/)). Without it, a person writes the notes by hand.
 
@@ -85,7 +90,7 @@ Run `ads init` in the repository you work on, in a terminal. Before each step it
 
 ### What `ads init` asks you
 
-- on a new repository, to use the claude agents for every role, when it finds the `claude` CLI;
+- on a new repository, to choose a saved Tact team if available, or continue with standard setup,
 - to set your signing key, which needs a passphrase (it can create one), and to create the team key;
 - to add both keys as signing keys on GitHub, so the commits they sign show as verified;
 - optionally, to create a commit key, `~/.ssh/ads_commit_ed25519`, with no passphrase, and, after you confirm, to add it to your GitHub account as a signing key. New Claude Code sessions sign their commits with it, so GitHub accepts their pull requests when the rules ask for signed commits. It approves nothing in ADS. A session does not use it when your git config already sets `commit.gpgsign=true`. Pass `--no-sign-commits` during `ads init` (or at any time later) to record `ads.signCommits=false` in local git config: `ads doctor` then reports the step cleanly disabled without warning, existing SSH keys are kept, and sessions skip injecting commit-key signing until you run `ads init --sign-commits`. Otherwise `ads doctor` warns when the key is missing or not on GitHub;
@@ -126,7 +131,21 @@ Summary  12 ok · 0 fixed · 1 warn · 0 failed
 
 ## The agents
 
-On a new repository, `ads init` picks the agents that `.ads/config.yaml` gets, so your first change runs with real agents.
+On a new repository, `ads init` offers saved Tact teams before the standard agent choice.
+
+### Reuse a team
+
+1. In Tact, open **Profiles** and press **r**, then **e**. Assign named profiles to roles. Press **s** and name the preset.
+2. In `~/.config/tact/profiles.yaml`, grant each profile its roles for the destination repository. Include supervisor for each implementer.
+3. Run `ads init` interactively in the new repository. Select the preset. Review the roles and fallback order, then confirm. Setup includes the team in the first signed configuration.
+
+Presets store named profiles, models, effort and fallback order. Credentials and permissions stay local. Roles omitted from a preset use the standard Claude assignments during setup and require the Claude CLI.
+
+For an existing repository, press **r** from **Profiles**, then **o**. Select a preset to preview changes. Omitted roles keep their trusted settings. Press **p** to review the proposal, then **a** and type `apply` to sign.
+
+### Standard setup
+
+Standard setup remains the default. With `--yes` or without a terminal, setup ignores presets.
 
 - **Claude Code is installed.** When the `claude` CLI is on your `PATH`, `ads init` asks whether to use the claude agents for every role. The default is yes, and with `--yes` or without a terminal it takes yes. Then `claude-opus` implements, and `claude-sonnet` writes the tests, reviews, settles disputes, assesses the requests and sweeps the trunk ([Find work](/ads/docs/find-work/)).
 - **No Claude Code, or you say no.** Every role gets the `fake` adapter, which does no work, and a first change stops at the assessor. Install Claude Code if it is missing, then ask its session to "use the claude agents for every role". That is a team-rule change, so it needs your approval (see [Approvals, undo, pause and stop](/ads/docs/approvals-and-undo/)).
